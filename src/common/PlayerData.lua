@@ -1,12 +1,20 @@
--- One character per player, persisted with ProfileService (session-locked, auto-saved).
+-- One character per player, persisted with ProfileStore (session-locked, auto-saved).
 -- Permadeath = the profile's data is reset in place; the account keeps nothing but a new character.
+--
+-- Saves (2026-11-24): ProfileStore replaced ProfileService on the SAME DataStore ("ConduitCharacter_v2"). ProfileStore
+-- reads and writes the ProfileService layout ({ Data, MetaData, GlobalUpdates }), so every old save loads as it is and
+-- a server still running the old code shares the session lock with a new one. Never rename the store: that needs
+-- Andy's yes (CLAUDE.md Approvals), because it would start every player from nothing.
+-- Anti-dupe: one server owns a profile at a time (the session lock; a second server asks the first to save and let go,
+-- through MessagingService, within seconds). Moves of value between two profiles (a stripped vault, an exchange sale)
+-- and a permadeath wipe are saved at once with PlayerData.Save, so a crash cannot keep both halves or undo a death.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local ProfileService = require(script.Parent.ProfileService)
+local ProfileStore = require(script.Parent.ProfileStore)
 
--- NOTE: ProfileService:Reconcile() re-adds any missing key from this template, so anything a
+-- NOTE: Profile:Reconcile() re-adds any missing key from this template, so anything a
 -- player can legitimately remove (inventory items, armor slots, skill slots) must NOT have
 -- defaults here. Starting gear is granted once by newCharacter() instead.
 local TEMPLATE = {
@@ -56,15 +64,21 @@ for _, name in Config.Stats.Names do
 	TEMPLATE.Stats[name] = 0
 end
 
-local store = ProfileService.GetProfileStore("ConduitCharacter_v2", TEMPLATE)
+local STORE_NAME = "ConduitCharacter_v2" -- the same DataStore ProfileService wrote: do not change (see the top)
+local store = ProfileStore.New(STORE_NAME, TEMPLATE)
 local profiles = {}
+
+if ProfileStore.OnError then
+	ProfileStore.OnError:Connect(
+		function(message, storeName, key) warn(("[PlayerData] save error (%s %s): %s"):format(tostring(storeName), tostring(key), tostring(message))) end
+	)
+	ProfileStore.OnCriticalToggle:Connect(function(critical) warn("[PlayerData] DataStore critical state:", critical) end)
+end
 
 local PlayerData = {}
 
 local function deepCopy(value)
-	if type(value) ~= "table" then
-		return value
-	end
+	if type(value) ~= "table" then return value end
 	local copy = {}
 	for k, v in value do
 		copy[k] = deepCopy(v)
@@ -100,11 +114,16 @@ end
 
 -- Yields. Returns the profile data table, or nil if the player was kicked / left.
 function PlayerData.Load(player)
-	local profile = store:LoadProfileAsync("Char_" .. player.UserId, "ForceLoad")
+	-- Waits for another server (the other place after a teleport, or a server that has not noticed the player left)
+	-- to save and let go; gives up when the player leaves while waiting.
+	local profile = store:StartSessionAsync("Char_" .. player.UserId, {
+		Cancel = function() return player.Parent ~= Players end,
+	})
 	if not profile then
-		player:Kick("Could not load your character. Please rejoin.")
+		if player.Parent == Players then player:Kick("Could not load your character. Please rejoin.") end
 		return nil
 	end
+	profile:AddUserId(player.UserId) -- GDPR: ties the save to the account so a removal request can find it
 	profile:Reconcile()
 	-- saves from before the full body: Optic -> Eyes, Arm -> RightArm (shared/Cybernetics.Renamed)
 	do
@@ -121,38 +140,34 @@ function PlayerData.Load(player)
 	do
 		local RENAMED = { Subsonic = "Round22" }
 		local function walk(t, depth)
-			if depth > 6 then
-				return
-			end
+			if depth > 6 then return end
 			for old, new in RENAMED do
 				if type(t[old]) == "number" then
 					t[new] = (type(t[new]) == "number" and t[new] or 0) + t[old]
 					t[old] = nil
 				end
-				if t.Id == old then
-					t.Id = new
-				end
+				if t.Id == old then t.Id = new end
 			end
 			for _, v in t do
-				if type(v) == "table" then
-					walk(v, depth + 1)
-				end
+				if type(v) == "table" then walk(v, depth + 1) end
 			end
 		end
 		walk(profile.Data, 0)
 	end
-	profile:ListenToRelease(function()
-		profiles[player] = nil
-		player:Kick("Your character was loaded in another session.")
+	profile.OnSessionEnd:Connect(function()
+		-- Release() takes the player off the list first, so only a session ended from elsewhere (another server took
+		-- the profile) gets here with the player still listed: then this server must not touch the data any more.
+		if profiles[player] == profile then
+			profiles[player] = nil
+			if player.Parent == Players then player:Kick("Your character was loaded in another session.") end
+		end
 	end)
 	if not player:IsDescendantOf(Players) then
-		profile:Release()
+		profile:EndSession()
 		return nil
 	end
 	profiles[player] = profile
-	if not profile.Data.Created then
-		newCharacter(profile.Data)
-	end
+	if not profile.Data.Created then newCharacter(profile.Data) end
 	return profile.Data
 end
 
@@ -161,11 +176,21 @@ function PlayerData.Get(player)
 	return profile and profile.Data
 end
 
--- Permadeath: same table, fresh character.
+-- Writes the player's profile now instead of at the next auto-save (does not yield). For anything that moves value
+-- between profiles or must not be undone by a crash. Takes one player or a list.
+function PlayerData.Save(players)
+	for _, player in (if typeof(players) == "Instance" then { players } else players) do
+		local profile = profiles[player]
+		if profile and profile:IsActive() then profile:Save() end
+	end
+end
+
+-- Permadeath: same table, fresh character, saved at once (a crash must not bring the dead character back).
 function PlayerData.Reset(player)
 	local profile = profiles[player]
 	if profile then
 		wipe(profile.Data)
+		if profile:IsActive() then profile:Save() end
 		return profile.Data
 	end
 	return nil
@@ -175,7 +200,7 @@ function PlayerData.Release(player)
 	local profile = profiles[player]
 	profiles[player] = nil
 	if profile then
-		profile:Release()
+		profile:EndSession() -- the last save, then the lock is let go
 	end
 end
 

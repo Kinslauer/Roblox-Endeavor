@@ -8,7 +8,7 @@ the arena -> PvP -> permadeath/loot/respawn. It fails on any script error.
 
 Get `luau` from https://github.com/luau-lang/luau/releases. The mock is deliberately small: it catches nil
 indexing, missing functions, bad requires and logic regressions, but it is NOT Roblox - always check Studio's
-Output window too. ProfileService is replaced by a stub (`ps_stub.lua`).
+Output window too. ProfileStore is replaced by a stub (`profilestore_stub.lua`).
 
 ## Other scenarios
 

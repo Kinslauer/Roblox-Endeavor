@@ -1,0 +1,14 @@
+# selene (Roblox lint). Run through tools/check.sh. roblox.yml is the Roblox API as selene reads it: made with
+# `selene generate-roblox-std` (regenerate when Roblox adds API that selene flags as unknown).
+# Errors fail the check; warnings are reported only. Style rules this codebase does not follow are off.
+std = "roblox"
+exclude = ["../../src/common/ProfileStore.lua"]
+
+[rules]
+multiple_statements = "allow" # one-line `if x then return end` is the house style
+empty_if = "allow" # empty branches carry a comment that says why nothing happens
+mixed_table = "allow" # shape tables in Swings / Fingers mix a list with named fields on purpose
+shadowing = "allow"
+roblox_manual_fromscale_or_fromoffset = "allow"
+manual_table_clone = "allow"
+deprecated = "allow" # Instance.new(class, parent) on a fresh Animator is fine

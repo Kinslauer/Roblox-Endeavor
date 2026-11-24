@@ -1286,3 +1286,12 @@ out when shot; now every small light in the world does too.
 - [ ] Shoot a district pylon, the obelisk or a building-sized neon sign: it stays lit (people steer by them).
 - [ ] Shoot a mannequin's or an enemy's visor: it stays lit.
 - [ ] After the hour turns (the white-out), every lamp you shot out is lit again.
+
+## Endeavor and Front: safer saves (2026-11-24, Endeavor v129 + Front v50)
+Saves moved from ProfileService to ProfileStore on the same save store, so nothing was reset. Nothing new to see; this
+checks that your character and hideout came through.
+- [ ] Join Endeavor: your character, pack, hideout and vault are as you left them.
+- [ ] Tap in at a Neural Net terminal and go to the Front: your faction, credits and locker are there, and you get in within a few seconds (not stuck loading).
+- [ ] Unlink back to Endeavor: you arrive with what you had, quickly.
+- [ ] Die (permadeath), leave right away and rejoin: you are the new character, not the old one.
+- [ ] With a friend: strip their vault, then both leave and rejoin. You still have the loot and their vault is still empty (no copy came back).

@@ -1,0 +1,7 @@
+# StyLua: the house style (tabs, double quotes, wide lines). Check with tools/check.sh; format a file with stylua <file>.
+column_width = 160
+indent_type = "Tabs"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+call_parentheses = "Always"
+collapse_simple_statement = "Always"

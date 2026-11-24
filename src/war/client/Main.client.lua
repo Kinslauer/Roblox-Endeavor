@@ -875,9 +875,7 @@ UserInputService.InputEnded:Connect(function(input)
 		setAim(false)
 	elseif key == Enum.KeyCode.LeftShift or key == Enum.KeyCode.RightShift then
 		sprinting = false
-	elseif key == Enum.KeyCode.Q and lean == -1 then
-		setLean(0)
-	elseif key == Enum.KeyCode.E and lean == 1 then
+	elseif (key == Enum.KeyCode.Q and lean == -1) or (key == Enum.KeyCode.E and lean == 1) then
 		setLean(0)
 	elseif key == Enum.KeyCode.R and tapped then
 		Remotes.Reload:FireServer(false) -- the next step: the magazine out (left where it falls), or a magazine in

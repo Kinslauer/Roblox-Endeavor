@@ -11,8 +11,8 @@ A Roblox experience ("Endeavor", universe 10773835758) with two places:
 - **Front** (place 81481823786216, built from `war.project.json`): the war world. Cold War era, TTK/Tarkov-style
   simulated firearms, factions Union vs Pact, a moving hill, global ever-tipping ticket scales, recruits ordered from a
   conduit's locker, permadeath recruits whose gear drops damaged, entrenching, staged structures, artillery.
-Conduits "tap in" from Neural Net terminals in Endeavor and are teleported to the Front; the profile (ProfileService
-store `ConduitCharacter_v2`) is shared by both places.
+Conduits "tap in" from Neural Net terminals in Endeavor and are teleported to the Front; the profile (ProfileStore,
+DataStore `ConduitCharacter_v2`) is shared by both places.
 
 This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
 
@@ -23,7 +23,7 @@ uploads, publishing. The kickoff prompt for a new session is `docs/prompts/fable
 ## Layout
 - `src/shared` → ReplicatedStorage.Shared (Config = every tunable; Weapons, Armor, Cybernetics, Skills, Items, Props,
   Firearms, Hideout, Remotes, Assets = every uploaded model id). `src/common` → ServerScriptService.Server.Common in both
-  places (Net, PlayerData, ProfileService, Recruit, ModelAssets = asset loader/cache/spawner). `src/server` = Endeavor systems, `src/war/server` = Front systems, `src/client` and
+  places (Net, PlayerData, ProfileStore, Recruit, ModelAssets = asset loader/cache/spawner). `src/server` = Endeavor systems, `src/war/server` = Front systems, `src/client` and
   `src/war/client` = the two clients (one LocalScript each).
 - Every client->server remote goes through `Net.On` (rate limit + arg types). Clients only send intent.
 - Entry points (`Main.server.lua`) wrap everything in pcall and print `STARTUP FAILED: ...` on error.
@@ -34,7 +34,12 @@ uploads, publishing. The kickoff prompt for a new session is `docs/prompts/fable
 - Tools live outside the repo in this cloud env: Luau CLI at `/home/user/scratch-luau/{luau,luau-compile,luau-analyze}`,
   Rojo at `/home/user/scratch-rojo/rojo`. If missing: Luau from github.com/luau-lang/luau releases (luau-ubuntu.zip),
   Rojo 7.5.1 linux zip from github.com/rojo-rbx/rojo releases.
-- **Check code**: `luau-compile --text file.lua` and `luau-analyze file.lua` (ignore Unknown global/require/type noise).
+- **Check code**: `tools/check.sh` (parse, selene lint, luau-lsp type check of both places against `tools/lint/luau-baseline.txt`,
+  StyLua report; publish.sh runs it first and stops on a failure). A new type error fails; old untyped-code findings are in
+  the baseline (refresh with `tools/check.sh --update-baseline` only after reading what is new). `tools/lint/setup.sh`
+  fetches selene 0.30.0, StyLua 2.6.0, luau-lsp 1.70.1 into /home/user/scratch-lint. selene cannot fetch its Roblox API
+  itself here (its TLS does not trust the proxy), so `tools/lint/roblox.yml` is committed. StyLua (`stylua.toml`) is not
+  applied to the whole tree, because other sessions push to the branch; format the files you write or rewrite.
 - **Smoke tests (no Roblox needed)**: `python3 tools/smoke/gen.py [tools/smoke/{scenario,war,stress,client}.lua] > /tmp/x.lua && luau /tmp/x.lua`.
   `scenario` = Endeavor end to end (510 checks), `war` = Front (151), `warclient` = the Front client plays the first link's stages, the screen, the controls, the gun in the view, its code-made animation and the fingers (67), `stress` = budgets under load (5), `client` = the
   Endeavor client boots + movement, dodge, animation, guard, air and handling checks (60). They run the real scripts against a small mock of Roblox (`tools/smoke/mock_prelude.lua`);
@@ -61,7 +66,7 @@ uploads, publishing. The kickoff prompt for a new session is `docs/prompts/fable
   cannot teleport between places. They cannot see logs easily: ask for F9 → Server/Client tab screenshots.
 
 ## Approvals
-- Needs Andy's yes to that specific action: changing the ProfileService store name or wiping saved profiles (it
+- Needs Andy's yes to that specific action: changing the save store name (`ConduitCharacter_v2`) or wiping saved profiles (it
   deletes every player's character and hideout), deleting uploaded assets or old place versions, spending Robux,
   changing experience settings in the Creator Dashboard (name, age rating, access), setting Config.Dev.Enabled false
   for a release. Andy should name what is approved ("Yes, publish Endeavor"), not only "go".
@@ -915,6 +920,14 @@ Client tab screenshot, because Andy cannot read logs another way.
   step's shape (not for Spear, Fists, lunge, rising, roll). NPC swings are not tipped. Tests: "look:" in
   scenario.lua, "first person:", "flick:" in client.lua. Unseen in game: all of it; the eye and rest-hold numbers
   come from real-server measurements of the body, not from a look.
+- Saves on ProfileStore (owner, 2026-11-24: "Yes" to "ProfileStore would make hideouts and gear harder to dupe or
+  lose"). `src/common/ProfileStore.lua` (MadStudio, Apache-2.0, unmodified) replaced ProfileService on the SAME DataStore:
+  ProfileStore reads and writes the ProfileService layout, so old saves load as they are and old and new servers share the
+  session lock (verified on a real server). `PlayerData`: `StartSessionAsync` (Cancel when the player leaves), AddUserId,
+  `OnSessionEnd` kicks only when another server took the profile, `PlayerData.Save(player | {players})` writes now:
+  called by Reset (permadeath), Hideouts.StripVault (thief + owner) and Economy.Take (buyer + seller). Anything new that
+  moves value between two profiles calls PlayerData.Save on both. Smoke stub: tools/smoke/profilestore_stub.lua; tests
+  "save:" in scenario.lua.
 ## State (2026-11-13)
 - Endeavor v128 (2026-11-14; v127 the same without the body exclusion): Andy: "the shots should break light sources
   like splinter cell". Stealth levels' "StealthLight" lamps already broke (Stealth.BreakLight); now

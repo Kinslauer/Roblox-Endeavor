@@ -442,6 +442,7 @@ local vaultGridFrame -- the hideout panel's vault grid, when open
 local containerGridFrame -- the open loot container's grid, when open
 local container -- { key, grid, label }
 local lastClick = { index = nil, source = nil, t = 0 }
+local late = {} -- panels built further down that code above them reads (hidePanel); keeps Main under 200 top-level locals
 local renderContainer -- defined with the container panel below
 local marketPanel, renderMarket -- defined with the market panel below
 local terminalPanel, renderTerminal -- the hideout computer
@@ -585,7 +586,7 @@ local function drawGridInto(gridF, grid, source, holder)
 						Remotes.ContainerTake:FireServer(container.key, index)
 					elseif source == "vault" then
 						Remotes.VaultTake:FireServer(item.Id, item.Count)
-					elseif source == "pack" and hideout and hideout.VaultGrid and hidePanel.Visible then
+					elseif source == "pack" and hideout and hideout.VaultGrid and late.hidePanel and late.hidePanel.Visible then
 						Remotes.VaultPut:FireServer(item.Id, item.Count)
 					end
 					return
@@ -1780,6 +1781,7 @@ end)
 
 -- ===== Hideout panel (X at your workbench, or O) =====
 local hidePanel = panel(UDim2.fromOffset(560, 460), UDim2.new(0.5, -280, 0.5, -216), "Hideout")
+late.hidePanel = hidePanel
 
 -- Loot containers: searching a crate, stash or corpse opens its grid here; drag out or Take all.
 local containerPanel = panel(UDim2.fromOffset(280, 300), UDim2.new(0.5, -480, 0.5, -136), "Container")

@@ -35,7 +35,7 @@ Scavenge -> craft/upgrade -> take quests -> fight (NPCs, players, events) -> get
 | Armor | Head/Chest/Legs. Resistances (Physical/Arc), posture, stat bonuses, weight, and tags (Scav/Plated/Conduit). |
 | Cybernetics | Optic/Arm/Core implants: stats + tags (Cyber/Conduit) plus flick window and Black Flash bonuses; strong ones cost max health. |
 | Skills | No class lock. Unlock from effective stats + worn armor tags; power scales with both. 3 slots; Surge, Shatter Strike, Phase Step, Second Wind, Iron Bastion (needs Plated), Overload (needs 2 Conduit pieces), Overclock (needs 2 implants; primes the flick chain). |
-| Permadeath | Death resets the ProfileService character (session-locked saves), drops *all* items as lootable remains, credits the killer, records a legacy. Combat-logging counts as death. |
+| Permadeath | Death resets the ProfileStore character (session-locked saves), drops *all* items as lootable remains, credits the killer, records a legacy. Combat-logging counts as death. |
 | Loot / stealing | Remains and crates are hold-to-loot prompts; hold time is the risk window. |
 | Crafting | Recipe table in `Items.Recipes`. |
 | Quests | Rotating collect/kill/craft/bounty quests with XP + item rewards. |

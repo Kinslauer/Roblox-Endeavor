@@ -2718,6 +2718,37 @@ do
 	m2:Destroy(); big:Destroy(); m:Destroy()
 end
 
+-- ===== Saves (ProfileStore on the same DataStore ProfileService wrote) =====
+do
+	local PSStub = M.mockEnv.__require(SSS.Server.Common.ProfileStore)
+	local Players_ = game_:GetService("Players")
+	-- an old save from before the full body and the calibres, as ProfileService left it
+	PSStub.Saved["ConduitCharacter_v2/Char_4242"] = { Created = true, Level = 7, Equipped = "Whisper", Cyber = { Optic = "ReflexOptic" },
+		Inventory = { Subsonic = 12 }, Grid = { Items = { { Id = "Subsonic", X = 1, Y = 1, Rot = 0, Count = 12 } } },
+		Hideout = { Plot = 3, Tier = 2, Modules = {}, Vault = { Scrap = 9 }, VaultGrid = { Items = {} }, VaultCondition = {}, VaultUpgrades = {}, Members = {}, Name = "Den" } }
+	local kicked
+	local old = { UserId = 4242, Name = "OldSave", Parent = Players_, IsDescendantOf = function() return true end, Kick = function(_, why) kicked = why end }
+	local d = PlayerData_.Load(old)
+	check("save: an old save loads as it was", d ~= nil and d.Level == 7 and d.Equipped == "Whisper" and d.Hideout.Name == "Den" and d.Hideout.Vault.Scrap == 9)
+	check("save: old names are carried over", d ~= nil and d.Cyber.Eyes == "ReflexOptic" and d.Cyber.Optic == nil and d.Inventory.Round22 == 12 and d.Grid.Items[1].Id == "Round22")
+	check("save: keys added since are filled in", d ~= nil and type(d.War) == "table" and type(d.Knowledge) == "table" and d.Knowledge.Uploaded == false)
+	local n = PSStub.Saves
+	PlayerData_.Reset(old)
+	check("save: a permadeath wipe is written at once", PSStub.Saves == n + 1 and PSStub.Saved["ConduitCharacter_v2/Char_4242"].Level == 1
+		and PSStub.Saved["ConduitCharacter_v2/Char_4242"].Hideout.Name == "Den")
+	n = PSStub.Saves
+	PlayerData_.Save({ old, player })
+	check("save: Save writes every profile it is given", PSStub.Saves == n + 2)
+	PlayerData_.Release(old)
+	check("save: leaving ends the session and lets go", PlayerData_.Get(old) == nil and kicked == nil)
+	local again = PlayerData_.Load(old)
+	check("save: the next session reads what the last one wrote", again ~= nil and again.Level == 1 and again.Hideout.Vault.Scrap == 9)
+	PlayerData_.Release(old)
+	kicked = nil
+	local gone = { UserId = 4343, Name = "Gone", Parent = nil, IsDescendantOf = function() return false end, Kick = function(_, why) kicked = why end }
+	check("save: a player who left while loading gets nothing and no kick", PlayerData_.Load(gone) == nil and kicked == nil)
+end
+
 
 check("no script errors", #M.errors == 0)
 print("errors:", #M.errors)

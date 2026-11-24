@@ -361,6 +361,7 @@ function Economy.Take(player, arg)
 	sdata.Hideout.Rep = (sdata.Hideout.Rep or 0) + 1
 	table.remove(sdata.Hideout.Listings, i)
 	lazy("Inventory").Add(player, l.Id, l.Count) -- bought, not found: it cannot be listed again
+	PlayerData.Save({ player, seller }) -- both halves of the sale at once: a crash cannot keep the goods and the pay
 	say(player, ("> BOUGHT . %d %s . %d CR"):format(l.Count, nameOf(l.Id), l.Price), "Reward")
 	say(seller, ("> SOLD . %d %s . +%d CR"):format(l.Count, nameOf(l.Id), l.Price), "Reward")
 	pcall(function()

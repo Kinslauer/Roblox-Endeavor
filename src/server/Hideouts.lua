@@ -398,6 +398,7 @@ function Hideouts.StripVault(site, player)
 		Hideouts.Raided:Fire(site.Owner, player)
 	end
 	Remotes.Announce:FireClient(player, "Took: " .. table.concat(taken, ", "), "Info")
+	PlayerData.Save({ player, owner }) -- the thief's pack and the emptied vault together: no copy survives a crash
 	for _, p in Players:GetPlayers() do
 		if isMember(site, p) then
 			push(p)

@@ -1,1 +1,1 @@
-ProfileService by MadStudioRoblox (https://github.com/MadStudioRoblox/ProfileService @ d736800), Apache-2.0, vendored unmodified at src/server/ProfileService.lua.
+ProfileStore by MadStudioRoblox (https://github.com/MadStudioRoblox/ProfileStore, main as of 2026-11-24), Apache-2.0, vendored unmodified at src/common/ProfileStore.lua.

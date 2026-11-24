@@ -16,8 +16,8 @@ def mods(d):
         if name.endswith(".server"): name, cls = name[:-7], "Script"
         if name.endswith(".client"): name, cls = name[:-7], "LocalScript"
         src = open(os.path.join(root, d, f)).read()
-        if name == "ProfileService":
-            src = open(os.path.join(here, "ps_stub.lua")).read()
+        if name == "ProfileStore":
+            src = open(os.path.join(here, "profilestore_stub.lua")).read()
         out.append('[ %s ] = { class = %s, source = %s }' % (lua_str(name), lua_str(cls), lua_str(src)))
     return ",\n".join(out)
 prelude = open(os.path.join(here, "mock_prelude.lua")).read()

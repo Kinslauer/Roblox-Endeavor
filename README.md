@@ -185,7 +185,7 @@ once you have read others. The conduits suspect the world is a simulation; the c
 
 ## The Front (war world)
 A second place built from `war.project.json` (`rojo build war.project.json -o build/Front.rbxlx`), sharing the conduit
-profile (same ProfileService store, same universe). Code lives in `src/war/` and `src/common/`.
+profile (same ProfileStore save, same universe). Code lives in `src/war/` and `src/common/`.
 - **Tapping in**: use a Neural Net terminal in any district plaza (`X`). The uplink sequence plays, then you are
   teleported to the Front controlling a recruit. **Set `Config.War.PlaceId`** after publishing the Front place;
   Studio cannot teleport between places, so test the Front by opening `Front.rbxlx` directly.
@@ -248,12 +248,12 @@ platform), and three regenerating dummies that show damage numbers. Set `Dev.Ena
   *effective* stats (base + armor bonuses) and armor *tags* (Scav / Plated / Conduit), and their power scales with the same
   stats and tags, so swapping a chest piece can unlock or lock an ability. Armor (`src/shared/Armor.lua`) also sets
   resistances, posture, weight (stamina cost / speed) and block strength.
-- Saving uses [ProfileService](https://github.com/MadStudioRoblox/ProfileService) (vendored, Apache-2.0; see `licenses/`).
+- Saving uses [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) (vendored, Apache-2.0; see `licenses/`), on the DataStore ProfileService used before.
 
 ## Layout
 | Path | Purpose |
 |---|---|
 | `src/shared` | Config (all tuning), Weapons, Armor, Skills, Items/recipes/loot tables, Remotes |
-| `src/server` | Authoritative systems: PlayerData (ProfileService), Gear, Stats, Combat, SkillRunner, WorldPhase, Inventory, Loot, Quests, NPCs, Events, Permadeath, Lifecycle |
+| `src/server` | Authoritative systems: PlayerData (ProfileStore), Gear, Stats, Combat, SkillRunner, WorldPhase, Inventory, Loot, Quests, NPCs, Events, Permadeath, Lifecycle |
 | `src/client` | Input and HUD |
 | `vendor/combat-system` | Reference combat implementation this was ported from (not loaded by Rojo) |

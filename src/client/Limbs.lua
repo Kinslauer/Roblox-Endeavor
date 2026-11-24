@@ -201,8 +201,8 @@ local function step()
 			else
 				if what == "Broken" then
 					-- carried stiff: it keeps only part of the stride
-					a.Transform = CFrame.identity:Lerp(a.Transform, D.Limp.Leg)
-					b.Transform = CFrame.identity:Lerp(b.Transform, D.Limp.Leg * 0.6)
+					a.Transform = CFrame.new():Lerp(a.Transform, D.Limp.Leg)
+					b.Transform = CFrame.new():Lerp(b.Transform, D.Limp.Leg * 0.6)
 				end
 				if moving then
 					-- short of a leg, or sparing one: the body drops onto that side each step and heaves back

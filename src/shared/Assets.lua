@@ -461,7 +461,6 @@ Assets.Materials = {
 	LeafDark = { Color = Color3.fromRGB(46, 92, 66), Material = Enum.Material.Grass },
 	Stone = { Color = Color3.fromRGB(102, 100, 104), Material = Enum.Material.Slate },
 	StoneDark = { Color = Color3.fromRGB(70, 68, 76), Material = Enum.Material.Slate },
-	Canvas = { Color = Color3.fromRGB(92, 96, 76), Material = Enum.Material.Fabric },
 	Frame = { Color = Color3.fromRGB(218, 212, 198), Material = Enum.Material.Metal },
 	DomeGlass = { Color = Color3.fromRGB(180, 230, 220), Material = Enum.Material.Glass, Transparency = 0.5 },
 	SolarGlass = { Color = Color3.fromRGB(26, 46, 90), Material = Enum.Material.Glass },

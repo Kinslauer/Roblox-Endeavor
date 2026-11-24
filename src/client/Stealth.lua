@@ -471,6 +471,7 @@ function Stealth.World(kind, a, b, c, d, e)
 			end
 		end
 	elseif kind == "Carry" then
+		local _, mine = myRoot()
 		if a == mine then
 			Stealth.DraggedGuard = if c then b else nil
 		end
