@@ -929,6 +929,10 @@ Client tab screenshot, because Andy cannot read logs another way.
   moves value between two profiles calls PlayerData.Save on both. Smoke stub: tools/smoke/profilestore_stub.lua; tests
   "save:" in scenario.lua.
 ## State (2026-11-13)
+- Endeavor v129 + Front v50 (2026-11-24): saves on ProfileStore (same DataStore) and tools/check.sh before every
+  publish. Real servers: Endeavor start 12.8s, Front 8.3s, 0 warnings; a save written by ProfileService loads in
+  ProfileStore with every field, a key left locked by a dead ProfileService server is taken over in 0.3s, live saves
+  read with their Data and Hideout. Awaits Andy: docs/TESTING.md "Endeavor and Front: safer saves".
 - Endeavor v128 (2026-11-14; v127 the same without the body exclusion): Andy: "the shots should break light sources
   like splinter cell". Stealth levels' "StealthLight" lamps already broke (Stealth.BreakLight); now
   `Stealth.ShootOut(inst, position, player)` (from the Combat.Shot handler) puts out any other lit part a round hits
