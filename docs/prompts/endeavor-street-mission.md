@@ -2,8 +2,8 @@
 
 Adapted 2026-12-09 from Andy's "special forces mission" prompt to Endeavor's canon (`docs/LORE.md`) and world
 (`docs/maps/`, `/mnt/project-files/megacity/world_map_megacity.png`). The structure is kept: one step at a time,
-stop after each step with stills and numbers, measurable checks. Lines marked **[OPEN]** are not in the canon yet:
-Andy decides them before the step that needs them (the defaults given are only placeholders for the prototype).
+stop after each step with stills and numbers, measurable checks. Lines marked "(Andy, 2026-12-09)" are his answers
+to the open questions in the first draft, picked on decision cards.
 
 ---
 
@@ -27,9 +27,8 @@ picked night and rain, and nothing announces it.
    Crossroads**, the city's centre, with the towers of Corp Plaza on the skyline and the Crossroads span overhead.
    Route = a tight street approach (~150 m; dead traffic as cover every 8-12 m: stalled autocabs, a freight hauler on
    its side, burned-out cars, collapsed awning and pylon debris) -> the wide Crossroads junction, jammed where the
-   transit lines meet: a stalled transit bus, a pile-up of cabs and a security carrier **[OPEN: who drives armoured
-   security vehicles in the city; the canon has Wardens and sentries but no police. Default: a burned-out carrier with
-   no markings]**; fights at 15-40 m, two flanks -> a corner shop on the junction (a gutted noodle bar or parts shop,
+   transit lines meet: a stalled transit bus, a pile-up of cabs and armoured security carriers that nobody drives
+   any more: old burned-out shells with no markings (Andy, 2026-12-09); fights at 15-40 m, two flanks -> a corner shop on the junction (a gutted noodle bar or parts shop,
    shutters half down) -> its back stairs -> the roof. Close the ends with barricades the world would build:
    welded car hulks, slag-filled drums, chain-link and scrap plate. Signs name places and goods, never a corporation
    (open question 2).
@@ -44,7 +43,7 @@ picked night and rain, and nothing announces it.
    from the project's AR parts (`tools/models/gun_rifle.py`, the flat-top receiver) on its short barrel, with the
    project's suppressor (`gun_acc.py` Suppressor) and a holo sight (new accessory: build it in `gun_acc.py`; no maker
    names). Semi-automatic (one round per pull; Endeavor's fire action for this gun). The Whisper (.22, suppressed,
-   racked by hand after every round) rides as the sidearm **[OPEN: carry the Whisper too, or the Carbine alone?]**.
+   racked by hand after every round) rides as the sidearm (Andy, 2026-12-09), for lamps and quiet kills on flesh; a switch key swaps the two.
    Jointed fingers closed on the gun (`tools/models/hands.py`). Idle sway, walk bob, aim down sights, recoil that kicks
    and recovers, a reload worked step by step (magazine out, magazine in, the action), a weapon inspect on a key. The
    gun takes ~25% of the screen width at the hip. Weapon moves are made by code (key poses and easing curves, as in
@@ -55,26 +54,30 @@ picked night and rain, and nothing announces it.
    wood, puddle splash, a ping off steel helmet and plate), a hit marker + sound and a kill marker (small and quiet;
    nothing else on the screen).
 
-5. **Enemies: sentries holding the street.** Sentries in slate uniform, steel helmets and plate, with radios, carrying
-   9mm pistols or 5.56 carbines (canon: the sentries' rifle is the 5.56 carbine). A raider crew with AK-47s (7.62x39)
-   may hold the shop **[OPEN: whose street this is, and why sentries are above ground. Default: sentries only]**.
+5. **Enemies: sentries guarding a Line 9 lift.** The street is held because a Line 9 freight lift comes up on it
+   (its cab, the shaft with a red lamp, STACK HARDWARE crates stacked by the shaft) and sentries guard it (Andy,
+   2026-12-09). Nothing on screen says so; the lift, the crates and where the guards stand show it. Sentries in slate
+   uniform, steel helmets and plate, with radios, carrying 9mm pistols or 5.56 carbines (canon: the sentries' rifle is
+   the 5.56 carbine). Who they work for is never named (open question 2). When the mission reaches the game, add the
+   fact to `docs/LORE.md` in the same commit.
    At the start they are unaware: they patrol, look around, some doze on shift. They get suspicious from sounds,
    shot-out lamps and seen bodies; a guard who really sees you stares for a second before he shouts, and only a guard
    who really sees you raises the alarm (over the radio, to the whole street). Then: cover, bursts that get more
    accurate, flanks, reloads behind cover, hit reactions, ragdoll on death. Bodies stay where they fall; a limb comes
    off only from a direct, heavy enough hit (gore level Restricted).
 
-6. **Player damage.** A red screen edge + a short arrow to the shooter, health that comes back after 4 s out of fire
-   **[OPEN: Endeavor has wounds (bleeds, breaks, dressings). Default for the prototype: the pool regenerates, bleeds
-   and breaks are left out]**. Death is a stack reboot, not a "restart": a flatline, the machine line
-   "> STACK RESIDENT . . . REBOOTING", and the conduit wakes at the last checkpoint with its kit
-   **[OPEN: in the canon a reboot wakes the conduit at its hideout computer, and only the arrival station has
-   checkpoints. What is a checkpoint on this street? Default: a Line 9 freight-lift cab or a terminal on the route
-   that the conduit passed, as in the arrival]**.
+6. **Player damage.** A red screen edge + a short arrow to the shooter, health that comes back after 4 s out of fire,
+   but bleeds and breaks stay until treated, as in Endeavor's wounds (Andy, 2026-12-09): a bleed keeps draining and
+   reddens the edge until a dressing (key H), a broken leg slows you and stops sprinting until splinted. A few
+   dressings and a splint are in the kit. Death is a stack reboot, not a "restart": a flatline, the machine line
+   "> STACK RESIDENT . . . REBOOTING", and the conduit wakes in a new body inside the last
+   Line 9 freight-lift cab it passed, with its kit (Andy, 2026-12-09; new bodies come up Line 9 lifts). Put two or
+   three lift cabs along the route (the approach, the junction, the shop's back): each is a checkpoint, shown only by
+   the cab's red lamp turning on as you pass. No checkpoint text.
 
-   The roof: **[OPEN: what the contract is for and what waits on the roof. Default: the Broker's "clear the site"
-   contract; the roof holds a locked stash crate, and the mission ends when it is opened. Finds are kept only by
-   bringing them home, so the port ends it at a freight lift]**.
+   The roof: the Broker's contract to clear the site (Andy, 2026-12-09). The roof holds a locked stash crate; the
+   mission ends when it is opened. In the canon finds are kept only by bringing them home, so in the port the
+   contract pays out once the conduit carries the stash home through a freight lift.
 
 7. **Check every step by numbers.** fps (avg and 1% low) on the street, at the junction, in the shop and on the roof;
    video memory left; frames over 50 ms; 0 cook errors. If a change costs frame rate, roll it back and say why.
