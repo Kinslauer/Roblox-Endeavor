@@ -940,6 +940,15 @@ Client tab screenshot, because Andy cannot read logs another way.
   the nearest point and the camera flinches from it. Combat's Hit fx carries a 9th argument, killed
   (vhum.Health <= 0 after TakeDamage): impact() with the heavy hitstop and shake, Bite.Kill, jolt x Hit.Kill.JoltMult,
   a low BlockThud. Tests: "swing sound:", "near miss:", "kill:" in client.lua.
+  Round 5, enemies fight back (Andy's card answers, 2026-12-10: "Some enemy types" block and parry, groups are a
+  "Smart mix", "Yes, skilled types" feint; fight length and sounds stay). Config.City.AI.Duel.Types (Sentry, Rival,
+  Warden): NPCs `duel` reads each of your swings in reach once (Combat.Threat now also returns windupUntil and
+  activeUntil): Parry raises Combat.Guard ParryLead before your blade goes live, Block after React; the body holds
+  behind it (facing, no attack) until activeUntil + Hold. strike(): Feint (x FeintOnGuard into a raised guard) at
+  FeintAt of the wind-up through `Combat.FeintChar(char)` (Combat.Feint(player) calls it), then by Redirect a second
+  cut of another shape with RedirectWindup. Smart mix: `openOf(target)` (Recovery or stunned) -> claimSwing allows
+  AI.OpenAttackers, and a ring body within holdRadius + 3 lunges in (AI.OpenLunge) and strikes. Client: "Feint" ends
+  the swing pose; NPC-tagged models get the guard pose from Blocking. Tests: "duel:", "smart mix:" in scenario.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1103,6 +1112,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v152 (2026-12-10): melee round 5, skilled enemies guard, parry and feint; groups strike together when
+  you are open. Awaits Andy: docs/TESTING.md "Endeavor: enemies that fight back".
 - Endeavor v151 (2026-12-10): the street carbine's holo sight and layered suppressed sound, very deadly sentries,
   impacts everywhere, the cyan low-light eye (block "The lift street", Round 3). Awaits Andy: docs/TESTING.md
   "Endeavor: the street carbine's sight and sound, deadly sentries, a cyan night eye".

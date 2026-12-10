@@ -1179,6 +1179,9 @@ do
 	local T = Cfg.City.AI.Spacing.Types.Rival
 	local oldChance, oldBlock = T.Chance, T.WaitOutBlock
 	T.Chance, T.WaitOutBlock = 1, 1 -- always reacts, for the test
+	local D = Cfg.City.AI.Duel.Types.Rival
+	local oldDuel = { D.Block, D.Parry }
+	D.Block, D.Parry = 0, 0 -- the duellist's guard is tested on its own below
 	local oldCd = NPCsS.Types.Rival.Cooldown
 	NPCsS.Types.Rival.Cooldown = 1e6 -- and never swings first, so your swing is never cancelled by its hit
 	local pr = player.Character.HumanoidRootPart
@@ -1207,6 +1210,7 @@ do
 	rh.Health = 5000 * 0.2; run(0.6)
 	check("spacing: wounded, it keeps outside your reach", goalDist() >= 6 + 2.5)
 	T.Chance, T.WaitOutBlock = oldChance, oldBlock
+	D.Block, D.Parry = oldDuel[1], oldDuel[2]
 	NPCsS.Types.Rival.Cooldown = oldCd
 	rival:Destroy()
 	-- a brute does not back off: it walks through swings
@@ -1218,6 +1222,66 @@ do
 	local g = rawget(brute.Humanoid, "_moveTo")
 	check("spacing: a brute walks through your swing", g == nil or (M.V3.new(g.X, 0, g.Z) - M.V3.new(pr.Position.X, 0, pr.Position.Z)).Magnitude < 6)
 	brute:Destroy()
+	run(1.5)
+end
+
+-- duellists (Config.City.AI.Duel): skilled types guard and parry your swing, and feint into another cut
+do
+	as(player)
+	mendMe()
+	local NPCsS = M.mockEnv.__require(SSS.Server.NPCs)
+	local CombatS = M.mockEnv.__require(SSS.Server.Combat)
+	local Cfg = M.mockEnv.__require(RS.Shared.Config)
+	local D = Cfg.City.AI.Duel.Types.Rival
+	local old = { D.Block, D.Parry, D.Feint, D.Redirect }
+	local oldCd = NPCsS.Types.Rival.Cooldown
+	NPCsS.Types.Rival.Cooldown = 1e6
+	local pr = player.Character.HumanoidRootPart
+	local rival = NPCsS.Spawn("Rival", pr.Position + M.V3.new(0, 0, -5), { Parent = game_.Workspace })
+	rival.Humanoid.MaxHealth, rival.Humanoid.Health = 5000, 5000
+	run(0.3)
+	-- a block: the guard goes up a moment after you start, and comes down once your blade has passed
+	D.Block, D.Parry = 1, 0
+	CombatS.Swing(player.Character, { Windup = 0.6, Active = 0.2, End = 1.2, Range = 6, Damage = 0, Posture = 0, Arc = 0.3 }, {})
+	run(0.45)
+	check("duel: a skilled enemy raises its guard against your swing", rival:GetAttribute("Blocking") == true)
+	run(1.2)
+	check("duel: and lowers it once your blade has passed", rival:GetAttribute("Blocking") ~= true)
+	run(0.8)
+	-- a parry: the guard goes up just before the blade goes live, inside the parry window
+	D.Block, D.Parry = 0, 1
+	CombatS.Swing(player.Character, { Windup = 0.8, Active = 0.2, End = 1.4, Range = 6, Damage = 0, Posture = 0, Arc = 0.3 }, {})
+	local liveAt = select(6, CombatS.Threat(player.Character))
+	run(0.4)
+	local earlyUp = rival:GetAttribute("Blocking") == true
+	run(0.45)
+	local bs = CombatS.State(rival).blockStart
+	check("duel: a parry waits, then raises the guard inside the parry window", not earlyUp and rival:GetAttribute("Blocking") == true
+		and liveAt - bs <= Cfg.Combat.ParryWindow and liveAt - bs >= 0)
+	run(1.5)
+	-- a feint: its own cut stops in the wind-up and comes again as another cut
+	D.Block, D.Parry, D.Feint, D.Redirect = 0, 0, 1, 1
+	NPCsS.Types.Rival.Cooldown = 0.5
+	rival:PivotTo(M.CF.new(pr.Position + M.V3.new(0, 0, -4)))
+	local mark = #M.FireLog
+	local feinted, shapes = false, {}
+	for _ = 1, 20 do
+		run(0.2)
+		for i = mark + 1, #M.FireLog do
+			local e = M.FireLog[i]
+			if e[1] == "CombatEvent" and e[4] == rival then
+				if e[3] == "Feint" then feinted = true end
+				if e[3] == "Swing" and e[6] then table.insert(shapes, e[6]) end
+			end
+		end
+		mark = #M.FireLog
+		if feinted and #shapes >= 2 then break end
+	end
+	check("duel: a skilled enemy feints and comes again from another side", feinted and #shapes >= 2 and shapes[1] ~= shapes[2])
+	D.Block, D.Parry, D.Feint, D.Redirect = old[1], old[2], old[3], old[4]
+	NPCsS.Types.Rival.Cooldown = oldCd
+	rival:Destroy()
+	mendMe()
 	run(1.5)
 end
 
@@ -1250,6 +1314,27 @@ check("the others hold a ring instead of stacking", (function()
 	end
 	return far >= 1
 end)())
+-- the smart mix: while you are open (your swing's recovery) more than one strikes at once
+do
+	local CombatS = M.mockEnv.__require(SSS.Server.Combat)
+	local oldCd = NPCs_.Types.Raider.Cooldown
+	NPCs_.Types.Raider.Cooldown = 0.2 -- so the cooldown is not what holds them back here
+	run(2)
+	mendMe()
+	CombatS.Swing(player.Character, { Windup = 0.05, Active = 0.05, End = 1.6, Range = 6, Damage = 0, Posture = 0, Arc = 0.3 }, {})
+	local n = 0
+	for _ = 1, 16 do
+		run(0.05)
+		local busy = 0
+		for _, m in pack do
+			local phase = CombatS.Threat(m)
+			if phase == "Windup" or phase == "Active" then busy += 1 end
+		end
+		n = math.max(n, busy)
+	end
+	check("smart mix: while you are open, several strike together", n >= 2)
+	NPCs_.Types.Raider.Cooldown = oldCd
+end
 for _, m in pack do m:Destroy() end
 
 -- dev tools: teleport to the armory and spawn a hostile through the F2 panel's remote
@@ -2936,6 +3021,7 @@ do
 	check("station: the city outside it does not", MS.AirAt(M.V3.new(0, 2, 0)) ~= "Station" and MS.AirAt(CfgT.Origin + M.V3.new(CfgT.Spacing, 900, 0)) ~= "Station")
 end
 
+for _, e in M.errors do print("SCRIPTERR", e) end
 check("no script errors", #M.errors == 0)
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

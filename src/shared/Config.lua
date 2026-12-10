@@ -407,6 +407,27 @@ Config.City = {
 		MeleeAttackers = 1, -- melee bodies allowed to wind up / strike at one target at once
 		SwingGap = 0.3, -- seconds after a strike before the next body may start its wind-up
 		HoldGap = 5, -- studs outside its reach a waiting body holds
+		-- the smart mix (Andy, 2026-12-10): they take turns, but while you are open (your swing's recovery, a stagger,
+		-- a broken guard) up to OpenAttackers strike together, lunging in from the ring (at most OpenLunge studs)
+		OpenAttackers = 3,
+		OpenLunge = 9,
+		-- skilled types fight like duellists (Andy, 2026-12-10: "Some enemy types" block and parry, "Yes, skilled
+		-- types" feint). Per swing of yours in reach, Parry then Block is rolled: a parry raises the guard just before
+		-- your blade goes live (inside the parry window), a block raises it after React. Their own swing may stop at
+		-- FeintAt of its wind-up (chance Feint, x FeintOnGuard while your guard is up) and, by Redirect, come again as
+		-- another cut with RedirectWindup of the wind-up.
+		Duel = {
+			Hold = 0.25, -- seconds the guard stays up after your blade's live window
+			ParryLead = 0.12, -- seconds before your blade goes live that a parry raises the guard
+			FeintAt = 0.55,
+			FeintOnGuard = 2,
+			RedirectWindup = 0.6,
+			Types = {
+				Sentry = { Block = 0.45, Parry = 0.15, React = 0.2, Feint = 0.15, Redirect = 0.5 },
+				Rival = { Block = 0.45, Parry = 0.25, React = 0.14, Feint = 0.3, Redirect = 0.6 },
+				Warden = { Block = 0.55, Parry = 0.2, React = 0.22, Feint = 0.25, Redirect = 0.45 },
+			},
+		},
 		CircleSpeed = 0.5, -- radians/s a waiting body drifts around you
 		Spread = 7, -- studs: waiting bodies closer than this push apart
 		SpreadPush = 0.25, -- radians per tick they push

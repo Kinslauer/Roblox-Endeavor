@@ -261,22 +261,30 @@ end
 
 -- Deepwoken-style feint: cancel a swing during its windup and get most of the stamina back.
 -- Pure mind-game tool (your flick timing stays live), costs a short recovery.
-function Combat.Feint(player)
-	local char = player.Character
+-- Cancels a body's swing during its wind-up (players on Z; skilled enemies too, server/NPCs). True when it did.
+function Combat.FeintChar(char)
 	if not (char and isAlive(char)) then
-		return
+		return false
 	end
 	local s, t = st(char), os.clock()
 	if t >= s.windupUntil or t < s.stunned then
-		return
+		return false
 	end
 	s.token += 1
 	s.windupUntil, s.swingArmorUntil, s.activeUntil = 0, 0, 0
 	s.busyUntil = t + C.FeintRecovery
-	Combat.AddStamina(char, s.lastCost * C.FeintRefund)
-	s.combo = math.max(0, s.combo - 1)
+	if Players:GetPlayerFromCharacter(char) then
+		Combat.AddStamina(char, (s.lastCost or 0) * C.FeintRefund)
+		s.combo = math.max(0, (s.combo or 0) - 1)
+	end
 	fx("Feint", char)
-	Combat.Used:Fire("Feint", player)
+	return true
+end
+
+function Combat.Feint(player)
+	if Combat.FeintChar(player.Character) then
+		Combat.Used:Fire("Feint", player)
+	end
 end
 
 function Combat.InCombat(player)
@@ -384,7 +392,8 @@ function Combat.Threat(char)
 	elseif t < s.busyUntil then
 		phase = "Recovery"
 	end
-	return phase, s.swingReach or 0, s.block == true, t < s.stunned, s.swingId or 0
+	-- the last two: when the blade goes live and when it stops (a skilled enemy times its guard on them)
+	return phase, s.swingReach or 0, s.block == true, t < s.stunned, s.swingId or 0, s.windupUntil or 0, s.activeUntil or 0
 end
 -- Only non-player bodies get launched (players own their physics and permadeath makes a helpless state too strong).
 local function launchable(victim)

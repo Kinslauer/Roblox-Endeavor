@@ -111,8 +111,18 @@ local function othersSwinging(target, attacker, now)
 	return n
 end
 
+-- the smart mix (Andy, 2026-12-10): while the target is open (its swing's recovery, a stagger, a broken guard)
+-- up to AI.OpenAttackers bodies may strike at once
+local function openOf(target)
+	local phase, _, _, stunned = Combat.Threat(target)
+	return phase == "Recovery" or stunned == true
+end
+local function limitFor(target)
+	return if openOf(target) then AI.OpenAttackers else AI.MeleeAttackers
+end
+
 local function claimSwing(target, attacker, now, seconds)
-	if othersSwinging(target, attacker, now) >= AI.MeleeAttackers then
+	if othersSwinging(target, attacker, now) >= limitFor(target) then
 		return false
 	end
 	claims[target] = claims[target] or {}
@@ -309,6 +319,8 @@ function NPCs.Spawn(typeName, position, opts)
 
 	local family = (Weapons.Defs[def.Weapon or ""] or {}).Family or "Blunt"
 	local step = 0
+	local DUEL = AI.Duel
+	local dl = DUEL and DUEL.Types[typeName] -- a skilled type: guards, parries and feints (Config.City.AI.Duel)
 	local function strike(target, spec)
 		local troot = target:FindFirstChild("HumanoidRootPart")
 		if not troot then
@@ -323,11 +335,40 @@ function NPCs.Spawn(typeName, position, opts)
 			task.spawn(telegraph, model, spec.Telegraph, color, true)
 			local active = (spec.Active or def.Active or 12) / 60
 			local recovery = (spec.Recovery or def.Recovery or 15) / 60
-			Combat.Swing(model, {
-				Damage = spec.Damage * scale, Posture = spec.Posture * scale, Windup = spec.Telegraph, Active = active, End = spec.Telegraph + active + recovery,
-				Range = (spec.Range or def.Range) + 1, Knockback = spec.Knockback or def.Knockback or 15, Stun = spec.Stun or def.Stun, Type = def.Type,
-				Unblockable = spec.Unblockable,
-			}, { noStatScaling = true, label = "NPC", shape = Swings.ShapeFor(family, step, spec ~= nil and spec.Name ~= nil) })
+			local function swing(windup, shape)
+				Combat.Swing(model, {
+					Damage = spec.Damage * scale, Posture = spec.Posture * scale, Windup = windup, Active = active, End = windup + active + recovery,
+					Range = (spec.Range or def.Range) + 1, Knockback = spec.Knockback or def.Knockback or 15, Stun = spec.Stun or def.Stun, Type = def.Type,
+					Unblockable = spec.Unblockable,
+				}, { noStatScaling = true, label = "NPC", shape = shape })
+			end
+			local shape = Swings.ShapeFor(family, step, spec ~= nil and spec.Name ~= nil)
+			swing(spec.Telegraph, shape)
+			-- a skilled type may stop its own cut halfway through the wind-up (more often into a raised guard) and
+			-- come again from another side with a shorter wind-up
+			local guardUp = select(3, Combat.Threat(target)) == true
+			if dl and spec.Name == nil and math.random() < dl.Feint * (if guardUp then DUEL.FeintOnGuard else 1) then
+				task.wait(spec.Telegraph * DUEL.FeintAt)
+				if alive and Combat.FeintChar(model) then
+					if math.random() < dl.Redirect then
+						step += 1
+						local again = Swings.ShapeFor(family, step, false)
+						if again == shape then
+							step += 1
+							again = Swings.ShapeFor(family, step, false)
+						end
+						model:PivotTo(facing(root, troot))
+						local w = spec.Telegraph * DUEL.RedirectWindup
+						swing(w, again)
+						task.wait(w + active + recovery)
+					else
+						task.wait(Config.Combat.FeintRecovery + 0.25)
+					end
+					return
+				end
+				task.wait(spec.Telegraph * (1 - DUEL.FeintAt) + active + recovery)
+				return
+			end
 			task.wait(spec.Telegraph + active + recovery)
 			return
 		end
@@ -371,13 +412,13 @@ function NPCs.Spawn(typeName, position, opts)
 		-- ===== spacing (Config.City.AI.Spacing) =====
 		local SP = AI.Spacing
 		local sp = SP and SP.Types[typeName]
-		local mem = { swingId = -1, dodge = false, reactAt = 0, blockSeen = false, blockWaitUntil = 0, flipAt = 0 }
+		local mem = { swingId = -1, dodge = false, reactAt = 0, blockSeen = false, blockWaitUntil = 0, flipAt = 0, guardUntil = false, duelId = -1 }
 		local wallParams = RaycastParams.new()
 		wallParams.FilterType = Enum.RaycastFilterType.Exclude
 		wallParams.FilterDescendantsInstances = { model }
 		-- face the target smoothly while spacing (the humanoid would otherwise face where it walks)
 		local turner
-		if sp then
+		if sp or dl then
 			local att = Instance.new("Attachment")
 			att.Name = "SpacingAttachment"
 			att.Parent = root
@@ -497,6 +538,41 @@ function NPCs.Spawn(typeName, position, opts)
 			end
 			return false
 		end
+		-- a skilled type reads each swing of yours that can reach it: it may raise its guard just before your blade
+		-- goes live (a parry) or a moment after you start (a block), and holds still behind it until the blade passes
+		local function duel(target, dist, now)
+			if mem.guardUntil then
+				if now < (mem.guardUntil :: number) and Combat.CanAct(model) then
+					return true
+				end
+				mem.guardUntil = false
+				Combat.Guard(model, false)
+			end
+			if not dl or not Combat.CanAct(model) or Combat.Threat(model) ~= "Idle" then
+				return false
+			end
+			local phase, reach, _, _, swingId, liveAt, liveEnd = Combat.Threat(target)
+			if (phase ~= "Windup" and phase ~= "Active") or swingId == mem.duelId or dist > (reach or 0) + 1.5 then
+				return false
+			end
+			mem.duelId = swingId
+			local roll, raiseAt = math.random(), nil
+			if roll < dl.Parry then
+				raiseAt = math.max(now, liveAt - DUEL.ParryLead)
+			elseif roll < dl.Parry + dl.Block then
+				raiseAt = now + dl.React
+			else
+				return false
+			end
+			mem.guardUntil = liveEnd + DUEL.Hold
+			nav.stop()
+			task.delay(math.max(0, raiseAt - os.clock()), function()
+				if alive and mem.duelId == swingId and mem.guardUntil and Combat.CanAct(model) then
+					Combat.Guard(model, true)
+				end
+			end)
+			return true
+		end
 		while alive and model.Parent and hum.Health > 0 do
 			local now = os.clock()
 			local target, dist = nearestTarget(root, def.Aggro * (if root.Position.Y > -100 then require(script.Parent.Sky).SightMult() else 1), opts.Filter) -- round 6: night, rain and fog
@@ -514,7 +590,8 @@ function NPCs.Spawn(typeName, position, opts)
 				faceWhileSpacing(false)
 			elseif target then
 				local troot = target.HumanoidRootPart
-				local canAttack = now - lastAttack > def.Cooldown and Combat.CanAct(model)
+				local guarded = duel(target, dist, now)
+				local canAttack = not guarded and now - lastAttack > def.Cooldown and Combat.CanAct(model)
 				local move
 				if canAttack and def.Moves then
 					local roll = math.random()
@@ -528,9 +605,11 @@ function NPCs.Spawn(typeName, position, opts)
 				end
 				local holdRadius = def.Range + AI.HoldGap
 				local hold = false
-				local spaced = not move and spacing(target, troot, dist, canAttack, now)
-				faceWhileSpacing(spaced, troot)
-				if spaced then
+				local spaced = not move and not guarded and spacing(target, troot, dist, canAttack, now)
+				faceWhileSpacing(spaced or guarded, troot)
+				if guarded then
+					nav.stop() -- behind its guard, facing you, until your blade has passed
+				elseif spaced then
 					-- spacing has the body this tick (see spacing above)
 				elseif move and (move.Dash or dist <= (move.Radius or def.Range) + 2) then
 					-- a special move is this body's own turn: it does not wait for the ring
@@ -557,7 +636,19 @@ function NPCs.Spawn(typeName, position, opts)
 						nav.stop()
 						model:PivotTo(facing(root, troot)) -- track the target through recovery
 					end
-				elseif dist <= holdRadius + 3 and othersSwinging(target, model, now) >= AI.MeleeAttackers then
+				elseif canAttack and dist <= holdRadius + 3 and openOf(target) and claimSwing(target, model, now, def.Telegraph + 0.3 + AI.SwingGap) then
+					-- you are open: from the ring it lunges in and strikes with the others
+					lastAttack = now
+					local dir = (troot.Position - root.Position) * Vector3.new(1, 0, 1)
+					local go = math.min(dir.Magnitude - def.Range * 0.6, AI.OpenLunge)
+					if go > 0 and dir.Magnitude > 0.1 then
+						root.AssemblyLinearVelocity = dir.Unit * (go / math.max(def.Telegraph, 0.25)) + Vector3.new(0, 2, 0)
+					end
+					hum:MoveTo(troot.Position)
+					basic.Damage = def.Damage * (model:GetAttribute("LimbDamage") or 1)
+					strike(target, basic)
+					lastAttack = os.clock()
+				elseif dist <= holdRadius + 3 and othersSwinging(target, model, now) >= limitFor(target) then
 					hold = true -- not your turn: don't crowd in
 				else
 					nav.moveTo(troot.Position)

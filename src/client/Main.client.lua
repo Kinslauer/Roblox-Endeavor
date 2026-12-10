@@ -2945,6 +2945,12 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 		task.delay(tonumber(b) or 0.5, function()
 			slashAnim(a, (tonumber(b) or 0) >= 0.7)
 		end)
+	elseif kind == "Feint" and typeof(a) == "Instance" then
+		-- the swing stops in its wind-up: the arm goes back, and a skilled enemy may come again from another side
+		if swinging[a] then
+			endSwing(a, false)
+		end
+		flash(a, FLASH.Feint)
 	elseif FLASH[kind] then
 		flash(a, FLASH[kind])
 	end
@@ -3127,6 +3133,11 @@ end
 Players.PlayerAdded:Connect(function(other)
 	other.CharacterAdded:Connect(bindOtherBlock)
 end)
+-- skilled enemies raise their guard too (server/NPCs Duel): pose it the same way
+for _, npc in CollectionService:GetTagged("NPC") do
+	bindOtherBlock(npc)
+end
+CollectionService:GetInstanceAddedSignal("NPC"):Connect(bindOtherBlock)
 
 local function onCharacter(char)
 	bindStance(char)

@@ -1503,3 +1503,15 @@ Every standing building in the city was rebuilt with real depth. Walk any distri
 - [ ] Roofs have vents, fans, ducts and water tanks; no building floats or sinks into the ground.
 - [ ] The frame rate in the tallest districts is no worse than before (Shift+F5 numbers help).
 
+
+## Endeavor: enemies that fight back (2026-12-10, melee, round 5)
+Skilled enemies (station Sentries, rival conduits on the frontier, Wardens) now read your swings. Often they raise
+their guard against a swing that can reach them, and sometimes they time it just before your blade lands, which is
+a parry that staggers you. Their own swings can stop halfway through the wind-up and come again from another side,
+more often when your guard is up. Raiders, Shockers and Brutes still never guard. A group still mostly takes turns,
+but when you are open (just after your swing, or staggered) up to three of them lunge in and strike together.
+- [ ] Swing at a Warden or a rival conduit: it often raises its guard (blue outline), and your blow is blocked.
+- [ ] Sometimes the guard comes up just before your blow lands: you are parried and staggered.
+- [ ] Watch a skilled enemy wind up: now and then it stops and swings again from another side.
+- [ ] Raise your guard (F) against one: it fakes its swing more often.
+- [ ] Fight three raiders: they take turns, but swing and miss, and more than one comes in at once.
