@@ -970,7 +970,25 @@ Client tab screenshot, because Andy cannot read logs another way.
   GunParts.Accessories.Holo (Optic). Weapons Model `Finish` (Color3) tints a gun's Gunmetal/Polymer pieces
   (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, dusty rose.
   Tests: "view gun:" in client.lua. Unseen in game: all of it; the sizes and hip place are first guesses.
+- The arrival smoothed out (owner, 2026-12-10: "the intro scene is still disjointed and textures and blotchy and
+  disconnected"). Cause found in his clips: the station sits in the sky at Y 2600 and took the city's rolled hour, so a
+  day sky lit the underground car through Ambient/OutdoorAmbient and every metal and normal-mapped surface mirrored
+  it (Roblox has no reflection probes: metal reflects the skybox even indoors). The station now has its own air:
+  `Megacity.AirAt` returns "Station" inside `Config.Tutorial.Bounds` of any slot; client/Air `holdSky("Station")`
+  sets `Config.Tutorial.Sky` (night, Brightness 0, dark ambient, EnvironmentDiffuse/SpecularScale 0.15/0.12, put back
+  when leaving) and `Config.Tutorial.Air`. Textures (tools/textures/gen.py "Round 7"): Techcloth, Twill, Waxcloth,
+  HideLeather, PlateSteel, CarPanel, Flesh have no large mottle in their height maps, higher even roughness, faint
+  colour drift only; Base means kept. Rule: no low-frequency noise in a height map or roughness map (it reads as
+  blotches under any sky). Assets.Materials Rust = Metal (CorrodedMetal read as orange camouflage). client/Intro:
+  shot 1 to 2 dips to black, later shots blend over 0.9 s from the last camera; `Intro.GuardCamera` (render step 203)
+  pulls the shoulder camera in to the first CanCollide part between the head and the camera (Roblox's own check
+  starts at the CameraOffset, beside the head, so it let the camera through narrow walls); `Intro.Sealed()`.
+  Events skip players with Stealth or WorldPhase.Busy; Main skips Flicker/Dematerialize fx in the station. The smoke
+  mock runs BindToRenderStep functions in priority order now (a hash walk's order changed with any new binding).
+  Tests: "station:" in scenario.lua.
 ## State (2026-11-13)
+- Endeavor v134 (2026-12-10): the arrival smoothed out (block above). Awaits Andy: docs/TESTING.md "Endeavor: the
+  train ride smoothed out".
 - Endeavor v133 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block
   above). Awaits Andy: docs/TESTING.md "Endeavor: first person works, and the gun in view".
 - Endeavor v130 (2026-12-10): the lift street (block above). Awaits Andy: docs/TESTING.md "Endeavor: the lift street".

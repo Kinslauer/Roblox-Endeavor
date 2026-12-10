@@ -1331,3 +1331,17 @@ view with gloved hands and grey sleeves. Quick test: F2, Go to, Street (it hands
 - [ ] Reload (R): the gun dips and rolls and the left hand leaves for the magazine and comes back.
 - [ ] Take out the Whisper or another pistol in first person: it is drawn the same way, with both hands.
 - [ ] In third person, nothing changed: the carbine shows on your body with the same rose colour and box sight.
+
+## Endeavor: the train ride smoothed out (2026-12-10, Endeavor v134)
+Your clips showed the car blown out in white, the cloak and clothes covered in blotches, rusty boxes on the back,
+the camera going through the car wall at the end, and an ambush announced inside the station. The station now has
+its own underground light whatever the hour is in the city, the cloth, leather, plate and wall textures were
+remade without blotches, and the shots of the ride flow into each other. Quick test: F2, Train intro, Replay.
+- [ ] The car is lit by its ceiling tubes only: the grab poles and window frames are grey metal, not glowing white.
+- [ ] The cloak is an even dark olive cloth, with no camouflage-like patches.
+- [ ] After the cloak comes off: the jacket, trousers and gloves are even (no pale blotches or white specks, no reptile pattern on the gloves).
+- [ ] Any scrap plates you wear are plain dark rust-brown metal, not orange camouflage.
+- [ ] The first cut (from the long view of the car to the rider) dips to black for a moment; after that the camera glides from shot to shot with no jump.
+- [ ] When the ride ends, walk to the doors and turn: the camera stays inside the car (it never shows the car's outside or a white wall).
+- [ ] In the station no "Raiders have found you" message and no raiders from the city; no white flash from the city's reset.
+- [ ] Leave the station by the lift: the city has its normal sky and light again.
