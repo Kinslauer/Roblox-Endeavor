@@ -374,13 +374,13 @@ Assets.Worn = {
 -- The frontier kit (tools/models/frontier.py -> server/Frontier.lua chunk builders). Scaled in place
 -- with Model:ScaleTo; every one falls back to generated parts when it fails to load.
 Assets.Frontier = {
-	Pines = { 92768258437635, 120932030100957 },
-	Broad = { 100146944193691, 86344580066937 },
-	Dead = 132455478470140,
-	Rocks = { 136961458265470, 140181270253858, 126475140264638 },
-	Tent = 115392531991737,
-	Dome = 125608573514511,
-	Tower = 86663060548171,
+	Pines = { 86931525679075, 102181580722002 },
+	Broad = { 118149284913287, 119659381534889 },
+	Dead = 119621361762950,
+	Rocks = { 111265177841833, 140444535345632, 134157307263818 },
+	Tent = 104315577608755,
+	Dome = 96122589720724,
+	Tower = 113544321911035,
 }
 
 -- The megacity's industrial kit (tools/models/industry.py; server/Megacity.lua scales each to its size and

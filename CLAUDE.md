@@ -1163,12 +1163,21 @@ Client tab screenshot, because Andy cannot read logs another way.
   footprints, lived-in and patched (tools on a pegboard, posters, rope handles, keypads). Found: the game puts the
   terminal's neon screen on the shell's +Z side (Blender +Y), so the v1 bezel faced backward; v2 is turned to it.
   Stills hideout_before/after.png in round12/.
+  Round 16, the frontier: `tools/models/frontier.py` v2 on kitlib (same names, origins and footprints): pines with
+  11 drooping, ragged needle whorls, flared trunks and roots; broadleaf crowns of 16 clumps (light on top, dark
+  underneath) on forked limbs; a split dead tree with snapped limbs and moss; cleaved boulders scaled to the old 6-stud
+  footprint (Frontier.lua scales rocks by size / 6); a patched ridge tent with guy ropes, bedroll and fire ring; the
+  greenhouse is now a real half dome (ribs, rings, missing panes, a door, beds inside; v1 was a whole ball); the solar
+  tower is a guyed lattice mast with a panel array. Stills frontier_trees/camp_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
   "Endeavor: wounds and bloody blades".
+- Endeavor v162 (2026-12-10): the frontier kit rebuilt (block "Real lighting and scanned materials", round 16).
+  Real server: start 9.3s, 0 warnings; 234 trees, 430 dead trees, 253 rocks, 8 tents, 9 domes, 6 solar towers, all
+  with meshes. Awaits Andy: docs/TESTING.md "Endeavor: the frontier's trees, rocks and camps". Next: the Front.
 - Endeavor v161 (2026-12-10): hideout modules and loot containers rebuilt (block "Real lighting and scanned
   materials", round 15). Real server: start 9.2s, 0 warnings, all 13 models load with their meshes, 12 terminal
   shells. Awaits Andy: docs/TESTING.md "Endeavor: hideout modules and loot crates". Next: frontier, then the Front.

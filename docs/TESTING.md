@@ -1573,6 +1573,15 @@ Every big industrial shape in the outer districts was rebuilt with detail. Walk 
 - [ ] Blast furnaces: walkways and a stair tower round the shaft, hot stoves beside it, the glowing taphole still in front.
 - [ ] Junk piles and the giant tree in the green pocket look rough and detailed; nothing floats or sits off its spot.
 
+## Endeavor: the frontier's trees, rocks and camps (2026-12-10, detail pass round 16, Endeavor v162)
+Go north through the city wall into the valley and walk to the Verdant Reach.
+- [ ] Pines have layered, drooping branches with ragged tips; broadleaf trees have lumpy crowns, darker underneath.
+- [ ] Dead trees are split and bare, with snapped limbs; boulders look cleaved, with moss on top and chips around them.
+- [ ] Tents at the camps are patched, with guy ropes, a bedroll and a fire ring.
+- [ ] In the Reach, the greenhouses are half domes of ribs and glass with some panes missing, a door facing the middle
+      and beds inside; the solar towers are lattice masts on guy wires with a panel array on top.
+- [ ] No tree, rock or camp piece floats or sinks deeper than before.
+
 ## Endeavor: hideout modules and loot crates (2026-12-10, detail pass round 15, Endeavor v161)
 Every hideout module and loot container was rebuilt with detail. Open your hideout (O) and build what you can.
 - [ ] Benches: tier 1 is an old door on crates with a vise and a clamp lamp; tier 2 has drawers, a pegboard of tools
