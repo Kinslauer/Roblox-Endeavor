@@ -2880,7 +2880,7 @@ do
 	spread.Start, spread.Min = 0, 0
 	Stealth.Alarm(shooter, player)
 	local hurt = false
-	for _ = 1, 40 do
+	for _ = 1, 80 do
 		run(0.1)
 		if c.Humanoid.Health < hp then
 			hurt = true
