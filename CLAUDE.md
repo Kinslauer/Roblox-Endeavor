@@ -1169,6 +1169,9 @@ Client tab screenshot, because Andy cannot read logs another way.
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
   "Endeavor: wounds and bloody blades".
+- Endeavor v161 (2026-12-10): hideout modules and loot containers rebuilt (block "Real lighting and scanned
+  materials", round 15). Real server: start 9.2s, 0 warnings, all 13 models load with their meshes, 12 terminal
+  shells. Awaits Andy: docs/TESTING.md "Endeavor: hideout modules and loot crates". Next: frontier, then the Front.
 - Endeavor v160 (2026-12-10): the industrial ring rebuilt (block "Real lighting and scanned materials", round 14).
   Real server: start 8.4s, 0 warnings, 93 industry kits all with meshes. Awaits Andy: docs/TESTING.md "Endeavor: the industrial ring". Next in his order: hideout and loot, frontier, Front.
 - Endeavor v157 (2026-12-10): the collapsed buildings rebuilt (block "Real lighting and scanned materials", round
