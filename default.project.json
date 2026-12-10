@@ -30,6 +30,202 @@
       "$properties": {
         "StreamingEnabled": false
       }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.18,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1
+      }
+    },
+    "MaterialService": {
+      "$properties": {
+        "Use2022Materials": true,
+        "ConcreteName": "Ruin_Concrete",
+        "MetalName": "Ruin_Metal",
+        "CorrodedMetalName": "Ruin_Corroded",
+        "DiamondPlateName": "Ruin_Plate",
+        "AsphaltName": "Ruin_Asphalt",
+        "SlateName": "Ruin_Slate",
+        "BrickName": "Ruin_Brick",
+        "WoodPlanksName": "Ruin_Planks",
+        "FabricName": "Ruin_Fabric",
+        "GroundName": "Ruin_Ground",
+        "RockName": "Ruin_Rock",
+        "PavementName": "Ruin_Pavement",
+        "CobblestoneName": "Ruin_Cobble",
+        "MudName": "Ruin_Mud"
+      },
+      "Ruin_Concrete": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Concrete",
+          "StudsPerTile": 12,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://70549786704790",
+          "NormalMap": "rbxassetid://97623254247126",
+          "RoughnessMap": "rbxassetid://70997512720383",
+          "MetalnessMap": "rbxassetid://89283350305741"
+        }
+      },
+      "Ruin_Metal": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Metal",
+          "StudsPerTile": 8,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://96072804402289",
+          "NormalMap": "rbxassetid://74912737725007",
+          "RoughnessMap": "rbxassetid://73558570043903",
+          "MetalnessMap": "rbxassetid://122970260444627"
+        }
+      },
+      "Ruin_Corroded": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "CorrodedMetal",
+          "StudsPerTile": 8,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://128751073973215",
+          "NormalMap": "rbxassetid://97646674612809",
+          "RoughnessMap": "rbxassetid://127893373246526",
+          "MetalnessMap": "rbxassetid://120697139113142"
+        }
+      },
+      "Ruin_Plate": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "DiamondPlate",
+          "StudsPerTile": 5,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://99242820455227",
+          "NormalMap": "rbxassetid://75947181073985",
+          "RoughnessMap": "rbxassetid://140558935989846",
+          "MetalnessMap": "rbxassetid://112293629896065"
+        }
+      },
+      "Ruin_Asphalt": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Asphalt",
+          "StudsPerTile": 16,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://89399419513369",
+          "NormalMap": "rbxassetid://102054763393268",
+          "RoughnessMap": "rbxassetid://105657773809388",
+          "MetalnessMap": "rbxassetid://75508546798616"
+        }
+      },
+      "Ruin_Slate": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Slate",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://129553111125114",
+          "NormalMap": "rbxassetid://93924519005479",
+          "RoughnessMap": "rbxassetid://71899248534937",
+          "MetalnessMap": "rbxassetid://111920196087123"
+        }
+      },
+      "Ruin_Brick": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Brick",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://127908732559554",
+          "NormalMap": "rbxassetid://139910919768392",
+          "RoughnessMap": "rbxassetid://92293965009567",
+          "MetalnessMap": "rbxassetid://97752773872965"
+        }
+      },
+      "Ruin_Planks": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "WoodPlanks",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://132188207279971",
+          "NormalMap": "rbxassetid://102057171867868",
+          "RoughnessMap": "rbxassetid://103802013898179",
+          "MetalnessMap": "rbxassetid://95992134801008"
+        }
+      },
+      "Ruin_Fabric": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Fabric",
+          "StudsPerTile": 3,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://97702591048482",
+          "NormalMap": "rbxassetid://135578858147966",
+          "RoughnessMap": "rbxassetid://137724863611901",
+          "MetalnessMap": "rbxassetid://126962180024099"
+        }
+      },
+      "Ruin_Ground": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Ground",
+          "StudsPerTile": 16,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://119905056285367",
+          "NormalMap": "rbxassetid://127156992173062",
+          "RoughnessMap": "rbxassetid://92908177297044",
+          "MetalnessMap": "rbxassetid://129257775106980"
+        }
+      },
+      "Ruin_Rock": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Rock",
+          "StudsPerTile": 20,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://103507366625897",
+          "NormalMap": "rbxassetid://79291429942705",
+          "RoughnessMap": "rbxassetid://135835494776125",
+          "MetalnessMap": "rbxassetid://104221936179838"
+        }
+      },
+      "Ruin_Pavement": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Pavement",
+          "StudsPerTile": 12,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://102331536422760",
+          "NormalMap": "rbxassetid://115975413381985",
+          "RoughnessMap": "rbxassetid://130685774127430",
+          "MetalnessMap": "rbxassetid://72268513341313"
+        }
+      },
+      "Ruin_Cobble": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Cobblestone",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://130004955515635",
+          "NormalMap": "rbxassetid://96781046653982",
+          "RoughnessMap": "rbxassetid://100731049460459",
+          "MetalnessMap": "rbxassetid://73080493783261"
+        }
+      },
+      "Ruin_Mud": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Mud",
+          "StudsPerTile": 14,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://86408057019518",
+          "NormalMap": "rbxassetid://98731146429785",
+          "RoughnessMap": "rbxassetid://91421142823123",
+          "MetalnessMap": "rbxassetid://99754751698121"
+        }
+      }
     }
   }
 }

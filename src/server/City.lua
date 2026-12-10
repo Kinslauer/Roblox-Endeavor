@@ -343,6 +343,13 @@ function City.Atmosphere()
 		cc.Name, cc.Contrast, cc.Saturation, cc.TintColor = "CityGrade", 0.12, -0.08, Color3.fromRGB(225, 235, 255)
 		cc.Parent = Lighting
 	end
+	-- distance falls softly out of focus (only far away: aiming and fighting range stay sharp), the way a real lens
+	-- and a film camera read a city in haze
+	if not Lighting:FindFirstChild("CityDepth") then
+		local dof = Instance.new("DepthOfFieldEffect")
+		dof.Name, dof.FarIntensity, dof.NearIntensity, dof.FocusDistance, dof.InFocusRadius = "CityDepth", 0.14, 0, 180, 160
+		dof.Parent = Lighting
+	end
 end
 
 -- Loads every world model at once before anything is built (one at a time this cost most of the

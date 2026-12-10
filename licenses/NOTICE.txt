@@ -1,1 +1,6 @@
 ProfileStore by MadStudioRoblox (https://github.com/MadStudioRoblox/ProfileStore, main as of 2026-11-24), Apache-2.0, vendored unmodified at src/common/ProfileStore.lua.
+
+Material textures in tools/textures/scans.py (uploaded as Roblox images) are from Poly Haven (polyhaven.com),
+released under CC0 (public domain): concrete_wall_008, metal_plate_02, rusty_metal_02, metal_plate, asphalt_02,
+slate_floor, brick_4, dark_wooden_planks, hessian_230, burned_ground_01, dark_rock, concrete_pavement,
+cobblestone_floor_08, brown_mud_02.

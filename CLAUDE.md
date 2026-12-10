@@ -995,6 +995,23 @@ Client tab screenshot, because Andy cannot read logs another way.
   the kit's back piece when it has one, and a render step "IntroKeep" (priority 2100, after Roblox's camera,
   GunFeel, first person and ViewModel) keeps HeldWeapon hidden until the draw and StowedWeapon/KitWorn/Worn_* hidden
   until the cloak goes.
+- Real lighting and scanned materials (realistic pass round 8; owner, 2026-12-10, of an Unreal 5.8 build made from
+  the same street prompt: "start that", i.e. Unreal-quality textures, models, animation and Roblox lighting pushed as
+  far as it goes). Found: neither project file set Lighting, so the live places ran Roblox's class defaults
+  (GlobalShadows false, EnvironmentDiffuse/SpecularScale 0, old Technology, old materials). Scripts cannot set
+  Lighting.Technology, MaterialService.Use2022Materials or MaterialVariant maps (and cannot even read the first two),
+  so they live in the project files: both set Lighting Technology Future, GlobalShadows, ShadowSoftness 0.18, env
+  scales 1, Use2022Materials. Endeavor's MaterialService holds 14 MaterialVariants "Ruin_<x>" overriding the built-in
+  Concrete, Metal, CorrodedMetal, DiamondPlate, Asphalt, Slate, Brick, WoodPlanks, Fabric, Ground, Rock, Pavement,
+  Cobblestone, Mud (Parts and Terrain): `tools/textures/scans.py` (fetch / build / upload / project / sheet) takes
+  Poly Haven CC0 2k scans, multiplies AO into the colour, keeps Sat of the colour and sets the mean to Bright (the
+  part's Color still tints it), floors roughness at 0.45 (0.3 metal; no reflection probes), cuts to 1024, uploads
+  as Image assets (Open Cloud assetType "Image" works) -> tools/textures/scans.json, and writes the block into
+  default.project.json (rerun `project` after changing SCANS; never hand-edit that block). Grass, LeafyGrass, Neon,
+  Glass, SmoothPlastic, Plastic keep Roblox's own. `tools/textures/scan_preview.py` renders a test street corner
+  (flat = the old look). City.Atmosphere adds DepthOfField "CityDepth" (far only). Hosts ambientcg.com,
+  api.polyhaven.com, dl.polyhaven.org were allowed on the environment for this (polyhaven refuses urllib's default
+  User-Agent). Unseen in game: all of it, and the frame-rate cost of Future + shadows on the whole city.
 ## State (2026-11-13)
 - Endeavor v136 (2026-12-10): the rider on the bench under the cloak (block "The arrival smoothed out"). Awaits
   Andy: docs/TESTING.md "Endeavor: the rider on the bench, under the cloak".
