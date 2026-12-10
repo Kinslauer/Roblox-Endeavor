@@ -1178,12 +1178,25 @@ Client tab screenshot, because Andy cannot read logs another way.
   wheels, spades and spent cases; stumps burnt at the break; the pylon with footings, insulator strings and a cut
   line). front_world.py still builds the calcified bodies and barrows. Same footprints; Street.lua's hauler uses
   Truck B. Stills front_props/front_field/front_tall_before/after.png in round12/.
+  Round 18, the Front's buildings and bases (the last of the pass): `tools/models/front_buildings.py` v2 on kitlib
+  (Farmhouse 18x16x9 and Hall 24x20x12, stages 1-4 as before): brick walls with quoins, sills, lintels, frames,
+  shutters, a few plaster patches and soot over openings, RoofTile roofs (new Assets.Materials RoofTile) with holes,
+  rafters and gables, a chimney stack standing on the ground (it shows whole in a ruin), plank floors burnt through,
+  furniture, rubble heaps of bricks and timber; the kit is clamped to z >= 0 (the game pivots at the bounding box's
+  bottom). `tools/models/base.py` v2: the bunker (buttresses, board lines, blast doors open, slit shutters, entrance
+  sandbags and duckboards, drums and crates, roof seams, stores under a tarp, lookout ring, guyed mast, ceiling
+  lamps), the flag (waving cloth "Base_Flag_Flag", still recoloured per faction), the locker (hood, louvred doors,
+  keypad, conduit). Same footprints. Stills front_farmhouse/front_hall/front_base_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
   "Endeavor: wounds and bloody blades".
+- Front v57 + Endeavor v164 (2026-12-10): the Front's farmhouses, halls and faction bases rebuilt (block "Real
+  lighting and scanned materials", round 18), the last round of the detail pass. Real servers: Front start 4.2s,
+  Endeavor 8.7s, 0 warnings; 80 stage-1 buildings and both bases load with meshes, every stage asset loads.
+  Awaits Andy: docs/TESTING.md "Front: farmhouses, halls and the faction bases".
 - Front v56 + Endeavor v163 (2026-12-10): the Front's field kit rebuilt (block "Real lighting and scanned
   materials", round 17). Real servers: Front start 3.9s, Endeavor 8.5s, 0 warnings; 951 Front field pieces all with
   meshes. Awaits Andy: docs/TESTING.md "Front: sandbags, wrecks, wire and the field pieces". Next: the Front's

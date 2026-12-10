@@ -1573,6 +1573,17 @@ Every big industrial shape in the outer districts was rebuilt with detail. Walk 
 - [ ] Blast furnaces: walkways and a stair tower round the shaft, hot stoves beside it, the glowing taphole still in front.
 - [ ] Junk piles and the giant tree in the green pocket look rough and detailed; nothing floats or sits off its spot.
 
+## Front: farmhouses, halls and the faction bases (2026-12-10, detail pass round 18, Front v57)
+Deploy on the Front, look at your base, then walk to the nearest village and shell a house.
+- [ ] The bunker has sloped buttresses, steel blast doors standing open, shutters over the firing slits, sandbag
+      walls and duckboards at the door, drums and crates, and a mast and lookout ring on the roof.
+- [ ] The flag waves (in your side's colour) on a pole with a rope; the locker has a hood, louvred doors and a keypad,
+      and still opens the recruit app.
+- [ ] Farmhouses and halls are brick with tiled roofs, window frames, sills and shutters, a chimney and furniture
+      inside.
+- [ ] Shelling one steps it down: a holed roof and a broken wall, then a burnt shell, then a heap of bricks and
+      timber. Nothing floats; the chimney stands on the ground.
+
 ## Front: sandbags, wrecks, wire and the field pieces (2026-12-10, detail pass round 17, Front v56)
 Deploy on the Front and walk the lines between your base and the hill.
 - [ ] Sandbag nests are stacks of lumpy, tied sacks with timber stakes; some are torn and slumped with sacks fallen
