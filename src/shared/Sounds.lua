@@ -83,6 +83,11 @@ Sounds.Ids = {
 	RadioSquelch = 75037539897664,
 	OpticOn = 137213183713964,
 	OpticOff = 95931614912966,
+	-- a suppressed rifle in layers (tools/sounds/suppressed.py): the can's cough, the action, the street's answer
+	ShotSuppressed = 112699805341574,
+	ShotMechanism = 81140439950384,
+	ShotSuppressedTail = 110090956283278,
+	BulletWhiz = 99851885719619, -- a subsonic round going past: no crack
 }
 
 -- Per-sound defaults: Volume, Range (RollOffMaxDistance), Pitch jitter
@@ -135,6 +140,10 @@ Sounds.Defaults = {
 	RadioSquelch = { Volume = 0.45, Range = 45, Jitter = 0.05 },
 	OpticOn = { Volume = 0.35, Range = 10 },
 	OpticOff = { Volume = 0.3, Range = 10 },
+	ShotSuppressed = { Volume = 0.8, Range = 90, Jitter = 0.06 },
+	ShotMechanism = { Volume = 0.6, Range = 22, Jitter = 0.08 },
+	ShotSuppressedTail = { Volume = 0.45, Range = 260, Jitter = 0.1 },
+	BulletWhiz = { Volume = 0.5, Range = 25, Jitter = 0.12 },
 	BarkBruteAlert = { Volume = 0.9, Range = 90, Jitter = 0.08 },
 	BarkBruteAttack = { Volume = 0.9, Range = 90, Jitter = 0.08 },
 	BarkBruteDeath = { Volume = 0.9, Range = 90, Jitter = 0.08 },

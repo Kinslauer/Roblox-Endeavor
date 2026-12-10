@@ -760,6 +760,10 @@ do
 	UIS.InputBegan:Fire({ KeyCode = "KeyCode.U", UserInputType = "UserInputType.Keyboard" }, false)
 	wait(0.3)
 	check("lowlight: with the optic U turns it on", LowLightC.On())
+	do
+		local look = LowLightC.Look
+		check("lowlight: the eye sees in cold cyan, not green", look.Tint.B > look.Tint.G and look.Tint.R < look.Tint.G)
+	end
 	UIS.InputBegan:Fire({ KeyCode = "KeyCode.U", UserInputType = "UserInputType.Keyboard" }, false)
 	wait(0.3)
 	check("lowlight: U again turns it off", not LowLightC.On() and #M.errors == 0)
@@ -791,6 +795,16 @@ do
 		check("impacts: a round on steel sparks, on concrete it dusts, and each leaves a hole", k1 == "Metal" and k2 == "Stone" and ImpactsC.Holes() == holes + 2)
 		check("impacts: a puddle is water", ImpactsC.KindOf(slab(Enum.Material.Glass, M.V3.new(490, 0, 400), { Puddle = true })) == "Water")
 		check("impacts: the distance from a point to a round's line", math.abs(ImpactsC.SegDistance(M.V3.new(0, 3, 0), M.V3.new(-10, 0, 0), M.V3.new(10, 0, 0)) - 3) < 1e-6)
+		-- round 3 (Andy, 2026-12-10): everywhere in Endeavor, holes go with their wall, a suppressed rifle in layers
+		local hole = nil
+		for _, c in steel:GetChildren() do
+			if c.Name == "RoundHole" then hole = c end
+		end
+		check("impacts: a hole lives inside the part it was shot into", hole ~= nil)
+		check("impacts: terrain is read by its voxel's material", ImpactsC.KindOf(workspace_.Terrain, Enum.Material.Grass) == "Soft" and ImpactsC.KindOf(workspace_.Terrain, Enum.Material.Rock) == "Stone")
+		ImpactsC.Clear()
+		check("impacts: the hour clears every hole", ImpactsC.Holes() == 0)
+		check("impacts: a suppressed rifle plays its own layers, other guns do not", ImpactsC.Report(M.V3.new(0, 0, 0), 38) == true and ImpactsC.Report(M.V3.new(0, 0, 0), 7) == false and ImpactsC.Report(M.V3.new(0, 0, 0), 120) == false)
 		check("impacts: no errors", #M.errors == 0)
 	end
 end

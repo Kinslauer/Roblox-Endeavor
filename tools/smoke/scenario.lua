@@ -2782,6 +2782,12 @@ do
 	local shooter = lv.Guards[1]
 	local gs = GunnersS.State(shooter)
 	shooter:PivotTo(M.CF.new(root().Position + M.V3.new(0, 0, 40)))
+	-- the sentries' rounds are very deadly (two or three put you down): light rounds keep this check alive
+	local damageWas = {}
+	for id, g in SC.Gunner.Guns do
+		damageWas[id] = g.Damage
+		g.Damage = 1
+	end
 	c.Humanoid.Health = c.Humanoid.MaxHealth
 	local hp = c.Humanoid.Health
 	local spread = SC.Gunner.Spread
@@ -2817,6 +2823,9 @@ do
 		gs.flinchUntil = 0
 		local sees = gs.seenAt
 		check("street: he remembers where he last saw you", sees ~= nil and gs.seenAim ~= nil)
+	end
+	for id, d in damageWas do
+		SC.Gunner.Guns[id].Damage = d
 	end
 	-- stand every sentry down far up the street so nothing shoots during the next checks
 	Stealth.Reset(lv.Model)

@@ -988,8 +988,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   guards' torches light only while PowerOn is false. Weapons `CarbineSD` (M4A1 parts, short barrel, suppressor).
   Low light: Cybernetics `LowLightOptic` (Eyes, `LowLight`; Dealer 600), `src/client/LowLight.lua` on U (grade, grain,
   Lighting override; also the Struck arrow, kill mark, glass and splash bits). Air "Street" (Megacity.AirAt inside
-  Config.Street.Bounds) holds a night-after-rain sky. Dev: F2 Go to "Street". Not done: the holo sight (needs a
-  Blender part in gun_acc.py), layered suppressed gun sound, the stills-and-fps step rhythm of the prompt can only be
+  Config.Street.Bounds) holds a night-after-rain sky. Dev: F2 Go to "Street". Not done: the stills-and-fps step rhythm of the prompt can only be
   finished with Andy's Shift+F5 numbers. Tests: "street:" in scenario.lua, "lowlight:" in client.lua.
   Polish (owner, 2026-12-10, "More polish on this one" on a card): Gunners `Suppress` (line just lost, at his spot:
   bursts into `seenAim`), `Flinch` (a wound taken in a fight -> hidden cover, aim reopens by Reopen), `radio()` ->
@@ -1002,6 +1001,18 @@ Client tab screenshot, because Andy cannot read logs another way.
   (Pedalboard street echo): ImpactConcrete/Metal/Wood/Water, BulletCrack, RadioSquelch, OpticOn/Off. The mock's
   Raycast only hits characters, so tests call Impacts.Land directly. Tests: "street:" (flinch, radio, last seen) in
   scenario.lua, "impacts:" in client.lua.
+  Round 3 (2026-12-10; Andy's cards: "Gun look and sound", "Very deadly", "Everywhere in Endeavor", "Cyber implant
+  tint"): HoloBox rebuilt in gun_acc.py (clamp + thumb nuts, lofted housing, Gunmetal hood with a rounded window,
+  battery cap, adjusters, buttons, front pane leaning back; height 0-2.7 and window middle 1.8 kept for OpticEye),
+  GunParts.Accessories.Holo 78954263249756 (hand-edited; rebuild gun_uploads.txt before running gunparts_lua.py).
+  Sounds tools/sounds/suppressed.py: ShotSuppressed / ShotMechanism (Range 22) / ShotSuppressedTail (Range 260) /
+  BulletWhiz; `Impacts.Report(from, noise)` plays the layers for Subsonic < Noise < Suppressed (Config.Street.Impacts
+  20 / 60; CarbineSD is 38) and Main's "Bolt" skips its usual report and tail then; a near miss from a gun at or under
+  Subsonic whizzes. Impacts run on every round in Endeavor (they always did from "Bolt"); now terrain hits read the
+  voxel material, holes are parented into the struck part, `Impacts.Clear` on World "Dematerialize" and "StreetReset".
+  Sentries: Gunner.Guns Carbine Damage 38, DutyPistol 27 (scenario's gun checks drop them to 1 while they run).
+  LowLight: cyan LOOK (Tint, Line), Scan lines, Slip band (Every/Seconds/Height), "> LOWLIGHT . GAIN" readout.
+  The Blender build moved to /home/user/scratch-blender/blender-4.2.3-linux-x64 (download.blender.org reachable).
 - First person and the gun in view (owner, 2026-12-10, of a clip and a reference GIF: "The player first person
   doesnt work, and i'd like the weapon and firstperson models to look like the ones from the gif"; the GIF is a
   reference for the look only). Andy's clip: the mouse wheel gave Roblox's own close camera (body half see-through,
@@ -1092,6 +1103,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v151 (2026-12-10): the street carbine's holo sight and layered suppressed sound, very deadly sentries,
+  impacts everywhere, the cyan low-light eye (block "The lift street", Round 3). Awaits Andy: docs/TESTING.md
+  "Endeavor: the street carbine's sight and sound, deadly sentries, a cyan night eye".
 - Endeavor v149 (2026-12-10): the lift street polished (block "The lift street", Polish). Real server: start 9.4s,
   0 warnings. Awaits Andy: docs/TESTING.md "Endeavor: the lift street, polished".
 - Endeavor v148 (2026-12-10; v146 had it without the cloak thread's v147): melee round 4, swing sounds by weight, near-miss whooshes, killing blows that

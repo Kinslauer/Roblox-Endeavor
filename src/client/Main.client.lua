@@ -2872,9 +2872,12 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 				-- loud shot has the city's answer after it
 				local GF = Config.GunFeel
 				local far = (workspace.CurrentCamera.CFrame.Position - from.Position).Magnitude > GF.FarSound
-				Sounds.Play(if c <= 20 then "ShotQuiet" elseif far then "ShotDistant" elseif c >= 100 then "ShotRifle" else "ShotPistol", from)
-				if c >= GF.Tail.MinNoise then
-					Sounds.Play("ShotTail", from, { Volume = GF.Tail.Volume * (if c >= 100 then 1 else 0.7), Pitch = 0.9 + math.random() * 0.2 })
+				-- a suppressed rifle is its own layers (client/Impacts.Report): the can's cough, the action, the echo
+				if not require(script.Parent.Impacts).Report(from, c) then
+					Sounds.Play(if c <= 20 then "ShotQuiet" elseif far then "ShotDistant" elseif c >= 100 then "ShotRifle" else "ShotPistol", from)
+					if c >= GF.Tail.MinNoise then
+						Sounds.Play("ShotTail", from, { Volume = GF.Tail.Volume * (if c >= 100 then 1 else 0.7), Pitch = 0.9 + math.random() * 0.2 })
+					end
 				end
 				-- the hand kicks: the gun arm jumps and settles (on top of whatever the arm animation holds)
 				pose(a, "RightShoulder", CFrame.Angles(math.rad(9), 0, 0), 0.03)

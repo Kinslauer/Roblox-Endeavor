@@ -1,12 +1,14 @@
 -- Where a round lands, and the street's rain (docs/prompts/endeavor-street-mission.md steps 2 and 4: "impacts per
 -- surface ... every wall, car and puddle reacts to your bullets"). Client only; nothing here changes the fight.
 --
--- Impacts.Round(shooter, muzzle, hitAt, noise) from Main's "Bolt" (every round anyone fires, guns only):
+-- Impacts.Round(shooter, muzzle, hitAt, noise) from Main's "Bolt" (every round anyone fires in Endeavor, guns only):
 --   * the surface: a short ray along the round's line finds what it struck. The part's attribute `Surface` wins
 --     (the street marks car bodies "Metal" and tyres "Rubber"), else its Material. Each kind has its own burst
 --     (concrete dust and chips, metal sparks, wood splinters, a water spray, glass glitter, a cloth puff) and sound.
 --   * a hole: a small dark disc on anything anchored and solid, left HoleLife seconds, at most HoleCap at once.
---   * a near miss: a round from someone else whose line passes within NearMiss studs of the camera cracks past.
+--   * a near miss: a round from someone else whose line passes within NearMiss studs of the camera cracks past
+--     (a subsonic .22 whizzes instead).
+-- Impacts.Report(from, noise): a suppressed rifle's shot in layers (cough, action, echo).
 -- Impacts.Wet: while the street's air holds (client/Air "Street"), rings spread on the puddles round the camera
 -- and drops bounce off the road. Impacts.Start() from Main.
 local Players = game:GetService("Players")
@@ -45,6 +47,8 @@ local KINDS = {
 	[Enum.Material.Mud] = "Soft",
 	[Enum.Material.Sand] = "Soft",
 	[Enum.Material.Neon] = "Metal",
+	[Enum.Material.Ground] = "Soft",
+	[Enum.Material.Snow] = "Soft",
 }
 Impacts.Kinds = KINDS
 
@@ -166,7 +170,8 @@ local function hole(part, position, normal, color)
 	h.Color, h.Material = color, Enum.Material.SmoothPlastic
 	-- a cylinder's axis is its X: turn X onto the normal, a hair off the face
 	h.CFrame = CFrame.lookAt(position + normal * 0.012, position + normal * 2) * CFrame.Angles(0, math.pi / 2, 0)
-	h.Parent = fx()
+	-- the hole lives inside what it was shot into, so a wall that is broken or rebuilt takes its holes with it
+	h.Parent = if part:IsA("Terrain") then fx() else part
 	table.insert(holes, { Part = h, Until = os.clock() + C.HoleLife })
 	while #holes > C.HoleCap do
 		local old = table.remove(holes, 1)
@@ -175,7 +180,8 @@ local function hole(part, position, normal, color)
 end
 
 -- The kind of surface a part is.
-function Impacts.KindOf(part)
+function Impacts.KindOf(part, material)
+	if part:IsA("Terrain") then return KINDS[material] or "Stone" end -- terrain: the voxel's own material
 	local tagged = part:GetAttribute("Surface")
 	if tagged == "Metal" then return "Metal" end
 	if tagged == "Rubber" then return "Soft" end
@@ -193,7 +199,7 @@ local function segDistance(p, a, b)
 end
 Impacts.SegDistance = segDistance
 
-function Impacts.Round(shooter, muzzle, hitAt, _noise)
+function Impacts.Round(shooter, muzzle, hitAt, noise)
 	if typeof(muzzle) ~= "Vector3" or typeof(hitAt) ~= "Vector3" then return nil end
 	local line = hitAt - muzzle
 	if line.Magnitude < 0.1 then return nil end
@@ -206,7 +212,8 @@ function Impacts.Round(shooter, muzzle, hitAt, _noise)
 		local miss = segDistance(eye, muzzle, hitAt)
 		if miss <= C.NearMiss and (hitAt - eye).Magnitude > 1.5 then
 			local past = muzzle + dir * math.clamp((eye - muzzle):Dot(dir), 0, line.Magnitude)
-			Sounds.Play("BulletCrack", past, { Volume = 0.5 + 0.5 * (1 - miss / C.NearMiss) })
+			local subsonic = type(noise) == "number" and noise <= C.Subsonic
+			Sounds.Play(if subsonic then "BulletWhiz" else "BulletCrack", past, { Volume = 0.5 + 0.5 * (1 - miss / C.NearMiss) })
 			cam.CFrame = cam.CFrame * CFrame.Angles((math.random() - 0.5) * C.NearShake, (math.random() - 0.5) * C.NearShake, 0)
 		end
 	end
@@ -217,14 +224,25 @@ function Impacts.Round(shooter, muzzle, hitAt, _noise)
 	rayParams.FilterDescendantsInstances = ignore
 	local result = workspace:Raycast(hitAt - dir * 1.5, dir * 3, rayParams)
 	if not result then return nil end
-	return Impacts.Land(result.Instance, result.Position, result.Normal)
+	return Impacts.Land(result.Instance, result.Position, result.Normal, result.Material)
+end
+
+-- The sound of a suppressed rifle's shot from `from` (a part or point), in layers that each carry their own distance:
+-- the can's cough, the action cycling (only up close), the street throwing it back (far). Returns false for any
+-- other gun (Main plays its usual report).
+function Impacts.Report(from, noise)
+	if type(noise) ~= "number" or noise <= C.Subsonic or noise >= C.Suppressed then return false end
+	Sounds.Play("ShotSuppressed", from)
+	Sounds.Play("ShotMechanism", from)
+	Sounds.Play("ShotSuppressedTail", from, { Pitch = 0.92 + math.random() * 0.16 })
+	return true
 end
 
 -- What a round does to the part it struck at `position` (surface `normal`). Returns the kind, or "Body".
-function Impacts.Land(part, position, normal)
+function Impacts.Land(part, position, normal, material)
 	local body = part:FindFirstAncestorOfClass("Model")
 	if body and body:FindFirstChildOfClass("Humanoid") then return "Body" end -- blood is the hit's own business
-	local kind = Impacts.KindOf(part)
+	local kind = Impacts.KindOf(part, material)
 	local spec = LOOK[kind]
 	burst(position, normal, spec)
 	if spec.Chips then chips(position, normal, spec.Chips) end
@@ -234,6 +252,11 @@ function Impacts.Land(part, position, normal)
 end
 
 function Impacts.Holes() return #holes end
+
+function Impacts.Clear()
+	for _, h in holes do h.Part:Destroy() end
+	table.clear(holes)
+end
 
 -- ===== rain on the street =====
 local puddles = nil
@@ -328,6 +351,11 @@ function Impacts.Start()
 			if at then Sounds.Play("RadioSquelch", at) end
 		elseif kind == "StreetReset" then
 			puddles = nil
+		elseif kind == "Dematerialize" then
+			Impacts.Clear() -- the hour remakes the city: the walls come back whole
+		end
+		if kind == "StreetReset" then
+			Impacts.Clear()
 		end
 	end)
 end

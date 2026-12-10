@@ -67,7 +67,7 @@ GunParts.Accessories = {
 	PSO = { Asset = 116861313972870, At = "Optic" },
 	Colt3x = { Asset = 72916934157658, At = "Optic" },
 	Foregrip = { Asset = 74324230298414, At = "Under" },
-	Holo = { Asset = 95908014789868, At = "Optic" }, -- the box holographic sight (gun_acc.py HoloBox)
+	Holo = { Asset = 78954263249756, At = "Optic" }, -- the box holographic sight (gun_acc.py HoloBox)
 }
 
 -- Attachment id in the Barrel slot -> the barrel option

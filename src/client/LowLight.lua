@@ -1,6 +1,8 @@
 -- The low-light eye and the lift street's screen (docs/prompts/endeavor-street-mission.md steps 2, 4 and 6).
 --   * U with a Low-Light Optic in the Eyes slot (character attribute Cyber_Eyes, shared/Cybernetics "LowLight"):
---     the dark comes up grainy and green-grey; any light still on blows out. U again, or losing the optic, ends it.
+--     the dark comes up grainy in the eye's own cold cyan (Andy, 2026-12-10, "Cyber implant tint": a machine view,
+--     not goggles): scan lines, a band of the image that slips now and then, a terse gain readout in the corner; any
+--     light still on blows out. U again, or losing the optic, ends it.
 --     Purely what this screen sees: the guards' sight does not change.
 --   * World "Struck"(from): a short red arrow at the screen's edge toward where the round came from.
 --   * World "StreetKill": a small quiet mark on the crosshair for a sentry you dropped.
@@ -24,22 +26,27 @@ LowLight.Key = Enum.KeyCode.U
 
 local on = false
 local saved -- Lighting values to put back
-local grade, bloom, grain, vignette
+local grade, bloom, grain, vignette, slip, readout
+local slipAt, slipUntil = 0, 0 -- the next glitch band, and when the showing one ends
 local lines = {}
 local layer
 local bootAt = -math.huge -- when the eye last switched on: it flares and settles over BOOT seconds
 local BOOT = 0.45
 
 local LOOK = {
-	Ambient = Color3.fromRGB(70, 96, 74),
-	Outdoor = Color3.fromRGB(80, 108, 84),
+	Ambient = Color3.fromRGB(58, 90, 104),
+	Outdoor = Color3.fromRGB(66, 102, 118),
 	Exposure = 1.4,
-	Tint = Color3.fromRGB(150, 255, 160),
-	Saturation = -0.85,
-	Contrast = 0.32,
-	Brightness = 0.08,
+	Tint = Color3.fromRGB(140, 232, 255),
+	Saturation = -0.9,
+	Contrast = 0.36,
+	Brightness = 0.06,
 	Bloom = { Intensity = 2.4, Size = 40, Threshold = 0.55 },
+	Line = Color3.fromRGB(170, 240, 255), -- the grain and scan lines
+	Scan = 90, -- fixed scan lines down the screen
+	Slip = { Every = { 1.6, 4.2 }, Seconds = { 0.05, 0.12 }, Height = { 0.015, 0.07 } }, -- a band that glitches
 }
+LowLight.Look = LOOK
 
 local function fitted()
 	local char = player.Character
@@ -72,12 +79,42 @@ local function ensure(gui)
 		local l = Instance.new("Frame")
 		l.Name = "Line" .. i
 		l.BorderSizePixel = 0
-		l.BackgroundColor3 = Color3.fromRGB(190, 255, 200)
+		l.BackgroundColor3 = LOOK.Line
 		l.Size = UDim2.new(1, 0, 0, 1)
 		l.BackgroundTransparency = 0.9
 		l.Parent = grain
 		table.insert(lines, l)
 	end
+	-- the eye's raster: fixed faint lines, a band that slips, the gain readout
+	for i = 1, LOOK.Scan do
+		local l = Instance.new("Frame")
+		l.Name = "Scan" .. i
+		l.BorderSizePixel = 0
+		l.BackgroundColor3 = Color3.new(0, 0, 0)
+		l.BackgroundTransparency = 0.82
+		l.Size = UDim2.new(1, 0, 0, 1)
+		l.Position = UDim2.fromScale(0, (i - 0.5) / LOOK.Scan)
+		l.Parent = grain
+	end
+	slip = Instance.new("Frame")
+	slip.Name = "Slip"
+	slip.BorderSizePixel = 0
+	slip.BackgroundColor3 = LOOK.Line
+	slip.BackgroundTransparency = 1
+	slip.Size = UDim2.fromScale(1, 0.03)
+	slip.Parent = grain
+	readout = Instance.new("TextLabel")
+	readout.Name = "Readout"
+	readout.BackgroundTransparency = 1
+	readout.Font = Enum.Font.RobotoMono
+	readout.TextSize = 13
+	readout.TextColor3 = LOOK.Line
+	readout.TextTransparency = 0.25
+	readout.TextXAlignment = Enum.TextXAlignment.Left
+	readout.Size = UDim2.new(0, 260, 0, 18)
+	readout.Position = UDim2.new(0, 22, 1, -40)
+	readout.Text = ""
+	readout.Parent = grain
 	vignette = Instance.new("Frame")
 	vignette.Name = "Vignette"
 	vignette.Size = UDim2.fromScale(1, 1)
@@ -234,6 +271,17 @@ function LowLight.Start(gui)
 		local flare = (1 - boot) ^ 2
 		grade.Brightness = LOOK.Brightness + flare * 0.55
 		grade.Contrast = LOOK.Contrast - flare * 0.25
+		-- a band of the image slips: often while it boots, now and then after
+		local now = os.clock()
+		if now >= slipAt then
+			local S = LOOK.Slip
+			slipUntil = now + S.Seconds[1] + math.random() * (S.Seconds[2] - S.Seconds[1])
+			slipAt = now + (if boot < 1 then 0.12 else S.Every[1] + math.random() * (S.Every[2] - S.Every[1]))
+			slip.Size = UDim2.fromScale(1, S.Height[1] + math.random() * (S.Height[2] - S.Height[1]))
+			slip.Position = UDim2.fromScale(0, math.random() * 0.95)
+		end
+		slip.BackgroundTransparency = if now < slipUntil then 0.78 + math.random() * 0.12 else 1
+		readout.Text = if boot < 1 then "> LOWLIGHT . INIT" else string.format("> LOWLIGHT . GAIN %.1f", 4 + math.random() * 0.3)
 		acc += dt
 		if acc >= 0.045 then
 			acc = 0

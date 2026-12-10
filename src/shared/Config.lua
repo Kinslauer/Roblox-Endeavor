@@ -82,8 +82,10 @@ Config.Street = {
 	-- the sentries' guns once the alarm is up (server/Gunners.lua)
 	Gunner = {
 		Guns = {
-			Carbine = { Damage = 13, Range = 170, Mag = 30, Reload = 2.6, Burst = { 2, 4 }, Interval = 0.16, Pause = { 0.7, 1.5 }, Noise = 120 },
-			DutyPistol = { Damage = 10, Range = 90, Mag = 15, Reload = 1.8, Burst = { 1, 3 }, Interval = 0.28, Pause = { 0.6, 1.2 }, Noise = 75 },
+			-- very deadly (Andy, 2026-12-10: "two or three rounds put you down"): a 100-health conduit drops to 3 rifle
+			-- rounds (2 on the chest, whose wound part empties first) or 4 pistol rounds; the dark and cover are the armour
+			Carbine = { Damage = 38, Range = 170, Mag = 30, Reload = 2.6, Burst = { 2, 4 }, Interval = 0.16, Pause = { 0.7, 1.5 }, Noise = 120 },
+			DutyPistol = { Damage = 27, Range = 90, Mag = 15, Reload = 1.8, Burst = { 1, 3 }, Interval = 0.28, Pause = { 0.6, 1.2 }, Noise = 75 },
 		},
 		Spread = { Start = 7, Min = 1.1, Settle = 5, Moving = 2.5 }, -- degrees: wide at first, tighter the longer he has you
 		HeadChance = 0.1, HeadMult = 2.2,
@@ -99,7 +101,10 @@ Config.Street = {
 		RadioEvery = 4, -- seconds between one sentry's radio calls (reloading, going wide, hit)
 	},
 	-- a round landing anywhere (client/Impacts): per surface, holes that stay a while, a crack when it passes close
-	Impacts = { HoleLife = 90, HoleCap = 160, NearMiss = 5, NearShake = 0.08 },
+	-- (every round in Endeavor, not only the street: Andy, 2026-12-10, "Everywhere in Endeavor")
+	-- Subsonic: a round from a gun this quiet or quieter (the Whisper's .22) whizzes past instead of cracking;
+	-- Suppressed: a gun quieter than this (but louder than Subsonic) is a suppressed rifle, heard in layers
+	Impacts = { HoleLife = 90, HoleCap = 160, NearMiss = 5, NearShake = 0.08, Subsonic = 20, Suppressed = 60 },
 	-- rain on the street (client/Impacts Wet): rings on the puddles round you, drops bouncing off the road
 	Wet = { Radius = 55, Ripples = 26, Splashes = 30 },
 }

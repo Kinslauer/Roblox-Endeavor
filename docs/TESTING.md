@@ -1317,6 +1317,19 @@ dead cars in the Transit Hub.
 - [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
 - [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).
 
+## Endeavor: the street carbine's sight and sound, deadly sentries, a cyan night eye (2026-12-10, Endeavor v151)
+Your four picks on the cards: gun look and sound next, very deadly sentries, bullet impacts everywhere, and a cyber
+tint on the low-light eye. Quick way in: F2, Go to, Street (it hands you the suppressed carbine).
+- [ ] Look at the carbine (third person or first person): the holo sight is a box with a metal hood, a rounded window, a battery cap on the right side, and a clamp with two thumb nuts on the rail.
+- [ ] Fire the carbine: you hear a muffled cough, the clack of the action, and a short echo off the street. It no longer sounds like an open pistol shot.
+- [ ] Walk about 30 studs from another player who fires it: the clack drops out, the cough and the echo remain. From far off, only the echo carries.
+- [ ] Get into a gunfight with the street sentries: two or three of their rifle rounds put you down, so the dark and cover matter.
+- [ ] Shoot walls, cars and puddles anywhere in the city, the station or the barrens, not only on the street: the same dust, sparks, splashes and holes.
+- [ ] Shoot grass or rock terrain: a soft puff on the grass, dust and chips on the rock.
+- [ ] Shoot a wall that later breaks or comes back with the hour: its bullet holes go with it.
+- [ ] Have someone fire the Whisper past your head: a soft whiz, not a sharp crack (the .22 is slower than sound).
+- [ ] Press U with the low-light optic: the view is cold cyan, with fine scan lines, a band of the image that slips now and then, and "> LOWLIGHT . GAIN" in the lower left corner. Switching on shows "> LOWLIGHT . INIT" while it flickers.
+
 ## Endeavor: the lift street, polished (2026-12-10, Endeavor v149)
 Your pick on the card: "More polish on this one". Smarter sentries, rounds that land differently on every surface,
 rain on the street, and a night view that switches on like a machine. Quick way in: F2, Go to, Street.
