@@ -1564,7 +1564,7 @@ resets the city. Blows on plate leave no wound.
 - [ ] Look at your blade after a cut: there is blood on it near the tip or edge that hit.
 - [ ] After the hour resets the city, your blade is clean again.
 
-## Endeavor: the industrial ring (2026-12-10, detail pass round 14, Endeavor vNEXT)
+## Endeavor: the industrial ring (2026-12-10, detail pass round 14, Endeavor v160)
 Every big industrial shape in the outer districts was rebuilt with detail. Walk the Stacks, the Foundry and the Scrap Sea.
 - [ ] Smokestacks: brick with bands, a caged ladder, platforms and red lamps near the top; they still smoke.
 - [ ] Tanks: rusted bands, pipes with flanges and a valve at the foot, a STACKS poster.
