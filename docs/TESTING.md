@@ -1573,3 +1573,15 @@ Every big industrial shape in the outer districts was rebuilt with detail. Walk 
 - [ ] Blast furnaces: walkways and a stair tower round the shaft, hot stoves beside it, the glowing taphole still in front.
 - [ ] Junk piles and the giant tree in the green pocket look rough and detailed; nothing floats or sits off its spot.
 
+## Endeavor: hideout modules and loot crates (2026-12-10, detail pass round 15, Endeavor vNEXT)
+Every hideout module and loot container was rebuilt with detail. Open your hideout (O) and build what you can.
+- [ ] Benches: tier 1 is an old door on crates with a vise and a clamp lamp; tier 2 has drawers, a pegboard of tools
+      and tube lamps; tier 3 has screens and a glowing coil.
+- [ ] The vault is a round safe door with a wheel, bolts and a dial; bunks are pipe frames with mattresses and pillows.
+- [ ] The generator has a fuel tank, exhaust and a control box with lights; the turret stands on a tripod with an ammo can.
+- [ ] The forge glows with coals under a hood, with an anvil on a stump and a quench drum; the medbay has a cot, a
+      cabinet with a red cross and an IV stand.
+- [ ] Loot crates, vault caches and dropped duffels look detailed; the Neural Net terminal's screen sits inside its
+      bezel, with the keyboard under it on the same side.
+- [ ] Nothing floats, sinks or sits off its spot, and prompts still work on every module.
+

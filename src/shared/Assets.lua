@@ -317,13 +317,13 @@ Assets.FrontBuildings = {
 -- Hideout modules (tools/models/hideout.py, server/Hideouts.lua): the mesh rides inside the module's
 -- collider part, which turns invisible. Bench[tier] follows the hideout tier.
 Assets.Hideout = {
-	Bench = { 103394639391010, 139720531727657, 91895806024932 },
-	Vault = 105765126742613,
-	Bunks = 103383159042765,
-	Generator = 117479185712477,
-	Turret = 105708684013715,
-	Forge = 133914256901308,
-	Medbay = 104351297744980,
+	Bench = { 140723333057608, 135369336239018, 118435799275123 },
+	Vault = 107045505912971,
+	Bunks = 115362059988614,
+	Generator = 113085249605430,
+	Turret = 86819026064821,
+	Forge = 131126679515325,
+	Medbay = 82529460677832,
 	Autonet = 88456848122761, -- the surgical table (tools/models/autonet.py)
 }
 
@@ -397,10 +397,10 @@ Assets.Industry = {
 }
 
 Assets.Loot = {
-	CrateA = 135218922360091, -- supply / cache crate
-	CrateB = 116144381772246, -- vault cache, glowing lock
-	Stash = 74319019375137, -- remains, spoils, salvage
-	Terminal = 83359264941281,
+	CrateA = 78934395572516, -- supply / cache crate
+	CrateB = 113006907986222, -- vault cache, glowing lock
+	Stash = 89614557187725, -- remains, spoils, salvage
+	Terminal = 89747249693777,
 }
 
 -- Inventory icons (tools/models/icons.py) for items without a world mesh; weapons and worn gear use their

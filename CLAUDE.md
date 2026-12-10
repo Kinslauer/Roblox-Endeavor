@@ -1158,6 +1158,11 @@ Client tab screenshot, because Andy cannot read logs another way.
   insulators and sagging lines; blast furnace with staves, walkways, stair tower, hot stoves and downcomers; junk pile;
   the giant tree with roots and lumpy canopy. Four specks keep each bounding box centred on the origin
   (ModelAssets.Spawn pivots at the box's bottom centre). Stills industry_before/after.png in round12/.
+  Round 15, hideout and loot: `tools/models/hideout.py` v2 (benches per tier, vault, bunks, generator, turret,
+  forge, medbay) and `loot.py` v2 (Crate_A, Crate_B, Stash, the Neural Net Terminal shell) on kitlib, same
+  footprints, lived-in and patched (tools on a pegboard, posters, rope handles, keypads). Found: the game puts the
+  terminal's neon screen on the shell's +Z side (Blender +Y), so the v1 bezel faced backward; v2 is turned to it.
+  Stills hideout_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
