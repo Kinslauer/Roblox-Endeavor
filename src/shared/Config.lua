@@ -344,7 +344,9 @@ Config.Places = { BannerCooldown = 300, BannerSeconds = 4, EnterRadius = 45 }
 Config.Impacts = {
 	Hit = { Hitstop = 0.05, Shake = 0.35, Sparks = { Count = 14, Color = Color3.fromRGB(255, 120, 60), Size = 0.35, Speed = 18, Life = 0.3 }, HeavyAmount = 20,
 		-- the swinger's blade holds where it bit (seconds; heavy = a heavy attack or a blow of HeavyAmount or more)
-		Bite = { Light = 0.07, Heavy = 0.13 },
+		Bite = { Light = 0.07, Heavy = 0.13, Kill = 0.22 },
+		-- the blow that kills: the full heavy hitstop and shake, the camera jolt x JoltMult, a low thud under it
+		Kill = { JoltMult = 1.6, ThudPitch = 0.42, ThudVolume = 1.1 },
 		-- dark drops thrown along the blow from the contact (count doubles on a heavy blow; Spread in degrees)
 		-- a blow that lands on plate (helmet, vest, bracers, shins): bright sparks and a ring instead of the spray
 		PlateSparks = { Count = 22, Color = Color3.fromRGB(255, 215, 150), Size = 0.22, Speed = 26, Life = 0.35 },
@@ -360,6 +362,9 @@ Config.Impacts = {
 	Camera = { ShakeMagnitude = 0.6, ShakeDecay = 0.25, ShakeFrequency = 28, HitstopFov = -4,
 		-- a blow knocks the camera the way it travelled (degrees of kick), and a spring brings it back
 		Jolt = { Taken = 2.2, Strike = 0.9, Block = 1.4, HeavyMult = 1.8, Kick = 14, Stiffness = 180, Damping = 22, Max = 5 } },
+	-- an enemy blade that passes within Radius of my head without landing: a whoosh from the point where it passed
+	-- closest, and a small flinch of the camera away from it
+	NearMiss = { Radius = 2.6, Pitch = 1.35, Volume = 0.9, Range = 30, Jolt = 0.6 },
 	MaxInstances = 60, -- live FX parts in workspace.FX at once
 }
 
@@ -369,6 +374,9 @@ Config.SwingTrail = {
 	Base = 0.32,
 	Light = { Life = 0.13, Color = Color3.fromRGB(225, 235, 255), Transparency = 0.35, Light = 0.6 },
 	Heavy = { Life = 0.2, Color = Color3.fromRGB(255, 196, 120), Transparency = 0.2, Light = 0.85 },
+	-- the swing's sound by the weapon's Mass (none = light): a knife hisses, a club hums, a sledge drones;
+	-- a heavy attack pitches it down by HeavyAttack
+	Sound = { Light = { Pitch = 1.14, Volume = 0.6 }, Medium = { Pitch = 0.92, Volume = 0.85 }, Heavy = { Pitch = 0.72, Volume = 1.05 }, HeavyAttack = 0.88 },
 }
 
 Config.City = {

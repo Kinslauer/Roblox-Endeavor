@@ -1226,6 +1226,38 @@ sparks = function(position, spec)
 	end
 end
 -- a cone of dark drops thrown along the blow's direction from where it landed, falling under gravity
+-- the swing's sound by the weapon's weight (Config.SwingTrail.Sound by the weapon's Mass)
+feel.swingSound = function(char, heavy, at)
+	local S = Config.SwingTrail.Sound
+	local wdef = Weapons.Defs[char:GetAttribute("Weapon") or ""]
+	local w = S[wdef and wdef.Mass or "Light"] or S.Light
+	return Sounds.Play(if heavy then "SwingHeavy" else "SwingLight", at,
+		{ Pitch = w.Pitch * (if heavy then S.HeavyAttack else 1), Volume = w.Volume })
+end
+-- someone else's blade passing my head: follow its nearest approach through the strike, and once it is moving
+-- away again (and it did not land on me) whoosh from where it passed and flinch the camera from it
+feel.nearMiss = function(char, st, grip, tip)
+	local me = player.Character
+	if char == me or not me or st.missDone then
+		return
+	end
+	local head = me:FindFirstChild("Head") or me:FindFirstChild("HumanoidRootPart")
+	if not head then
+		return
+	end
+	local N = IMP.NearMiss
+	local dist, at = Swings.SegmentDistance(grip, tip, head.Position, head.Position)
+	if dist < (st.missNear or math.huge) then
+		st.missNear, st.missAt = dist, at
+	elseif st.missNear < N.Radius and dist > st.missNear + 0.25 then
+		st.missDone = true
+		if not st.hitMe then
+			Sounds.Play("SwingLight", st.missAt, { Pitch = N.Pitch, Volume = N.Volume, Range = N.Range })
+			feel.jolt(head.Position - st.missAt, N.Jolt)
+			feel.missed = (feel.missed or 0) + 1
+		end
+	end
+end
 feel.spray = function(position, dir, heavy)
 	local spec = IMP.Hit.Spray
 	if not spec then
@@ -2640,7 +2672,7 @@ RunService.RenderStepped:Connect(function()
 			local u = (e - st.windup) / st.active
 			if not st.released then
 				st.released = true
-				Sounds.Play(if st.heavy then "SwingHeavy" else "SwingLight", root)
+				feel.swingSound(char, st.heavy, root)
 				st.ribbon = SwingTrail.Start(char, st.heavy) ~= nil
 				if char == player.Character then
 					local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
@@ -2654,7 +2686,8 @@ RunService.RenderStepped:Connect(function()
 			local y, p = Swings.Angles(st.shape, u)
 			local out = math.clamp(u / 0.55, 0, 1)
 			swingPose(char, y, p, lerpN(sy * 0.4, ey * 0.4, u), lerpN(-6, 10, u), st.body, st, lerpN(st.chamber, 1, out * out * (3 - 2 * out)))
-			local _, tip = Swings.Blade(Swings.Tilt(root.CFrame, st.pitch, st.scale), st.shape, u, st.range * st.scale, st.scale)
+			local grip, tip = Swings.Blade(Swings.Tilt(root.CFrame, st.pitch, st.scale), st.shape, u, st.range * st.scale, st.scale)
+			feel.nearMiss(char, st, grip, tip)
 			if st.lastTip and not st.ribbon then
 				trailSegment(st.lastTip, tip, st.heavy)
 			end
@@ -2747,7 +2780,7 @@ swingFx = function(char, label, shape, windup, active, finish, range)
 		return
 	end
 	swingAnim(char, heavy)
-	Sounds.Play(if heavy then "SwingHeavy" else "SwingLight", root)
+	feel.swingSound(char, heavy, root)
 	local arc = make("Part", { Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.Neon,
 		Color = if heavy then Color3.fromRGB(255, 170, 60) else Color3.fromRGB(220, 230, 255), Transparency = 0.35,
 		Size = Vector3.new(0.15, if heavy then 9 else 7, if heavy then 9 else 7), CFrame = root.CFrame * CFrame.new(0, 0.5, -3) * CFrame.Angles(0, 0, math.pi / 2) }, workspace)
@@ -2760,7 +2793,7 @@ swingFx = function(char, label, shape, windup, active, finish, range)
 end
 end -- traced swings
 
-Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
+Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if kind == "Swing" then
 		swingFx(a, b, c, d, e, f)
@@ -2911,15 +2944,17 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 	if kind == "Hit" then
 		local contact = if typeof(c) == "Vector3" then c else nil
 		staggerAnim(a, false, contact, b, f)
-		impact("Hit", a, nil, false)
-		local hard = (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
+		local killed = h == true -- the blow that ended it (Combat's 9th argument)
+		impact("Hit", a, nil, killed) -- a kill takes the full heavy hitstop and shake
+		local hard = killed or (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
 		-- the camera goes with the blow: knocked along it when it lands on me, carried through it when it is mine
 		if typeof(d) == "Vector3" then
 			local J = IMP.Camera.Jolt
+			local k = if killed then IMP.Hit.Kill.JoltMult else 1
 			if a == player.Character then
-				feel.jolt(d, J.Taken * (if hard then J.HeavyMult else 1))
+				feel.jolt(d, J.Taken * k * (if hard then J.HeavyMult else 1))
 			elseif e == player.Character then
-				feel.jolt(d, J.Strike * (if hard then J.HeavyMult else 1))
+				feel.jolt(d, J.Strike * k * (if hard then J.HeavyMult else 1))
 			end
 		end
 		if contact then
@@ -2937,11 +2972,18 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 					Sounds.Play("BlockThud", contact, { Pitch = 0.6, Volume = 0.9 }) -- the weight of it going in
 				end
 			end
+			if killed then
+				-- under whatever it hit, the low drop of the blow that ends it
+				Sounds.Play("BlockThud", contact, { Pitch = IMP.Hit.Kill.ThudPitch, Volume = IMP.Hit.Kill.ThudVolume })
+			end
 		end
 		-- the attacker's swing holds for a beat where it connected; a heavy blow bites longer
 		local st = typeof(e) == "Instance" and swinging[e]
+		if st and a == player.Character then
+			st.hitMe = true -- it landed: no near-miss whoosh for this swing
+		end
 		if st and os.clock() >= st.frozenUntil then
-			local bite = if hard or st.heavy then IMP.Hit.Bite.Heavy else IMP.Hit.Bite.Light
+			local bite = if killed then IMP.Hit.Bite.Kill elseif hard or st.heavy then IMP.Hit.Bite.Heavy else IMP.Hit.Bite.Light
 			st.frozenAt = os.clock() - st.t0 - st.frozen
 			st.frozenUntil = os.clock() + bite
 			st.frozen += bite

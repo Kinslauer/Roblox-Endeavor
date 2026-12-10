@@ -1458,3 +1458,13 @@ weapons met, not in front of the chest.
 - [ ] Hold F and take a blow on the guard: sparks where the blades meet, a thud, the view pushed back a little.
 - [ ] Parry (tap F just before the hit): a bright ring at the meeting point.
 - [ ] The view never stays tilted after the jolt.
+
+## Endeavor: swings that sound their weight, near misses, killing blows (2026-12-10, melee, round 4)
+A swing now sounds like the weapon swinging it: a knife or bare hands hiss high, a pipe club hums lower, a sledge
+drones low and loud. When an enemy's blade passes close to your head and misses, you hear it whoosh past from the
+side it came, and the view flinches away a little. The blow that kills lands harder than the rest: the blade holds
+in the body longer, the screen pauses and shakes like a heavy hit, and a low thud sits under the hit sound.
+- [ ] Swing a knife, then the Pipe Club, then the Sledge: each swing sounds deeper and heavier than the last.
+- [ ] Step back from an enemy's swing so it only just misses: a whoosh past your head, from the blade's side.
+- [ ] Let the same swing hit you: no whoosh, only the hit.
+- [ ] Kill an enemy: the last blow holds, shakes and thuds more than the blows before it.

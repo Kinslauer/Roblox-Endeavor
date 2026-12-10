@@ -933,6 +933,13 @@ Client tab screenshot, because Andy cannot read logs another way.
   victim's camera along ContactDir and the attacker's a smaller amount. Main is AT the 200-local limit: `spray` and
   `jolt` live in the table `feel`; add new top-level helpers to a table, never as new locals. Tests: "jolt:" in
   client.lua.
+  Round 4 (Andy: "Continue"): `feel.swingSound(char, heavy, at)` pitches/scales the swing by the weapon's Mass
+  (Config.SwingTrail.Sound Light/Medium/Heavy, HeavyAttack). `feel.nearMiss(char, st, grip, tip)` in the strike
+  branch follows another body's blade segment to my head (Swings.SegmentDistance); once it moves away after coming
+  within Impacts.NearMiss.Radius and no Hit on me arrived for that swing (`st.hitMe`), a SwingLight whoosh plays at
+  the nearest point and the camera flinches from it. Combat's Hit fx carries a 9th argument, killed
+  (vhum.Health <= 0 after TakeDamage): impact() with the heavy hitstop and shake, Bite.Kill, jolt x Hit.Kill.JoltMult,
+  a low BlockThud. Tests: "swing sound:", "near miss:", "kill:" in client.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1066,6 +1073,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v146 (2026-12-10): melee round 4, swing sounds by weight, near-miss whooshes, killing blows that
+  land harder. Awaits Andy: docs/TESTING.md "Endeavor: swings that sound their weight, near misses, killing blows".
 - Endeavor v145 (2026-12-10): melee round 3, the camera jolts with each blow and blocks spark where the blades
   meet. Awaits Andy: docs/TESTING.md "Endeavor: blows you feel in the camera, and guards that spark where the blades meet".
 - Endeavor v144 (2026-12-10): melee round 2, blows that sound like what they hit and the sledge and spear carried.

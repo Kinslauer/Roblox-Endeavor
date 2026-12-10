@@ -693,7 +693,7 @@ local function applyDamage(attacker, victim, amount, opts)
 	if result == "hit" then
 		-- the reaction plays for as long as the victim is stunned (0 when armour shrugged it off)
 		local stunned = if t >= math.max(vs.hyperarmorUntil, vs.swingArmorUntil) then (opts.Stun or C.HitStunDefault) else 0
-		-- what the blow landed on, for the sound and the spray: plate rings, flesh does not
+		-- what the blow landed on, for the sound and the spray: plate rings, flesh does not; and whether it killed
 		local surface = "Flesh"
 		if typeof(opts.ContactPoint) == "Vector3" then
 			local _, rating = Combat.HitZone(victim, opts.ContactPoint)
@@ -701,7 +701,7 @@ local function applyDamage(attacker, victim, amount, opts)
 				surface = "Plate"
 			end
 		end
-		fx("Hit", victim, amount, opts.ContactPoint, opts.ContactDir, attacker, stunned, surface)
+		fx("Hit", victim, amount, opts.ContactPoint, opts.ContactDir, attacker, stunned, surface, vhum.Health <= 0)
 	end
 	return result
 end

@@ -224,6 +224,67 @@ do
 		check("jolt: a blow taken turns the camera", (cam.CFrame.LookVector - look0).Magnitude > 1e-3)
 		for _ = 1, 30 do M.step(1/30) end
 	end
+	-- round 4: the swing sounds the weapon's weight, a blade that only just misses whooshes, a kill lands lower
+	do
+		local function sounds(parent, id)
+			local out = {}
+			for _, x in parent:GetDescendants() do
+				if x:IsA("Sound") and x.SoundId == "rbxassetid://" .. id then table.insert(out, x) end
+			end
+			return out
+		end
+		local Snd = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Sounds)
+		local foe = M.newInstance("Model"); foe.Name = "Swinger"
+		local froot = M.newInstance("Part"); froot.Name = "HumanoidRootPart"; froot.Parent = foe
+		local fh = M.newInstance("Humanoid"); fh.Parent = foe
+		froot.CFrame = M.CF.lookAt(root.Position + M.V3.new(0, 0, -30), root.Position + M.V3.new(0, 0, -60))
+		foe.Parent = workspace_
+		foe:SetAttribute("Weapon", "Sledge")
+		CE.OnClientEvent:Fire("Swing", foe, "Light", "SlashR", 0.1, 0.2, 0.5, 6)
+		for _ = 1, 5 do M.step(1/30) end
+		local heavyS = sounds(froot, Snd.Ids.SwingLight)
+		for _ = 1, 20 do M.step(1/30) end
+		foe:SetAttribute("Weapon", nil)
+		CE.OnClientEvent:Fire("Swing", foe, "Light", "SlashR", 0.1, 0.2, 0.5, 6)
+		for _ = 1, 5 do M.step(1/30) end
+		local all = sounds(froot, Snd.Ids.SwingLight)
+		local lightS = all[#all]
+		check("swing sound: a sledge's swing is lower than a bare hand's", #heavyS >= 1 and lightS ~= nil
+			and heavyS[1].PlaybackSpeed < 0.9 and lightS.PlaybackSpeed > 0.95)
+		for _ = 1, 20 do M.step(1/30) end
+		-- the swinger beside me, the arc passing my head: a whoosh at the near point, but not when it lands
+		local terrain = workspace_.Terrain
+		local function whooshes() return #sounds(terrain, Snd.Ids.SwingLight) end
+		local best, bestN
+		for _, off in { M.V3.new(2, 0, -2), M.V3.new(-2, 0, -2), M.V3.new(3, 0, -3), M.V3.new(-3, 0, -3), M.V3.new(0, 0, -4) } do
+			froot.CFrame = M.CF.lookAt(root.Position + off, root.Position)
+			local n0 = whooshes()
+			CE.OnClientEvent:Fire("Swing", foe, "Light", "SlashR", 0.1, 0.3, 0.5, 6)
+			for _ = 1, 25 do M.step(1/30) end
+			if whooshes() > n0 then best, bestN = off, whooshes() - n0 break end
+		end
+		check("near miss: an enemy blade passing the head whooshes", best ~= nil and bestN == 1)
+		if best then
+			froot.CFrame = M.CF.lookAt(root.Position + best, root.Position)
+			local n0 = whooshes()
+			CE.OnClientEvent:Fire("Swing", foe, "Light", "SlashR", 0.1, 0.3, 0.5, 6)
+			M.step(1/30); M.step(1/30)
+			CE.OnClientEvent:Fire("Hit", char, 10, root.Position + M.V3.new(0, 1.5, -0.5), M.V3.new(1, 0, 0), foe, 0, "Flesh")
+			for _ = 1, 25 do M.step(1/30) end
+			check("near miss: none when the blade lands", whooshes() == n0)
+		end
+		foe.Parent = nil
+		-- the killing blow: a low thud under the hit
+		local thuds0 = {}
+		for _, x in sounds(terrain, Snd.Ids.BlockThud) do thuds0[x] = true end
+		CE.OnClientEvent:Fire("Hit", char, 12, root.Position + M.V3.new(0, 1, -1), M.V3.new(1, 0, 0), nil, 0, "Flesh", true)
+		local low = false
+		for _, x in sounds(terrain, Snd.Ids.BlockThud) do
+			if not thuds0[x] and x.PlaybackSpeed < 0.5 then low = true end
+		end
+		check("kill: the blow that kills lands with a low thud", low)
+		for _ = 1, 30 do M.step(1/30) end
+	end
 	local S0, G0 = M.V3.new(0, 0, 0), M.V3.new(0, -1, -1)
 	local E0 = ArmIK.Solve(S0, G0, 1, 0.9, M.V3.new(0.5, -0.7, 0.4))
 	check("arm: the solved elbow keeps both bone lengths", math.abs((E0 - S0).Magnitude - 1) < 1e-3 and math.abs((G0 - E0).Magnitude - 0.9) < 1e-3)
