@@ -1081,6 +1081,14 @@ Client tab screenshot, because Andy cannot read logs another way.
   PlateSteel (Metal038) the same way; SURFACES rows with `Acg = true` read 1K-JPG sets from <SCANS_DL>/acg/<id>/
   (download https://ambientcg.com/get?file=<id>_1K-JPG.zip; the files come from acg-download.struffelproductions.com,
   allowed on the environment), `Metal` = the old mean metalness plus `MetalDetail` of the scan's high-passed metal map.
+  Round 11, denser buildings: buildings.py v2 builds every standing (A) kit with depth: a core set back DEPTH 0.7
+  behind piers and spandrels (windows are recesses), mullion + transom, sills, string courses, corner pilasters,
+  stepped cornice and parapet, drainpipes, AC units, Sprawl balconies, half-drawn blinds (Assets.Materials Blind),
+  tar roof (Roof = Asphalt), a shop recessed SHOP 1.5 with mullions, shutter and awning, roof fans, ducts, vents;
+  Builder splits a material past 16,000 triangles into "<name>x<i>_<Mat>" parts. `blender -b --python buildings.py
+  -- Style_i_C` rebuilds a named kit; with no names only the A kits (the collapsed C kits keep their old uploads).
+  Roblox projects MaterialVariants on MeshParts by itself (no UVs needed), so the scanned city materials already
+  show on every kit mesh. Still render: /tmp script (Cycles, scans box-projected); stills in round11/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
@@ -1090,6 +1098,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   land harder. Awaits Andy: docs/TESTING.md "Endeavor: swings that sound their weight, near misses, killing blows".
 - Endeavor v145 (2026-12-10): melee round 3, the camera jolts with each blow and blocks spark where the blades
   meet. Awaits Andy: docs/TESTING.md "Endeavor: blows you feel in the camera, and guards that spark where the blades meet".
+- Endeavor vNEXT (2026-12-10): denser city buildings (block "Real lighting and scanned materials", round 11).
+  Awaits Andy: docs/TESTING.md "Endeavor: city buildings with depth".
 - Endeavor v144 (2026-12-10): melee round 2, blows that sound like what they hit and the sledge and spear carried.
   Awaits Andy: docs/TESTING.md "Endeavor: blows that sound like what they hit, and heavy weapons carried".
 - Endeavor v143 (2026-12-10): melee blows with weight, the first gameplay upgrade (block "Gait, weighted swings,
