@@ -1358,7 +1358,7 @@ fixed. Quick test: F2, Train intro, Replay (also try a fresh Studio play, where 
 - [ ] The hand goes to the holster and only then is the pistol in the hand; the slide is racked.
 - [ ] The coat, hood and trousers are smooth dark cloth in this life's colour, not brown speckles with white dots (the same everywhere, not only in the station).
 - [ ] The car doors fit their openings, and the seats, poles and windows sit where the car's walls are.
-## Endeavor and Front: real lighting and scanned materials (2026-12-10, realistic pass round 8)
+## Endeavor and Front: real lighting and scanned materials (2026-12-10, Endeavor v136 + Front v51)
 The live places never set their lighting, so they ran with no sun or moon shadows, no light from the sky on
 shiny surfaces, and Roblox's older lighting and materials. Both places now use Roblox's best lighting (Future),
 with shadows and sky light, and the 2022 materials. In Endeavor, every concrete, metal, rusted metal, tread plate,

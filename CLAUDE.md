@@ -1013,6 +1013,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   api.polyhaven.com, dl.polyhaven.org were allowed on the environment for this (polyhaven refuses urllib's default
   User-Agent). Unseen in game: all of it, and the frame-rate cost of Future + shadows on the whole city.
 ## State (2026-11-13)
+- Endeavor v136 + Front v51 (2026-12-10): real lighting and scanned materials (block above; v136 also carries the
+  intro thread's f9b45dc). Real servers: Endeavor start 6.2s, Front 8.3s, 0 warnings; 14 variants are the base
+  overrides, all 56 maps load. Awaits Andy: docs/TESTING.md "Endeavor and Front: real lighting and scanned materials".
 - Endeavor v136 (2026-12-10): the rider on the bench under the cloak (block "The arrival smoothed out"). Awaits
   Andy: docs/TESTING.md "Endeavor: the rider on the bench, under the cloak".
 - Endeavor v134 (2026-12-10): the arrival smoothed out (block above). Awaits Andy: docs/TESTING.md "Endeavor: the
