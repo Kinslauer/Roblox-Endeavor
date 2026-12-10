@@ -77,6 +77,11 @@ class Skeleton:
             fw = s.lr * 0.62
             s.foot[sg] = (V(sg * lx - fw, fy - flen / 2, 0), V(sg * lx + fw, fy + flen / 2, s.az))
         s.hw = o("hw", xs - s.ar - 0.03)                                # chest half width (leaves the armpit open)
+        # the mesh is slimmer than the limb boxes (2026-12-10 character upgrade: the old rigs' limbs are toy-thick); the
+        # bones and the invisible rig keep the boxes above, so poses and grips do not move. The chest grows to meet the
+        # thinner arm, so arms hang against the coat instead of apart from it.
+        s.amesh, s.lmesh = o("arm_mesh", 0.8), o("leg_mesh", 0.93)
+        s.mhw = o("hw", xs - s.ar * s.amesh - 0.03)
         s.hipw = lx + s.lr * 0.9                                        # hip half width
         s.hr = o("hr", (s.z_top - s.z_neck) * 0.37)                     # skull radius
         s.zc = s.z_neck + s.hr * 1.2                                    # skull centre height
@@ -99,11 +104,11 @@ class Skeleton:
 
     # ---- the torso as a function of height: half width, half depth, centre y
     def torso(s, z):
-        W, D, zh, zw, zn = s.hw, s.hd, s.z_hip, s.z_waist, s.z_neck
+        W, D, zh, zw, zn = s.mhw, s.hd, s.z_hip, s.z_waist, s.z_neck
         ut, nr = zn - zw, s.hr * 0.52
         zs = s.sh[1].z
-        keys = [(zh - 0.24, s.hipw * 0.56, 0.66 * D, 0.0), (zh + 0.08, s.hipw, 0.98 * D, 0.01), (zw + 0.03, 0.84 * W, 0.90 * D, 0.0),
-                (zw + 0.45 * (zs - zw), 0.95 * W, 1.04 * D, -0.02), (zw + 0.78 * (zs - zw), 1.0 * W, 1.08 * D, -0.03), (zs - 0.06, 0.9 * W, 0.92 * D, 0.0),
+        keys = [(zh - 0.24, s.hipw * 0.56, 0.66 * D, 0.0), (zh + 0.08, s.hipw, 0.98 * D, 0.01), (zw + 0.03, 0.88 * W, 0.90 * D, 0.0),
+                (zw + 0.45 * (zs - zw), 1.0 * W, 1.04 * D, -0.02), (zw + 0.78 * (zs - zw), 1.0 * W, 1.08 * D, -0.03), (zs - 0.06, 0.9 * W, 0.92 * D, 0.0),
                 (zs + 0.1, 0.52 * W, 0.70 * D, 0.03), (zs + 0.2, nr * 1.2, nr * 1.2, 0.03), (zn + 0.4, nr, nr, 0.02)]
         return keyed(keys, z)
 
@@ -120,7 +125,7 @@ class Skeleton:
     # ---- limb centre lines and radii
     def arm(s, sg, z):
         """centre, radius of the arm at height z (shoulder top .. wrist)."""
-        sh, el, wr, ar = s.sh[sg], s.el[sg], s.wr[sg], s.ar
+        sh, el, wr, ar = s.sh[sg], s.el[sg], s.wr[sg], s.ar * s.amesh
         if z >= el.z:
             t = (sh.z - z) / max(1e-6, sh.z - el.z)
             r = keyed([(0.0, 0.92), (0.22, 1.08), (0.62, 0.98), (1.0, 0.86)], t)[0] * ar
@@ -130,7 +135,7 @@ class Skeleton:
         return el.lerp(wr, min(1, max(0, t))), r
 
     def leg(s, sg, z):
-        hp, kn, an, lr = s.hp[sg], s.kn[sg], s.an[sg], s.lr
+        hp, kn, an, lr = s.hp[sg], s.kn[sg], s.an[sg], s.lr * s.lmesh
         ank = V(kn.x, kn.y, s.az)
         if z >= kn.z:
             t = (hp.z - z) / max(1e-6, hp.z - kn.z)
@@ -519,9 +524,10 @@ class Figure:
         sk, out = s.sk, []
         for side, sg in SIDES:
             sh = sk.sh[sg]
-            a = V(sg * sk.hw * 0.3, 0.03, sh.z + 0.02)
-            b = V(sh.x - sg * sk.ar * 0.1, 0.0, sh.z - sk.ar * 0.95)
-            st = [(a.lerp(b, t), (0.5 + 0.55 * t) * sk.ar + g, (0.72 + 0.1 * t) * sk.hd + g) for t in (0, 0.33, 0.66, 1.0)]
+            a = V(sg * sk.mhw * 0.3, 0.03, sh.z + 0.02)
+            ar = sk.ar * sk.amesh
+            b = V(sh.x - sg * ar * 0.1, 0.0, sh.z - ar * 0.95)
+            st = [(a.lerp(b, t), (0.5 + 0.55 * t) * ar + g, (0.72 + 0.1 * t) * sk.hd + g) for t in (0, 0.33, 0.66, 1.0)]
             out.append((tube(st, n=2.0, seg=18, u=Z, v=Y, dome=(0.3, 0.9)), ("torso",)))
         return out
 
@@ -530,14 +536,14 @@ class Figure:
         wr, hs = sk.wr[sg], sk.hs
         zs = (wr.z - sk.tip[sg].z) / 0.42
         P = lambda x, y, z: wr + V(-sg * x * hs, y * hs, z * zs)   # +x = toward the body
-        out = [tube([(P(0, 0, 0.03), 0.105 * hs + g, 0.125 * hs + g), (P(0, -0.01, -0.11), 0.095 * hs + g, 0.165 * hs + g),
-                     (P(0.01, -0.01, -0.22), 0.08 * hs + g, 0.165 * hs + g)], n=3.0, seg=16, dome=(0.2, 0.5))]
-        for y, ln in ((-0.125, 0.17), (-0.045, 0.2), (0.035, 0.19), (0.11, 0.155)):
-            r = 0.043 * hs + g
+        out = [tube([(P(0, 0, 0.03), 0.08 * hs + g, 0.1 * hs + g), (P(0, -0.01, -0.11), 0.072 * hs + g, 0.128 * hs + g),
+                     (P(0.01, -0.01, -0.22), 0.06 * hs + g, 0.13 * hs + g)], n=3.0, seg=20, dome=(0.2, 0.5))]
+        for y, ln in ((-0.098, 0.17), (-0.035, 0.2), (0.028, 0.19), (0.088, 0.155)):
+            r = 0.034 * hs + g
             out.append(tube([(P(0.01, y, -0.18), r, r), (P(0.03, y, -0.2 - ln * 0.55), r * 0.95, r * 0.95),
                              (P(0.085, y, -0.2 - ln * 0.95), r * 0.82, r * 0.82)], seg=10, dome=(0.3, 1.0)))
-        r = 0.05 * hs + g
-        out.append(tube([(P(0.02, -0.12, -0.04), r, r), (P(0.05, -0.215, -0.14), r * 0.92, r * 0.92), (P(0.08, -0.235, -0.235), r * 0.8, r * 0.8)], seg=10, dome=(0.3, 1.0)))
+        r = 0.04 * hs + g
+        out.append(tube([(P(0.02, -0.1, -0.04), r, r), (P(0.05, -0.18, -0.14), r * 0.92, r * 0.92), (P(0.08, -0.2, -0.235), r * 0.8, r * 0.8)], seg=12, dome=(0.3, 1.0)))
         return out
 
     def boot_solids(s, sg, shaft=0.5, g=0.0):
@@ -550,12 +556,13 @@ class Figure:
         ank_y = sk.kn[sg].y
         def sec(y, wk, h):
             return (V(cx, y, st + h / 2 - 0.02), fw * wk, h / 2 + g)
-        foot = tube([sec(heel - 0.05, 0.72, top * 0.8), sec(ank_y + 0.12, 0.9, top * 1.02), sec(ank_y - 0.22, 1.0, top * 0.88),
-                     sec(toe + 0.3, 1.0, top * 0.66), sec(toe + 0.08, 0.86, top * 0.5)], n=2.6, seg=22, u=X, v=Z, dome=(0.5, 0.8))
+        foot = tube([sec(heel - 0.04, 0.66, top * 0.78), sec(ank_y + 0.12, 0.8, top * 0.92), sec(ank_y - 0.2, 0.88, top * 0.74),
+                     sec(toe + 0.32, 0.9, top * 0.52), sec(toe + 0.14, 0.8, top * 0.42), sec(toe + 0.04, 0.6, top * 0.34)],
+                    n=2.4, seg=26, u=X, v=Z, dome=(0.5, 0.85))
         stt, z = [], top + shaft
         while z > top * 0.55:
             c, r, back = sk.leg(sg, max(z, top))
-            stt.append((V(cx, c.y + back + 0.01, z), r + 0.03 + g, (r + 0.03 + g) * 1.05))
+            stt.append((V(cx, c.y + back + 0.01, z), r + 0.018 + g, (r + 0.018 + g) * 1.05))
             z -= 0.1
         return [foot, tube(stt, n=2.1, seg=22, dome=(0.15, 0.3))]
 
@@ -563,7 +570,7 @@ class Figure:
         sk = s.sk
         lo, hi = sk.foot[sg]
         cx = sk.kn[sg].x
-        fw = (hi.x - lo.x) / 2 * 1.07
+        fw = (hi.x - lo.x) / 2 * 0.92                                    # under the slimmer boot
         c = V(cx, (lo.y + hi.y) / 2, 0)
         half = (hi.y - lo.y) / 2 * 1.0
         bm = skin_rings([ring(c + Z * z, fw * k, half * k2, 3.0, 28) for z, k, k2 in ((0, 0.97, 0.985), (0.02, 1.0, 1.0), (thick, 1.0, 1.0), (thick + 0.02, 0.95, 0.97))])
@@ -593,26 +600,26 @@ class Figure:
         return fn
 
     # ---------------------------------------------------------- garments
-    def trousers(s, mat="Twill", tint=None, g=0.035, tris=2800):
+    def trousers(s, mat="Twill", tint=None, g=0.035, tris=4400):
         sk = s.sk
         solids = [(s.torso_solid(sk.z_hip - 0.24, sk.z_waist + 0.1, g, dome=(0.6, 0.2)), ("torso",))]
         folds = []
         for side, sg in SIDES:
             solids.append((s.leg_solid(sg, sk.hp[sg].z + 0.1, sk.az + 0.22, g), ("leg", sg)))
             folds += [(sk.kn[sg] + V(0, 0.12, 0.0), 0.3, 0.014), (V(sk.kn[sg].x, 0, sk.az + 0.5), 0.25, 0.016), (sk.hp[sg] + V(0, -0.2, -0.1), 0.3, 0.01)]
-        return s.blob("Trousers", mat, solids, voxel=0.032, tris=tris, wr=dict(amp=0.014, freq=(5.0, 5.0, 1.8), folds=folds, seed=1.7), tint=tint)
+        return s.blob("Trousers", mat, solids, voxel=0.026, tris=tris, wr=dict(amp=0.014, freq=(5.0, 5.0, 1.8), folds=folds, seed=1.7), tint=tint)
 
-    def boots(s, mat="HideLeather", tint=None, shaft=0.5, tris=1900, g=0.0):
+    def boots(s, mat="HideLeather", tint=None, shaft=0.5, tris=3000, g=0.0):
         solids = []
         for side, sg in SIDES:
             solids += [(b, ("leg", sg)) for b in s.boot_solids(sg, shaft, g)]
-        ob = s.blob("Boots", mat, solids, voxel=0.028, smooth=4, tris=tris, wr=dict(amp=0.005, freq=(4, 4, 9)), tint=tint)
+        ob = s.blob("Boots", mat, solids, voxel=0.022, smooth=4, tris=tris, wr=dict(amp=0.005, freq=(4, 4, 9)), tint=tint)
         for side, sg in SIDES:
             so = to_object("Sole", s.sole(sg))
             s.add("Soles", "Polymer", so, [(None, ("bone", side + "Foot"))], sharp=40)
         return ob
 
-    def jacket(s, mat="Techcloth", tint=None, g=0.038, bottom=None, sleeve="elbow", tris=4000, collar=0.0, piece="Coat", cap=0.8):
+    def jacket(s, mat="Techcloth", tint=None, g=0.038, bottom=None, sleeve="elbow", tris=6400, collar=0.0, piece="Coat", cap=0.8):
         """Torso and sleeves as one garment. sleeve: "elbow" stops just past the elbow, "wrist" runs to the cuff,
         "cap" stops at mid upper arm."""
         sk = s.sk
@@ -624,30 +631,31 @@ class Figure:
             end = {"elbow": sk.el[sg].z - 0.16, "wrist": sk.wr[sg].z + 0.05, "cap": (sk.sh[sg].z + sk.el[sg].z) / 2}[sleeve]
             solids.append((s.arm_solid(sg, sk.sh[sg].z - 0.02, end, g, flare=0.025, dome=(cap, 0.4)), ("arm", sg)))
             folds += [(sk.el[sg] + V(0, 0.05, 0.05), 0.26, 0.015), (sk.sh[sg] + V(-sg * 0.3, 0, -0.35), 0.3, 0.014)]
-        return s.blob(piece, mat, solids, voxel=0.032, tris=tris, wr=dict(amp=0.016, freq=(4.5, 4.5, 1.6), folds=folds, seed=0.4), tint=tint)
+        return s.blob(piece, mat, solids, voxel=0.026, tris=tris, wr=dict(amp=0.016, freq=(4.5, 4.5, 1.6), folds=folds, seed=0.4), tint=tint)
 
     def skirt(s, mat="Techcloth", tint=None, length=1.0, flare=0.16, split=3.0, g=0.07, piece="Coat", back_longer=0.15):
         """The coat's skirt: an open shell from the waist, split down the front."""
         sk = s.sk
         top = sk.z_hip + 0.2
-        rings, n = [], 6
+        rings, n = [], 9
         a0, a1 = math.radians(-90 + split), math.radians(270 - split)
         for i in range(n + 1):
             t = i / n
             pts = []
-            for j in range(41):
-                a = a0 + (a1 - a0) * j / 40
+            for j in range(61):
+                a = a0 + (a1 - a0) * j / 60
                 deg = math.degrees(a)
                 back = 0.5 + 0.5 * math.sin(a)                              # 0 at the front, 1 at the back
                 z = top - t * (length + back_longer * back)
                 hw, hd, cy = sk.torso(max(z, sk.z_hip + 0.08))
-                f = g + flare * t * t + 0.02 * math.sin(j * 1.9 + i) * t      # the hem waves a little
+                # soft pleats that open toward the hem (2026-12-10: the skirt read as flat boards) and a little wave
+                f = g + flare * t * t + (0.035 * math.sin(j * 1.25 + 0.6) + 0.012 * math.sin(j * 3.1 + i)) * t ** 1.3
                 e = 2.0 / 2.4
                 ca, sa = math.cos(a), math.sin(a)
                 pts.append(V(math.copysign(abs(ca) ** e, ca) * (hw + f), cy + math.copysign(abs(sa) ** e, sa) * (hd + f * 1.1), z))
             rings.append(pts)
-        ob = shell("Skirt", rings, closed=False, thick=0.04, sub=1)
-        decimate(ob, 1500)
+        ob = shell("Skirt", rings, closed=False, thick=0.04, sub=2)
+        decimate(ob, 2600)
         return s.add(piece, mat, ob, [(None, ("skirt", top, length))], tint=tint)
 
     def collar(s, mat="Techcloth", tint=None, height=0.3, open_deg=28.0, g=0.07, piece="Coat"):
@@ -860,9 +868,9 @@ class Figure:
     def pauldron(s, sg, mat="PlateSteel", piece="Plates", scale=1.0, tint=None, layers=1):
         sk = s.sk
         side = "Left" if sg < 0 else "Right"
-        sh, ar = sk.sh[sg], sk.ar
+        sh, ar = sk.sh[sg], sk.ar * sk.amesh
         for i in range(layers):
-            r = ar * (1.34 - 0.06 * i) * scale
+            r = ar * (1.3 - 0.06 * i) * scale
             c = V(sh.x + sg * (0.03 + 0.04 * i), 0, sh.z - ar * (0.55 + 0.52 * i))
             bm = ball_bm(r, c, (1.0, 1.02, 0.62), seg=22, rings=12, cut_below=-r * 0.12)
             inner = ball_bm(r - 0.05, c + V(0, 0, -0.02), (1.0, 1.02, 0.62), seg=22, rings=12, cut_below=-r * 0.2)
@@ -885,7 +893,7 @@ class Figure:
     def knee(s, sg, mat="PlateSteel", piece="Plates", tint=None):
         sk = s.sk
         side = "Left" if sg < 0 else "Right"
-        kn, lr = sk.kn[sg], sk.lr
+        kn, lr = sk.kn[sg], sk.lr * sk.lmesh
         c = V(kn.x, kn.y - lr * 0.72, kn.z - 0.1)
         ob = to_object("Knee", ball_bm(lr * 0.58, c, (1.0, 0.5, 1.2), seg=18, rings=10))
         return s.add(piece, mat, ob, [(None, ("bone", side + "LowerLeg"))], tint=tint, sharp=50)
@@ -959,7 +967,7 @@ class Figure:
         s.pieces.pop(key)
         s.tints.pop(key, None)
         # cut along the region borders, then hand each face to its region
-        xa = sk.sh[1].x - sk.ar * 1.02
+        xa = sk.sh[1].x - sk.ar * sk.amesh * 1.02
         zn, zl, zw_, zf = sk.z_neck - 0.1, sk.z_hip - 0.3, sk.wr[1].z, sk.az + 0.1
         def region(c):
             if abs(c.x) > (xa if c.z > zl else xa + 0.03) and c.z > zl - 0.6:
@@ -1038,8 +1046,8 @@ class Figure:
     def trap_solid(s, sg, g=0.0):
         """The muscle from the neck out to the point of the shoulder, so the arm does not sit on the body like a peg."""
         sk = s.sk
-        sh, ar = sk.sh[sg], sk.ar
-        a, b = V(sg * sk.hw * 0.22, 0.04, sk.z_neck - 0.02), V(sh.x - sg * ar * 0.25, 0.0, sh.z - ar * 0.45)
+        sh, ar = sk.sh[sg], sk.ar * sk.amesh
+        a, b = V(sg * sk.mhw * 0.22, 0.04, sk.z_neck - 0.02), V(sh.x - sg * ar * 0.25, 0.0, sh.z - ar * 0.45)
         st = [(a.lerp(b, t), (0.42 + 0.5 * t) * ar + g, (0.6 + 0.32 * t) * sk.hd + g) for t in (0, 0.33, 0.66, 1.0)]
         return tube(st, n=2.0, seg=18, u=Z, v=Y, dome=(0.3, 0.9))
 
@@ -1059,7 +1067,7 @@ class Figure:
         solids += [(s.trap_solid(sg, g * 0.8), ("torso",)) for sg in (-1, 1)]
         ob = s.blob("Singlet", mat, solids, voxel=0.03, tris=tris, wr=dict(amp=0.01, freq=(4.5, 4.5, 1.6), seed=0.9), tint=tint)
         # open armholes exactly where the body's arms begin
-        xa = sk.sh[1].x - sk.ar * 1.02
+        xa = sk.sh[1].x - sk.ar * sk.amesh * 1.02
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         for sg in (-1, 1):
@@ -1085,7 +1093,7 @@ class Figure:
         sk = s.sk
         side = "Left" if sg < 0 else "Right"
         p, j = "CyArm" + side[0], "CyArmJoints" + side[0]
-        sh, el, wr, ar = sk.sh[sg], sk.el[sg], sk.wr[sg], sk.ar
+        sh, el, wr, ar = sk.sh[sg], sk.el[sg], sk.wr[sg], sk.ar * sk.amesh
         out = 0 if sg > 0 else 180
         s.add(j, "Stainless", to_object("J", ball_bm(ar * 1.05, sh + V(0, 0, -ar * 0.5))), [(None, ("bone", side + "UpperArm"))], sharp=50)
         s.cyl(p, "PlateSteel", sh + V(0, 0, -ar * 0.9), el + V(0, 0, ar * 0.4), ar * 0.62, side + "UpperArm", tint=tint, r2=ar * 0.5)
@@ -1103,7 +1111,7 @@ class Figure:
         sk = s.sk
         side = "Left" if sg < 0 else "Right"
         p, j = "CyLeg" + side[0], "CyLegJoints" + side[0]
-        hp, kn, an, lr = sk.hp[sg], sk.kn[sg], sk.an[sg], sk.lr
+        hp, kn, an, lr = sk.hp[sg], sk.kn[sg], sk.an[sg], sk.lr * sk.lmesh
         s.add(j, "Stainless", to_object("J", ball_bm(lr * 0.95, hp + V(0, 0, -lr * 0.6))), [(None, ("bone", side + "UpperLeg"))], sharp=50)
         s.cyl(p, "PlateSteel", hp + V(0, 0, -lr * 1.0), kn + V(0, 0, lr * 0.4), lr * 0.66, side + "UpperLeg", tint=tint, r2=lr * 0.5)
         s.limb_plate("UpperLeg", sg, z0=kn.z + 0.3, z1=hp.z - 0.35, mid=-90, half=80, off=-0.04, thick=0.06, piece=p, tint=tint)

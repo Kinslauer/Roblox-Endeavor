@@ -1412,3 +1412,13 @@ Street (street carbine + Whisper); the Front's locker for the others.
 - [ ] Whisper: grooves at the front of the slide as well as the back; the light under the barrel is rounded, with a ring round the lens.
 - [ ] Duty Pistol, AK-47, M1 Garand and the Front's rifles: same guns as before, but round parts (barrels, tubes, grips) look smooth, not faceted.
 - [ ] Every gun still sits in the hands as before (first person and third person), and reloads still move the magazine in and out of the well.
+## Endeavor and Front: the bodies reshaped (2026-12-10, Endeavor v142 + Front v55)
+Every body (you, every enemy, the Front's soldiers in every layer) was rebuilt on the same skeleton, so walking,
+swings and how guns sit in the hands do not change. Arms and legs are slimmer, like a person's, not tube-thick. The
+chest is fuller, so arms hang against the coat instead of apart from it. Hands are human-sized (they were mittens),
+boots are slimmer with a low toe, coat skirts fall in soft pleats, and cloth has finer folds.
+- [ ] Your body in third person: arms rest against the coat; no gap between arm and body when standing still.
+- [ ] Your hands and an enemy's hands look like gloved hands, not mittens; boots are not clogs.
+- [ ] Walk and run: the coat skirt shows pleats and swings with the legs.
+- [ ] Swing a melee weapon and aim a gun: the weapon is still in the hand, same as before.
+- [ ] Front: the bare clone body, the battle attire and both kits look slimmer; nothing pokes through clothes.

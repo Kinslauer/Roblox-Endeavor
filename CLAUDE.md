@@ -517,6 +517,12 @@ Client tab screenshot, because Andy cannot read logs another way.
   weights, so every layer carries an "Anchor" piece that attachSkin destroys. figure.py: `body`, `cut_regions`,
   `split_legs`, `under`, `singlet`, `anchor`, `cyber_arm/leg`, `heavy_armor`, a figure's `layers={kind: pieces}` and
   `looks`; figures.py `Union` (exports Recruit + UnionKit), `Pact` (PactKit), `Augment` (CyberLimbs, HeavyArmor).
+  Body upgrade (owner, 2026-12-10: "go back through each system and upgrade ... then character models"): the mesh is
+  slimmer than the limb boxes. Skeleton `amesh` 0.8 / `lmesh` 0.93 (over arm_mesh / leg_mesh) scale `arm()` and
+  `leg()` radii, and the torso uses `mhw` (chest grows to meet the thinner arm); the proxy boxes, bones and `hw` keep
+  the old numbers, so every animation, grip and hit zone stays put (real server: bones moved 0.0000, same pieces).
+  Pieces that read the arm or leg size directly use `ar * amesh` / `lr * lmesh`. Also: human palm and fingers in
+  hand_solids, slimmer boots and soles, pleated skirt (9 rings x 61), finer remesh (voxel 0.026) and more triangles.
   Cybernetic limbs (owner, 2026-11-12: "Cybernetics come shipped from conduits"): `Firearms.Cyber` (CyberArmL/R,
   CyberLegL/R: Group, Price, Spread, Limb), `Firearms.CyberEffect(fitted)`; the recruit app sells them (Kind
   "Cyber"), `Recruit.Order` takes `Cyber = { id = true }`, `Recruit.Deploy` -> `kit.Cyber`; Soldiers.Arm copies it
@@ -1038,6 +1044,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v142 + Front v55 (2026-12-10): every body reshaped on the same skeleton (block "Round 6" / "Body
+  upgrade"). Awaits Andy: docs/TESTING.md "Endeavor and Front: the bodies reshaped". Stills realistic-pass/round9.
 - Endeavor v141 + Front v54 (2026-12-10): the gun models reworked (block "Guns from components" / realistic pass round
   3, "Model upgrade"). Real servers: Endeavor start 6.5s, Front 3.8s, 0 warnings; all 31 new models load with the old
   part names, pistols with identical bounds. Awaits Andy: docs/TESTING.md "Endeavor and Front: the gun models
