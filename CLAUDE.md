@@ -1169,12 +1169,25 @@ Client tab screenshot, because Andy cannot read logs another way.
   footprint (Frontier.lua scales rocks by size / 6); a patched ridge tent with guy ropes, bedroll and fire ring; the
   greenhouse is now a real half dome (ribs, rings, missing panes, a door, beds inside; v1 was a whole ball); the solar
   tower is a guyed lattice mast with a panel array. Stills frontier_trees/camp_before/after.png in round12/.
+  Round 17, the Front's field kit: `tools/models/front.py` v2 on kitlib (sandbag nests of lumpy tied sacks with
+  stakes, B torn and slumped; low sandbags; Truck A = olive 6x6 lorry with a canvas cover over its ribs, B = burnt
+  hulk on its rims, both cab at +Y; the hedgehog now stands on three ends; the ammo crate with lid, rope handles and
+  latches) and the new `tools/models/front_field.py` (wire with pickets, eyes, barbs and a snagged rag; the broken
+  chimney with a jagged top and fallen bricks; the smokestack with bands, cap and a red lamp; the dugout with log
+  roof, corrugated sheets, steps down, gas curtain and lantern, door at -Y; the field gun with shield, brake, spoked
+  wheels, spades and spent cases; stumps burnt at the break; the pylon with footings, insulator strings and a cut
+  line). front_world.py still builds the calcified bodies and barrows. Same footprints; Street.lua's hauler uses
+  Truck B. Stills front_props/front_field/front_tall_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
   "Endeavor: wounds and bloody blades".
+- Front v56 + Endeavor v163 (2026-12-10): the Front's field kit rebuilt (block "Real lighting and scanned
+  materials", round 17). Real servers: Front start 3.9s, Endeavor 8.5s, 0 warnings; 951 Front field pieces all with
+  meshes. Awaits Andy: docs/TESTING.md "Front: sandbags, wrecks, wire and the field pieces". Next: the Front's
+  staged buildings and bases.
 - Endeavor v162 (2026-12-10): the frontier kit rebuilt (block "Real lighting and scanned materials", round 16).
   Real server: start 9.3s, 0 warnings; 234 trees, 430 dead trees, 253 rocks, 8 tents, 9 domes, 6 solar towers, all
   with meshes. Awaits Andy: docs/TESTING.md "Endeavor: the frontier's trees, rocks and camps". Next: the Front.

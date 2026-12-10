@@ -277,11 +277,11 @@ Assets.Weapons = {
 -- The Front's battlefield props (see war/server/Battlefield.lua and Soldiers.lua), tools/models/front.py.
 -- Sandbags/Truck have condition variants A (fresh) / B (torn, gutted); the rest are single models.
 Assets.Front = {
-	Sandbags = { A = 95928144285816, B = 132747554423751 },
-	LowSandbags = 98333994567972,
-	Truck = { A = 100644987503518, B = 98573307241675 },
-	Hedgehog = 102101837213656,
-	AmmoCrate = 89789308888628,
+	Sandbags = { A = 124518664540067, B = 112811333345776 },
+	LowSandbags = 97384943012878,
+	Truck = { A = 124107477233901, B = 124345797436214 },
+	Hedgehog = 82884895667846,
+	AmmoCrate = 120483188051925,
 }
 
 -- The Front's open world (tools/models/front_world.py, war/server/Battlefield.lua): calcified clone bodies,
@@ -298,13 +298,13 @@ Assets.FrontBodies = {
 Assets.FrontWorld = {
 	Calcified = { 83180720241659, 85986141286573 }, -- the soldier body, crawling and kneeling (figures.py statics)
 	Barrow = { 138069370564335, 103130517740718 },
-	Wire = 115088029929904,
-	Chimney = 76062275408401,
-	Smokestack = 137578586826447,
-	Dugout = 108971902029950,
-	FieldGun = 101275246250091,
-	Stump = { 93753452796116, 139451660251442 },
-	Pylon = 119120807532736,
+	Wire = 100383991163535,
+	Chimney = 75330583569383,
+	Smokestack = 104691136360535,
+	Dugout = 102488440485151,
+	FieldGun = 91140892663063,
+	Stump = { 88163542347765, 121325097631518 },
+	Pylon = 131531971032507,
 }
 
 -- The Front's staged buildings (tools/models/front_buildings.py): Stages[1..4] = intact, damaged,

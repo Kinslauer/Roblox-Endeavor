@@ -1573,6 +1573,17 @@ Every big industrial shape in the outer districts was rebuilt with detail. Walk 
 - [ ] Blast furnaces: walkways and a stair tower round the shaft, hot stoves beside it, the glowing taphole still in front.
 - [ ] Junk piles and the giant tree in the green pocket look rough and detailed; nothing floats or sits off its spot.
 
+## Front: sandbags, wrecks, wire and the field pieces (2026-12-10, detail pass round 17, Front v56)
+Deploy on the Front and walk the lines between your base and the hill.
+- [ ] Sandbag nests are stacks of lumpy, tied sacks with timber stakes; some are torn and slumped with sacks fallen
+      in front. The sandbags you stack with V look the same.
+- [ ] Truck wrecks: an olive lorry with a torn canvas cover over the bed, or a burnt hulk sitting on its rims.
+- [ ] Tank traps stand on three ends; ammo crates have a lid, rope handles and latches.
+- [ ] Wire has pickets, a sagging coil with barbs and two strung lines; the dugout has a log roof under sheets and
+      sandbags, steps going down and a curtain over the door.
+- [ ] The field gun, stumps, broken chimneys, skyline smokestacks and pylons all look detailed and stand on the ground.
+- [ ] In Endeavor, the hauler on its side on the lift street still blocks the street as cover.
+
 ## Endeavor: the frontier's trees, rocks and camps (2026-12-10, detail pass round 16, Endeavor v162)
 Go north through the city wall into the valley and walk to the Verdant Reach.
 - [ ] Pines have layered, drooping branches with ragged tips; broadleaf trees have lumpy crowns, darker underneath.

@@ -2,6 +2,8 @@
 # bodies, single calcified bodies, barbed-wire entanglements, a ruined factory chimney, a tall intact
 # smokestack for the skyline, a sandbagged dugout entrance (the forward deploy points), an abandoned
 # field gun, blasted tree stumps and a broken power pylon.
+# The wire, chimney, smokestack, dugout, field gun, stumps and pylon are built by front_field.py (v2, 2026-12-10);
+# their v1 builders stay below for reference only.
 # Run: blender -b --python front_world.py -> out/FrontWorld_<Name>.fbx (+ previews)
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -175,7 +177,7 @@ def wire(seed):
     for z in (2.2, 2.8):
         k.rod("DarkMetal", (-4.6, 0, z), (4.6, 0, z - 0.1), 0.03, seg=4)
     return k.build("Wire")
-reset(); export("Wire", wire(21))
+# reset(); export("Wire", wire(21))   # v2 lives in front_field.py
 
 # Ruined factory chimney: square brick stack, 8 x 8 base, broken off at ~26 with a jagged top.
 def chimney(seed, h, broken):
@@ -203,8 +205,8 @@ def chimney(seed, h, broken):
             w = 7.2 - (z / h) * 2.4 + 0.4
             k.box("Rust", (w, w, 0.5), (0, 0, z))
     return k.build("Stack")
-reset(); export("Chimney", chimney(31, 26, True), el=0.25)
-reset(); export("Smokestack", chimney(32, 40, False), el=0.25)
+# reset(); export("Chimney", chimney(31, 26, True), el=0.25)   # v2 lives in front_field.py
+# reset(); export("Smokestack", chimney(32, 40, False), el=0.25)   # v2 lives in front_field.py
 
 # Dugout entrance: sandbag walls, a timber frame and a log roof over a dark doorway going down. 10 x 8 x 4.5.
 def dugout(seed):
@@ -228,7 +230,7 @@ def dugout(seed):
     k.box("Char", (2.8, 0.2, 2.4), (0, -3.0, 1.2))  # the doorway (dark, going down)
     k.box("Char", (2.8, 5.6, 0.2), (0, 0, 0.05), (-0.25, 0, 0))  # stairs going down
     return k.build("Dugout", 0.02)
-reset(); export("Dugout", dugout(41), az=-2.3)
+# reset(); export("Dugout", dugout(41), az=-2.3)   # v2 lives in front_field.py
 
 # Abandoned field gun (static wreck): split trail, two spoked wheels, shield, barrel pointing up. ~6 x 8 x 3.5.
 def fieldgun(seed):
@@ -247,7 +249,7 @@ def fieldgun(seed):
             k.rod("OldWood", (side * 1.6, 0.4, 1.0), (side * 1.6, 0.4 + math.cos(a) * 0.9, 1.0 + math.sin(a) * 0.9), 0.06, seg=4)
     k.rod("Rust", (-1.6, 0.4, 1.0), (1.6, 0.4, 1.0), 0.12, seg=6)
     return k.build("Gun", 0.02)
-reset(); export("FieldGun", fieldgun(51))
+# reset(); export("FieldGun", fieldgun(51))   # v2 lives in front_field.py
 
 # Blasted stumps: a splintered trunk 1.6 wide, A ~3.5 tall, B ~7 tall with one broken bough.
 def stump(seed, h):
@@ -264,8 +266,8 @@ def stump(seed, h):
         k.rod("DeadBark", (0, 0, h * 0.5), (1.8, 0.4, h * 0.75), 0.22, 0.08, seg=6)
     k.rod("Char", (0, 0, h * 0.69), (0, 0, h * 0.72), 0.62, seg=9)
     return k.build("Stump", 0.03)
-reset(); export("Stump_A", stump(61, 3.5))
-reset(); export("Stump_B", stump(62, 7.0))
+# reset(); export("Stump_A", stump(61, 3.5))   # v2 lives in front_field.py
+# reset(); export("Stump_B", stump(62, 7.0))   # v2 lives in front_field.py
 
 # Broken power pylon: a lattice tower 30 tall, one leg sheared, leaning; the planet's grid, dead.
 def pylon(seed):
@@ -290,5 +292,5 @@ def pylon(seed):
         for x in (-w + 0.5, w - 0.5):
             k.rod("DarkMetal", (x, 0, z), (x, 0, z - 1.4), 0.12, seg=5)
     return k.build("Pylon")
-reset(); export("Pylon", pylon(71), el=0.2)
+# reset(); export("Pylon", pylon(71), el=0.2)   # v2 lives in front_field.py
 print("FRONT WORLD DONE")
