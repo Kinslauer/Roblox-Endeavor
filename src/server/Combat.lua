@@ -598,18 +598,18 @@ local function applyDamage(attacker, victim, amount, opts)
 		if t - vs.blockStart <= vd.ParryWindow then
 			Combat.Stun(attacker, C.ParryStun)
 			Combat.AddPosture(victim, -C.ParryPostureRelief)
-			fx("Parry", victim)
+			fx("Parry", victim, opts.ContactPoint, attacker)
 			return "parried"
 		end
 		local posture = Combat.AddPosture(victim, opts.Posture or 0)
 		if opts.GuardBreak or posture >= (victim:GetAttribute("MaxPosture") or 1) then
 			victim:SetAttribute("Posture", 0)
 			Combat.Stun(victim, C.GuardBreakStun)
-			fx("GuardBreak", victim)
+			fx("GuardBreak", victim, opts.ContactPoint, attacker)
 			result = "guardbreak"
 		else
 			amount *= 1 - vd.BlockReduction
-			fx("Block", victim)
+			fx("Block", victim, opts.ContactPoint, attacker)
 			result = "blocked"
 		end
 	end

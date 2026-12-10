@@ -357,7 +357,9 @@ Config.Impacts = {
 	Dodged = { Ghost = 0.35, Color = Color3.fromRGB(80, 255, 230) },
 	BlackFlash = { Hitstop = 0.14, Shake = 1.0 },
 	Explosion = { Shake = 0.6, Radius = 40 },
-	Camera = { ShakeMagnitude = 0.6, ShakeDecay = 0.25, ShakeFrequency = 28, HitstopFov = -4 },
+	Camera = { ShakeMagnitude = 0.6, ShakeDecay = 0.25, ShakeFrequency = 28, HitstopFov = -4,
+		-- a blow knocks the camera the way it travelled (degrees of kick), and a spring brings it back
+		Jolt = { Taken = 2.2, Strike = 0.9, Block = 1.4, HeavyMult = 1.8, Kick = 14, Stiffness = 180, Damping = 22, Max = 5 } },
 	MaxInstances = 60, -- live FX parts in workspace.FX at once
 }
 

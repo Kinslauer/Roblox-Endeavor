@@ -1116,7 +1116,8 @@ RunService.Heartbeat:Connect(function()
 end)
 
 end
-local shake, hitstop, impact, neon, fxSpawn, sparks, ring, spray
+local shake, hitstop, impact, neon, fxSpawn, sparks, ring
+local feel = {} -- spray, jolt (a table: Main is at Luau's 200-local limit)
 local IMP = Config.Impacts
 do
 -- ===== Impact feel (ported from combat-feel): camera shake, FOV hitstop, sparks, rings, shards, ghosts =====
@@ -1143,12 +1144,38 @@ hitstop = function(seconds)
 	fovTween = TweenService:Create(cam, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = base })
 	fovTween:Play()
 end
-RunService:BindToRenderStep("EndeavorCameraShake", 201, function(dt) -- RenderPriority.Camera (200) + 1
-	if trauma <= 0 then
+-- a jolt: the camera knocked a few degrees the way a blow travelled, springing back (pitch, yaw in degrees)
+local joltP, joltY, joltVP, joltVY = 0, 0, 0, 0
+feel.jolt = function(worldDir, degrees)
+	local cam = workspace.CurrentCamera
+	if not cam or typeof(worldDir) ~= "Vector3" or worldDir.Magnitude < 1e-3 then
 		return
 	end
+	local d = cam.CFrame:VectorToObjectSpace(worldDir.Unit)
+	local J = IMP.Camera.Jolt
+	-- a kick of velocity, so the knock eases out and the spring brings it home
+	joltVY += -d.X * degrees * J.Kick
+	joltVP += (d.Y - d.Z * 0.35) * degrees * J.Kick
+end
+RunService:BindToRenderStep("EndeavorCameraShake", 201, function(dt) -- RenderPriority.Camera (200) + 1
 	local cam = workspace.CurrentCamera
 	if not cam then
+		return
+	end
+	if joltP ~= 0 or joltY ~= 0 or joltVP ~= 0 or joltVY ~= 0 then
+		local J = IMP.Camera.Jolt
+		local k, c = J.Stiffness, J.Damping
+		joltVP += (-k * joltP - c * joltVP) * dt
+		joltVY += (-k * joltY - c * joltVY) * dt
+		joltP += joltVP * dt
+		joltY += joltVY * dt
+		joltP, joltY = math.clamp(joltP, -J.Max, J.Max), math.clamp(joltY, -J.Max, J.Max)
+		if math.abs(joltP) + math.abs(joltY) + math.abs(joltVP) + math.abs(joltVY) < 0.01 then
+			joltP, joltY, joltVP, joltVY = 0, 0, 0, 0
+		end
+		cam.CFrame = cam.CFrame * CFrame.Angles(math.rad(joltP), math.rad(joltY), 0)
+	end
+	if trauma <= 0 then
 		return
 	end
 	local t = os.clock() * IMP.Camera.ShakeFrequency
@@ -1199,7 +1226,7 @@ sparks = function(position, spec)
 	end
 end
 -- a cone of dark drops thrown along the blow's direction from where it landed, falling under gravity
-spray = function(position, dir, heavy)
+feel.spray = function(position, dir, heavy)
 	local spec = IMP.Hit.Spray
 	if not spec then
 		return
@@ -1261,15 +1288,16 @@ local function involvesMe(a, b)
 	local me = player.Character
 	return me ~= nil and (a == me or b == me)
 end
--- the feel for an event on `victim`: effects for everyone, shake and hitstop only when I am in it
-impact = function(kind, victim, attacker, heavy)
+-- the feel for an event on `victim`: effects for everyone, shake and hitstop only when I am in it; `at` = where
+-- the blades met (guarded blows), else in front of the torso
+impact = function(kind, victim, attacker, heavy, at)
 	local spec = IMP[kind]
 	if not spec then
 		return
 	end
 	local torso = torsoOf(victim)
 	if torso then
-		local front = torso.Position + torso.CFrame.LookVector * 1.5
+		local front = if typeof(at) == "Vector3" then at else torso.Position + torso.CFrame.LookVector * 1.5
 		if kind == "Hit" then
 			sparks(torso.Position, spec.Sparks)
 		elseif kind == "Block" then
@@ -2885,6 +2913,15 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 		staggerAnim(a, false, contact, b, f)
 		impact("Hit", a, nil, false)
 		local hard = (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
+		-- the camera goes with the blow: knocked along it when it lands on me, carried through it when it is mine
+		if typeof(d) == "Vector3" then
+			local J = IMP.Camera.Jolt
+			if a == player.Character then
+				feel.jolt(d, J.Taken * (if hard then J.HeavyMult else 1))
+			elseif e == player.Character then
+				feel.jolt(d, J.Strike * (if hard then J.HeavyMult else 1))
+			end
+		end
 		if contact then
 			if g == "Plate" then
 				-- steel on plate: a ring and a shower of hot sparks, no spray
@@ -2893,7 +2930,7 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 			else
 				sparks(contact, IMP.Hit.Sparks) -- where the blade bit
 				if typeof(d) == "Vector3" and d.Magnitude > 0.01 then
-					spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
+					feel.spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
 				end
 				Sounds.Play("HitFlesh", contact, { Pitch = if hard then 0.8 else 1 })
 				if hard then
@@ -2917,13 +2954,24 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 		end
 	elseif kind == "GuardBreak" then
 		staggerAnim(a, true)
-		impact("GuardBreak", a, nil, true)
+		impact("GuardBreak", a, c, true, b)
+		if typeof(b) == "Vector3" and (a == player.Character or c == player.Character) then
+			Sounds.Play("HitClang", b, { Pitch = 0.7, Volume = 1 })
+		end
 		if a == player.Character then
 			flashDamage(0.5)
 		end
 	elseif kind == "Parry" or kind == "Block" then
 		guardHitAnim(a, kind)
-		impact(kind, a, nil, false)
+		impact(kind, a, c, false, b)
+		-- steel on steel where the blade met the guard; the blocker's camera is pushed back from it
+		if typeof(b) == "Vector3" then
+			Sounds.Play(if kind == "Parry" then "HitClang" else "BlockThud", b, { Pitch = if kind == "Parry" then 1.3 else 1 })
+			local aroot = a:FindFirstChild("HumanoidRootPart")
+			if a == player.Character and aroot then
+				feel.jolt(aroot.Position - b, IMP.Camera.Jolt.Block)
+			end
+		end
 	elseif kind == "Dodged" then
 		impact("Dodged", a, nil, false)
 	end
@@ -2964,7 +3012,8 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 			end)
 		end
 	end
-	if SOUND[kind] and typeof(a) == "Instance" and not (kind == "Hit" and typeof(c) == "Vector3") then
+	if SOUND[kind] and typeof(a) == "Instance" and not (kind == "Hit" and typeof(c) == "Vector3")
+		and not ((kind == "Block" or kind == "Parry") and typeof(b) == "Vector3") then
 		Sounds.Play(SOUND[kind], a:FindFirstChild("HumanoidRootPart") or a)
 	end
 end)

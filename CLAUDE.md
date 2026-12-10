@@ -926,6 +926,13 @@ Client tab screenshot, because Andy cannot read logs another way.
   the generic root sound when a contact is given. Carry: Config.Aim.Carry[family] (Hammer on the shoulder, Spear
   upright) is held by ArmIK on every player's body within Carry.Range while not swinging, blocking, prone or busy;
   the own body in first person keeps the FirstPerson.Rest hold. Tests: "carry:", "hit surface:" in client.lua.
+  Round 3 (Andy: "Continue"): Block/Parry/GuardBreak fx carry (contact point, attacker); `impact(kind, victim,
+  attacker, heavy, at)` puts sparks and rings at `at`, the client plays the clang/thud there (the generic root sound
+  is skipped). Camera jolt: `feel.jolt(worldDir, degrees)` kicks a damped spring (Impacts.Camera.Jolt: Taken, Strike,
+  Block, HeavyMult, Kick, Stiffness, Damping, Max) applied in the EndeavorCameraShake render step; a Hit jolts the
+  victim's camera along ContactDir and the attacker's a smaller amount. Main is AT the 200-local limit: `spray` and
+  `jolt` live in the table `feel`; add new top-level helpers to a table, never as new locals. Tests: "jolt:" in
+  client.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1057,6 +1064,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v145 (2026-12-10): melee round 3, the camera jolts with each blow and blocks spark where the blades
+  meet. Awaits Andy: docs/TESTING.md "Endeavor: blows you feel in the camera, and guards that spark where the blades meet".
 - Endeavor v144 (2026-12-10): melee round 2, blows that sound like what they hit and the sledge and spear carried.
   Awaits Andy: docs/TESTING.md "Endeavor: blows that sound like what they hit, and heavy weapons carried".
 - Endeavor v143 (2026-12-10): melee blows with weight, the first gameplay upgrade (block "Gait, weighted swings,

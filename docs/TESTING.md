@@ -1446,3 +1446,14 @@ hanging and dragging. Other weapons still hang from the hand.
 - [ ] Equip the spear: it stands upright at your right side.
 - [ ] Swing either one: the swing starts from the carry and goes back to it after.
 - [ ] Other players carrying a sledge or spear look the same to you.
+
+## Endeavor: blows you feel in the camera, and guards that spark where the blades meet (2026-12-10, melee, round 3)
+Your camera now moves with each blow. A hit you take knocks the view the way the blade travelled, and it springs
+back. A hit you land carries the view a little way through the swing. A blow you block pushes the view back from
+where it struck your guard. A blocked, parried or guard-breaking blow sparks and rings at the point where the two
+weapons met, not in front of the chest.
+- [ ] Let an enemy hit you from the side: the view jerks the way the blade was going, then settles.
+- [ ] Land a heavy attack: the view follows through a little, more than for a light attack.
+- [ ] Hold F and take a blow on the guard: sparks where the blades meet, a thud, the view pushed back a little.
+- [ ] Parry (tap F just before the hit): a bright ring at the meeting point.
+- [ ] The view never stays tilted after the jolt.

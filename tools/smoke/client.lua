@@ -207,6 +207,22 @@ do
 		fxf = workspace_:FindFirstChild("FX")
 		check("hit surface: plate and flesh blows both draw their effects", fxf ~= nil and #fxf:GetChildren() >= before + 3)
 		M.step(1/30)
+		-- a blocked blade sparks where it met the guard, and a blow taken knocks the camera along it
+		local before2 = #fxf:GetChildren()
+		local guardAt = root.Position + M.V3.new(0.5, 1.5, -1.6)
+		CE.OnClientEvent:Fire("Block", char, guardAt, nil)
+		local sparked = false
+		for _, p in fxf:GetChildren() do
+			if p:IsA("BasePart") and (p.Position - guardAt).Magnitude < 0.01 then sparked = true end
+		end
+		check("jolt: a block sparks where the blades met", sparked and #fxf:GetChildren() > before2)
+		local cam = workspace_.CurrentCamera
+		for _ = 1, 30 do M.step(1/30) end
+		local look0 = cam.CFrame.LookVector
+		CE.OnClientEvent:Fire("Hit", char, 30, root.Position + M.V3.new(0, 1, -1), M.V3.new(1, 0, 0), nil, 0, "Flesh")
+		M.step(1/30); M.step(1/30)
+		check("jolt: a blow taken turns the camera", (cam.CFrame.LookVector - look0).Magnitude > 1e-3)
+		for _ = 1, 30 do M.step(1/30) end
 	end
 	local S0, G0 = M.V3.new(0, 0, 0), M.V3.new(0, -1, -1)
 	local E0 = ArmIK.Solve(S0, G0, 1, 0.9, M.V3.new(0.5, -0.7, 0.4))
