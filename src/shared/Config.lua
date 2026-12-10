@@ -1263,4 +1263,29 @@ Config.Make = {
 		Rebuild = { SheetMetal = 4, Wire = 6, Battery = 2 } },
 }
 
+-- Street clutter on every standing kit building (server/Clutter.lua; detail pass 2026-12-10, Andy: "Add lots").
+Config.Clutter = {
+	Enabled = true,
+	WallEvery = 14, -- studs of face per wall piece
+	WallMax = 4,
+	Wall = {
+		SignShare = 0.22, -- blade signs high on the wall
+		BannerShare = 0.2, -- flat shop banners over the ground floor
+		Paper = { "Posters_1", "Posters_2", "Posters_3", "Graffiti_1", "Graffiti_2", "MeterBox" },
+		Signs = { "Blade_1", "Blade_2", "Blade_3", "Blade_4" },
+		Banners = { "Banner_1", "Banner_2", "Banner_3", "Banner_4" },
+	},
+	Ground = {
+		Share = 0.75, -- a heap at the foot of a face
+		Wall = { "Trash_1", "Trash_2", "Trash_3", "Trash_1", "Dumpster_1", "Dumpster_2", "Pallets", "CableDrum" },
+		StreetShare = 0.18,
+		Street = { "Barrier_1", "Barrier_2" },
+		StreetOut = { 7, 12 },
+	},
+	LightShare = 0.4,
+	LightRange = 14,
+	LightBrightness = 1.1,
+	Cables = { Reach = 80, Share = 0.55, PerPair = 3, Height = { 13, 26 }, Droop = { 0.04, 0.1 }, Width = 0.14, Color = Color3.fromRGB(16, 16, 18) },
+}
+
 return Config

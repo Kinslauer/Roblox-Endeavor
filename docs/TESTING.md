@@ -1525,3 +1525,20 @@ but when you are open (just after your swing, or staggered) up to three of them 
 - [ ] Watch a skilled enemy wind up: now and then it stops and swings again from another side.
 - [ ] Raise your guard (F) against one: it fakes its swing more often.
 - [ ] Fight three raiders: they take turns, but swing and miss, and more than one comes in at once.
+
+
+## Endeavor: streets full of detail (2026-12-10, detail pass round 12, Endeavor v154)
+Every street prop was rebuilt, and the walls and pavements of the city are now cluttered. Walk any district at night.
+- [ ] Car wrecks come in six kinds: a blue sedan on flat tyres, a burnt one on its rims, one on its roof, a van, a
+      taxi with a smashed windscreen, and a low wedge-shaped coupe. Rust starts at the sills, not in blotches.
+- [ ] Crates, barrels, street signs, fences, vending machines, Neural Net terminals, road slabs and windows look old
+      and used, with posters, stencils and graffiti on them. Every one still breaks for salvage.
+- [ ] Streetlights have posters pasted round the base, a green district sign and a cable box.
+- [ ] Building walls carry poster patches, big graffiti, meter boxes, shop banners over the ground floor and
+      vertical blade signs higher up. Some signs light the wall under them; some neon tubes are dead.
+- [ ] All printed text reads the right way round (not mirrored). Signs name trades and districts only.
+- [ ] Bin bags, boxes and cans pile at the foot of walls; skips, pallets and cable drums stand by them, and jersey
+      barriers sit out in the street. Skips, barriers, pallets and drums block you; bags do not.
+- [ ] Dark cables sag across the streets between buildings.
+- [ ] The frame rate is no worse than before (Shift+F5 numbers help).
+

@@ -73,6 +73,11 @@ How to read it:
 **Hinted**
 - The rich who "left" did not go anywhere physical. Fragment "The Departed": a receipt for one stack, one upload,
   one exit, signed by a name on a city tower that nobody living has.
+- The city's street paper (2026-12-10, Claude, the detail pass): posters sell UPLOAD, "leave it all behind, one stack,
+  one exit", with no seller named; MISSING notices from the Sprawl; BOUNTY: ASK THE BROKER; LINE 9 FREIGHT, UP
+  ONLY. Graffiti answers them: NO CARRIER, STACKS ROT, WHO SIGNS. Shop signs name trades (noodles, clinic, repair,
+  rooms, pawn, parts, bar) in English and Japanese; street signs name districts. No sign or poster names a
+  corporation (open question 2). [Streetbill atlas: tools/textures/streetbill.py]
 
 ## The stack and death
 
@@ -328,6 +333,9 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-10: the street detail pass (Endeavor v154): posters, graffiti and shop signs on the city's walls (Hinted
+  line under "Hinted" in The world). They repeat what the game already hints (the upload, Line 9 going up, the
+  Broker, NO CARRIER) and name no corporation; nothing here touches an open question.
 - 2026-12-10: the lift street (Endeavor v130), from Andy's street mission prompt: the sentries' street off the Transit
   Hub, its Line 9 freight lift and cabs, the reboot in the last cab passed, the Broker's roof contract (all Andy's
   answers, now Canon). Claude: the fuse box's sign, the junction left unnamed (the Crossroads is elsewhere), the

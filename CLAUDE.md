@@ -540,7 +540,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   their own origin, plus a speck "Ref_Gunmetal" at the origin) and `out/Gun_<Variant>.json`; `gunparts_lua.py`
   writes `src/shared/GunParts.lua` (`Guns[id] = { Grip, Receiver, Muzzle, Optic, Barrels = { Standard/Short/Long =
   { Asset, Muzzle, Under, End } } }`, `Accessories`, `Pieces(gunId, attachments)`, `Key`, `MuzzleEnd`). Verified on a
-  real server: a component's pivot is the FBX origin, unrotated; Roblox (x, y, z) = Blender (x, z, y).
+  real server: a component's pivot is the FBX origin, unrotated; a Blender point (x, y, z) lands at Roblox (-x, z, y) (a turn, never a mirror: test upload 2026-12-10).
   `HeldWeapons.Assemble(weaponId, attachments)` clones the pieces to their anchors; `HeldWeapons.Attach(char, id,
   attachments)` uses it when GunParts has the gun (attribute `Build` = the key; one-piece `Assets.Weapons` model if a
   component fails). Firearms: slot "Barrel" with `BarrelShort` / `BarrelLong` (Velocity, Spread, Recoil, Loudness
@@ -1120,9 +1120,29 @@ Client tab screenshot, because Andy cannot read logs another way.
   -- Style_i_C` rebuilds a named kit; with no names only the A kits (the collapsed C kits keep their old uploads).
   Roblox projects MaterialVariants on MeshParts by itself (no UVs needed), so the scanned city materials already
   show on every kit mesh. Still render: /tmp script (Cycles, scans box-projected); stills in round11/.
+  Round 12, the street (Andy: "id like a pass like this over everything"; his cards: most seen first, both places,
+  lots of clutter, lean ruined, cars a mix with no brands, PC only, publish then show stills). Printed matter is one
+  atlas surface `Streetbill` (tools/textures/streetbill.py -> 1024 maps + streetbill.json cells P0-P9 posters, G0-G2
+  graffiti, S0-S7 shop banners, R0-R3 district signs, V0-V3 vertical signs, VEND, SCREEN, NEWS; text checked against
+  LORE: trades and places only, no corporation). `tools/models/kitlib.py` = the modelling kit (Kit: box/cyl/ring/ball/
+  tube/prism/loft with a per-face material picker, `bill(cell, w, h, m)` = a sheet facing -Y with UVs on one cell,
+  warp, one object per material "<Name>_<Mat>", split past 16,000 triangles). props.py v2 (every prop A-C rebuilt;
+  CarWreck A-F: sedan, burnt, overturned (C, Street.lua's hulk), van, taxi, wedge coupe; Assets.PickProp reads A-F)
+  and streetlight.py on it. Rust only creeps from sills, feet and chimes (never noise patches). Clutter:
+  `tools/models/clutter.py` -> `Assets.Clutter` (Trash, Dumpster, Barrier, Pallets, CableDrum on the ground; Posters,
+  Graffiti, Blade, Banner, MeterBox on walls, built back on y 0 facing -Y = the Roblox LookVector), placed by
+  `src/server/Clutter.lua` (`Dress(model, rng, parent)` from City's tower() for standing kits: per face, raycast the
+  real wall at the piece's heights, back on the wall; `Wires` after each district and after Megacity.Build: sagging
+  Beams between neighbouring buildings; own Random `Clutter.Rng`, so the fixed city layout does not move; tuning
+  Config.Clutter; only Dumpster/Barrier/Pallets/CableDrum collide; LightShare of signs get a PointLight).
+  `tools/models/render_kit.py -- out.png [--az --el --rows ...] files.fbx` renders Cycles stills of kit FBXs with the
+  game's materials (scans box-projected, the atlas through UVs).
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v154 (2026-12-10): the street detail pass (block "Real lighting and scanned materials", round 12).
+  Awaits Andy: docs/TESTING.md "Endeavor: streets full of detail". Next kits in his order: collapsed buildings,
+  industry, hideout and loot, frontier, then the Front.
 - Endeavor v153 (2026-12-10): intro round 4, the draw from a hip holster, the rack on the gun's own slide, a cleaner
   car, the platform slides in (block "The arrival smoothed out", round 4). Awaits Andy: docs/TESTING.md "Endeavor:
   the draw from the hip holster, a cleaner car, the platform slides in".

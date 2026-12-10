@@ -5,16 +5,43 @@
 local Assets = {}
 
 Assets.Props = {
-	Barrel = { A = 138973181515358, B = 79636233128816, C = 125842135926276 },
-	CarWreck = { A = 135300185326024, B = 124730379936688, C = 93646164483240 },
-	Crate = { A = 109129830991009, B = 138128084039228, C = 134823881595914 },
-	FencePanel = { A = 135294127218303, B = 137469842853638, C = 88889940788521 },
-	Slab = { A = 93218341089544, B = 85304351471716, C = 74338036722155 },
-	StreetSign = { A = 81980116475569, B = 133194607355983, C = 135676038796551 },
-	Streetlight = { A = 113165102986052 },
-	Terminal = { A = 94139217691513, B = 79807106490326, C = 132427649381419 },
-	VendingMachine = { A = 138968722251708, B = 93355970908453, C = 132176714647904 },
-	WindowPane = { A = 93084252250236, B = 86227491449117, C = 107425218490351 },
+	Barrel = { A = 116716396124755, B = 90125393441244, C = 81512551084369 },
+	CarWreck = { A = 116421587778876, B = 72323598189293, C = 73679961260622, D = 116336658342516, E = 120424195815695, F = 118271116627629 },
+	Crate = { A = 79916786113726, B = 109697419484454, C = 94864642562633 },
+	FencePanel = { A = 90490382040996, B = 138786965600392, C = 98436694094690 },
+	Slab = { A = 126947028030511, B = 123818755049393, C = 103279814240228 },
+	StreetSign = { A = 112191432430012, B = 85503522670424, C = 127802831076752 },
+	Streetlight = { A = 83567159156190 },
+	Terminal = { A = 76935943053379, B = 128410963893817, C = 136396735607212 },
+	VendingMachine = { A = 125980166317328, B = 128511172637489, C = 70755486494862 },
+	WindowPane = { A = 107339497705692, B = 74637584515669, C = 91830952989489 },
+}
+
+-- Street clutter (tools/models/clutter.py; server/Clutter.lua places it). 0 = not uploaded.
+Assets.Clutter = {
+	Banner_1 = 135475574526912,
+	Banner_2 = 121685575519694,
+	Banner_3 = 119336870779271,
+	Banner_4 = 84278813603687,
+	Barrier_1 = 106541378540106,
+	Barrier_2 = 93533822377420,
+	Blade_1 = 92601643328578,
+	Blade_2 = 119415544874849,
+	Blade_3 = 84479884642413,
+	Blade_4 = 88486718970736,
+	CableDrum = 119955278514254,
+	Dumpster_1 = 125972287169100,
+	Dumpster_2 = 79951132528507,
+	Graffiti_1 = 138949152891475,
+	Graffiti_2 = 116052865647570,
+	MeterBox = 132015109392247,
+	Pallets = 109861823878421,
+	Posters_1 = 139137435133529,
+	Posters_2 = 137115437952042,
+	Posters_3 = 101745384998225,
+	Trash_1 = 122181147858131,
+	Trash_2 = 84861794254284,
+	Trash_3 = 126353195517295,
 }
 
 Assets.Chunks = {
@@ -508,6 +535,14 @@ Assets.Materials = {
 	-- round 11 buildings: half-drawn blinds in dark windows, tar roofs
 	Blind = { Color = Color3.fromRGB(140, 133, 115), Material = Enum.Material.Fabric },
 	Roof = { Color = Color3.fromRGB(56, 56, 59), Material = Enum.Material.Asphalt },
+	-- the street pass (props.py v2, clutter.py): car paints gone dull, dead lamps, bin bags, cardboard
+	CarBlue = { Color = Color3.fromRGB(46, 66, 92), Material = Enum.Material.Metal },
+	CarCream = { Color = Color3.fromRGB(168, 158, 132), Material = Enum.Material.Metal },
+	CarGrey = { Color = Color3.fromRGB(82, 84, 86), Material = Enum.Material.Metal },
+	Primer = { Color = Color3.fromRGB(96, 96, 92), Material = Enum.Material.Metal },
+	LensDead = { Color = Color3.fromRGB(150, 140, 120), Material = Enum.Material.Glass, Transparency = 0.2 },
+	Bag = { Color = Color3.fromRGB(22, 22, 25), Material = Enum.Material.SmoothPlastic },
+	Cardboard = { Color = Color3.fromRGB(140, 108, 72), Material = Enum.Material.Cardboard },
 	-- the Front's calcified clone bodies (tools/models/front_world.py): pale mineral, darker in the folds
 	Calcified = { Color = Color3.fromRGB(184, 176, 160), Material = Enum.Material.Limestone },
 	CalcifiedDark = { Color = Color3.fromRGB(122, 116, 106), Material = Enum.Material.Limestone },
@@ -538,6 +573,9 @@ Assets.Surfaces = {
 	Twill = { Id = 120638649748300, Tile = 1.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(110, 110, 112), Base = 0.36 },
 	Gauze = { Id = 127201213170627, Tile = 1.2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(150, 140, 120), Base = 0.45 },
 	PlateSteel = { Id = 71369950904371, Tile = 2, Material = Enum.Material.Metal, Color = Color3.fromRGB(120, 120, 122), Base = 0.40 },
+	-- printed matter (tools/textures/streetbill.py): posters, shop and street signs, graffiti. One atlas; meshes carry
+	-- UVs on a single cell, so it is never box-mapped (no Tile).
+	Streetbill = { Id = 96913435295840, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(255, 255, 255) },
 	Flesh = { Id = 82690410050469, Tile = 2, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(168, 153, 145), Base = 0.485 }, -- the clone body (tinted)
 }
 Assets.SurfaceFor = nil -- function(name) -> SurfaceAppearance template; set by common/SurfaceLibrary on the server
@@ -630,7 +668,7 @@ function Assets.PickProp(propId, rng)
 		return nil
 	end
 	local ids = {}
-	for _, cond in { "A", "B", "C" } do
+	for _, cond in { "A", "B", "C", "D", "E", "F" } do
 		if set[cond] and set[cond] ~= 0 then
 			table.insert(ids, set[cond])
 		end

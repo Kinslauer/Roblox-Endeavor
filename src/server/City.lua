@@ -19,6 +19,7 @@ local Loot = require(script.Parent.Loot)
 local Quests = require(script.Parent.Quests)
 local MegaShared = require(Shared.Megacity)
 local Megacity = require(script.Parent.Megacity)
+local Clutter = require(script.Parent.Clutter)
 
 local City = {}
 City.Entered = Instance.new("BindableEvent") -- (player, districtName)
@@ -67,6 +68,9 @@ local function tower(district, x, z, footprint)
 		local model, size = ModelAssets.Spawn(entry.Id, CFrame.new(x, GROUND_TOP, z) * CFrame.Angles(0, yaw, 0), "Building", folder)
 		if model then
 			model:SetAttribute("Style", district.Style)
+			if not entry.Collapsed then
+				Clutter.Dress(model, Clutter.Rng, folder)
+			end
 			if not entry.Collapsed and entry.Height > 24 and rng:NextNumber() < 0.5 then
 				-- a walkable ledge partway up for verticality (gameplay, so it stays generated)
 				part({ Name = "Ledge", Size = Vector3.new(size.X + 6, 1, 4), Position = Vector3.new(x, GROUND_TOP + entry.Height * 0.5, z + size.Z / 2 + 2), Color = district.Color, Material = Enum.Material.Metal })
@@ -263,6 +267,7 @@ local function buildDistrict(district)
 			end
 		end
 	end
+	Clutter.Wires(Clutter.Rng, folder)
 	-- locked buildings at the district edge (tier by danger); Corp Plaza also keeps a Sealed one
 	lockup(district, Vector3.new(c.X - size / 2 + 20, 0, c.Z + size / 2 - 20), district.Lockup or "Weak")
 	if district.Sealed then
@@ -365,7 +370,7 @@ local function preloadModels()
 			end
 		end
 	end
-	for _, group in { "Props", "Chunks", "Buildings", "Frontier", "Industry", "Loot", "Compound", "Hideout", "Weapons", "Worn" } do
+	for _, group in { "Props", "Clutter", "Chunks", "Buildings", "Frontier", "Industry", "Loot", "Compound", "Hideout", "Weapons", "Worn" } do
 		if type(Assets[group]) == "table" then
 			collect(Assets[group])
 		end
@@ -402,6 +407,7 @@ function City.Init()
 	buildOutskirts()
 	buildCrossroads()
 	Megacity.Build(folder, { cache = cache, lockup = lockup, tower = tower })
+	Clutter.Wires(Clutter.Rng, folder)
 
 	-- district banners (1 Hz; cheap)
 	task.spawn(function()
