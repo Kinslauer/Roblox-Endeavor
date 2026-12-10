@@ -1098,7 +1098,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   land harder. Awaits Andy: docs/TESTING.md "Endeavor: swings that sound their weight, near misses, killing blows".
 - Endeavor v145 (2026-12-10): melee round 3, the camera jolts with each blow and blocks spark where the blades
   meet. Awaits Andy: docs/TESTING.md "Endeavor: blows you feel in the camera, and guards that spark where the blades meet".
-- Endeavor vNEXT (2026-12-10): denser city buildings (block "Real lighting and scanned materials", round 11).
+- Endeavor v150 (2026-12-10): denser city buildings (block "Real lighting and scanned materials", round 11).
+  Real server: start 7.6s, 0 warnings; all 15 kits load with every part on a mapped material.
   Awaits Andy: docs/TESTING.md "Endeavor: city buildings with depth".
 - Endeavor v144 (2026-12-10): melee round 2, blows that sound like what they hit and the sledge and spear carried.
   Awaits Andy: docs/TESTING.md "Endeavor: blows that sound like what they hit, and heavy weapons carried".

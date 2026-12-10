@@ -1481,7 +1481,7 @@ in the body longer, the screen pauses and shakes like a heavy hit, and a low thu
 - [ ] Step back from an enemy's swing so it only just misses: a whoosh past your head, from the blade's side.
 - [ ] Let the same swing hit you: no whoosh, only the hit.
 - [ ] Kill an enemy: the last blow holds, shakes and thuds more than the blows before it.
-## Endeavor: city buildings with depth (2026-12-10, Endeavor vNEXT)
+## Endeavor: city buildings with depth (2026-12-10, Endeavor v150)
 Every standing building in the city was rebuilt with real depth. Walk any district at night and look up close.
 - [ ] Windows sit back in the wall and cast a shadow; each has a frame and a sill.
 - [ ] Walls have floor bands, corner columns, a stepped roof edge and drainpipes.
