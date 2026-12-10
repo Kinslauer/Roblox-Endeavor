@@ -1096,6 +1096,8 @@ Client tab screenshot, because Andy cannot read logs another way.
 - Endeavor v136 + Front v51 (2026-12-10): real lighting and scanned materials (block above; v136 also carries the
   intro thread's f9b45dc). Real servers: Endeavor start 6.2s, Front 8.3s, 0 warnings; 14 variants are the base
   overrides, all 56 maps load. Awaits Andy: docs/TESTING.md "Endeavor and Front: real lighting and scanned materials".
+- Endeavor v148 (2026-12-10): the intro cloak draped on the current body. Awaits Andy: the cloak line in docs/TESTING.md
+  "Endeavor: the rider on the bench, under the cloak".
 - Endeavor v136 (2026-12-10): the rider on the bench under the cloak (block "The arrival smoothed out"). Awaits
   Andy: docs/TESTING.md "Endeavor: the rider on the bench, under the cloak".
 - Endeavor v137 (2026-12-10): the first-person gun and hands fit, key 1 swaps without a holster (block "First person
