@@ -1137,9 +1137,18 @@ Client tab screenshot, because Andy cannot read logs another way.
   Config.Clutter; only Dumpster/Barrier/Pallets/CableDrum collide; LightShare of signs get a PointLight).
   `tools/models/render_kit.py -- out.png [--az --el --rows ...] files.fbx` renders Cycles stills of kit FBXs with the
   game's materials (scans box-projected, the atlas through UVs).
+  Round 13, collapsed buildings: buildings.py `collapse` v2 builds the standing facade (hollow, no core) through
+  `Ruin`, a Builder that cuts every box at `break_line(w, d, h, floor, rng)` (a base share of the height, a tilt,
+  waves and a deep bite out of one face; long bands are cut in 2.5-stud pieces so the break stays jagged; 80% of
+  glass smashed out, 75% of neon dead), then floors as tiles with holes, sagging edges and rebar, burnt rooms, broken
+  columns, a rubble slope with slabs and a fallen facade piece out of the bite, and four specks so the bounding box
+  stays centred. Builder gained `tbox` (Euler-turned box), `rod` (a to b) and `lump` (rubble heap).
+  `blender -b --python buildings.py -- C` rebuilds all 15 collapsed kits; no names builds everything.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v157 (2026-12-10): the collapsed buildings rebuilt (block "Real lighting and scanned materials", round
+  13). Awaits Andy: docs/TESTING.md "Endeavor: collapsed buildings".
 - Endeavor v156 (2026-12-10; v154-v155 the same with fewer cables): the street detail pass (block "Real lighting and scanned materials", round 12).
   Awaits Andy: docs/TESTING.md "Endeavor: streets full of detail". Next kits in his order: collapsed buildings,
   industry, hideout and loot, frontier, then the Front.

@@ -1542,3 +1542,14 @@ Every street prop was rebuilt, and the walls and pavements of the city are now c
 - [ ] Dark cables sag across the streets between buildings.
 - [ ] The frame rate is no worse than before (Shift+F5 numbers help).
 
+
+## Endeavor: collapsed buildings (2026-12-10, detail pass round 13, Endeavor v157)
+Every collapsed building in the city was rebuilt to match the standing ones. Find a ruin in any district.
+- [ ] The ruin is the same building as its standing neighbours (windows, sills, floor bands, shopfront), torn off
+      along a jagged line, lower on the side where it fell.
+- [ ] Inside you see the floors, with holes, sagging broken edges and rebar sticking out; some rooms are burnt black.
+- [ ] Broken columns stand inside, with rebar out of their tops.
+- [ ] A slope of rubble, slabs and a fallen piece of wall spills out from the side that came down.
+- [ ] Most windows are smashed and most neon is dead.
+- [ ] You can climb the rubble and walk on the low floors; nothing floats or sinks into the ground.
+

@@ -36,6 +36,37 @@ class Builder:
         m = Matrix.Translation(Vector(center))
         if rot: m = m @ Matrix.Rotation(rot[1], 4, rot[0])
         bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=depth, matrix=m)
+    def tbox(self, mat, size, center, rot=(0, 0, 0)):
+        """A box turned by an XYZ Euler (radians): fallen slabs, tilted facade chunks."""
+        from mathutils import Euler
+        bm = self._bm(mat, 12)
+        m = Matrix.Translation(Vector(center)) @ Euler(rot, "XYZ").to_matrix().to_4x4() @ Matrix.Diagonal((size[0], size[1], size[2], 1))
+        bmesh.ops.create_cube(bm, size=1.0, matrix=m)
+    def rod(self, mat, a, b, radius, segments=5):
+        """A thin cylinder from a to b (rebar, pipes)."""
+        a, b = Vector(a), Vector(b)
+        dv = b - a
+        if dv.length < 1e-3:
+            return
+        bm = self._bm(mat, segments * 4)
+        q = Vector((0, 0, 1)).rotation_difference(dv.normalized())
+        m = Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=dv.length, matrix=m)
+    def lump(self, mat, center, r, squash=0.6, rng=None, subd=1):
+        """A lumpy heap (icosphere pushed in and out): rubble mounds."""
+        g = rng or random.Random(0)
+        t = bmesh.new()
+        bmesh.ops.create_icosphere(t, subdivisions=subd, radius=r)
+        for v in t.verts:
+            v.co.z *= squash
+            v.co += v.co.normalized() * g.uniform(-0.18, 0.18) * r
+            v.co.z = max(v.co.z, -r * 0.05)
+        bmesh.ops.translate(t, vec=Vector(center), verts=t.verts)
+        me = bpy.data.meshes.new("tmp")
+        t.to_mesh(me)
+        t.free()
+        self._bm(mat, 20 * 4 ** subd).from_mesh(me)
+        bpy.data.meshes.remove(me)
     def objects(self, prefix):
         out = []
         for mat, lst in self.bms.items():
@@ -71,15 +102,16 @@ def fbox(b, mat, face, w, d, u, n, v, su, sn, sv):
     size = (su, sn, sv) if face in (0, 2) else (sn, su, sv)
     b.box(mat, size, (cx, cy, v))
 
-def facade(b, st, w, d, h, rng, lit_chance=0.18, start_floor=1, style=""):
+def facade(b, st, w, d, h, rng, lit_chance=0.18, start_floor=1, style="", hollow=False):
     ww, wh = st["win"]
     floor = st["floor"]
     floors = int(h // floor)
     body, trim = st["body"], st["trim"]
     ground = floor * start_floor
     # core: the wall behind the glass; on the ground floor it steps back a further SHOP on the street face for the shop
-    b.box(body, (w - 2 * DEPTH, d - 2 * DEPTH, h - ground), (0, 0, (ground + h) / 2))
-    b.box(body, (w - 2 * DEPTH, d - 2 * DEPTH - SHOP, ground), (0, SHOP / 2, ground / 2))
+    if not hollow:
+        b.box(body, (w - 2 * DEPTH, d - 2 * DEPTH, h - ground), (0, 0, (ground + h) / 2))
+        b.box(body, (w - 2 * DEPTH, d - 2 * DEPTH - SHOP, ground), (0, SHOP / 2, ground / 2))
     # corner pilasters, a little proud of the wall
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -242,27 +274,170 @@ def fire_escape(b, w, d, h, floor, start_floor=1):
             b.box("Steel", (1.2, 0.5, 0.08), (x - 0.7, -2.2 + t * (4.4 / max(1, floor / 0.55)), z + 0.2 + t * 0.55))
         b.box("Steel", (0.1, 0.1, floor * 0.9), (x + 1.45, 3.0, z + floor * 0.45))
 
-def collapse(b, st, w, d, h, rng):
-    """A collapsed version: a jagged stump a third to a half the height, exposed floor slabs, rubble."""
-    hh = h * rng.uniform(0.3, 0.5)
-    # body kept as four uneven wall fragments so the inside reads as open
-    for face in range(4):
-        keep = rng.uniform(0.4, 0.9)
-        fh = hh * rng.uniform(0.6, 1.1)
-        if face == 0:   b.box(st["body"], (w * keep, 1.5, fh), (rng.uniform(-w * (1 - keep) / 2, w * (1 - keep) / 2), -d / 2 + 0.75, fh / 2))
-        elif face == 2: b.box(st["body"], (w * keep, 1.5, fh), (rng.uniform(-w * (1 - keep) / 2, w * (1 - keep) / 2), d / 2 - 0.75, fh / 2))
-        elif face == 1: b.box(st["body"], (1.5, d * keep, fh), (w / 2 - 0.75, rng.uniform(-d * (1 - keep) / 2, d * (1 - keep) / 2), fh / 2))
-        else:           b.box(st["body"], (1.5, d * keep, fh), (-w / 2 + 0.75, rng.uniform(-d * (1 - keep) / 2, d * (1 - keep) / 2), fh / 2))
+class Ruin(Builder):
+    """Round 13 (detail pass, 2026-12-10): a collapsed building is the standing one with its top torn off along a
+    jagged break line. Every box is cut where the break passes over it (long bands are cut in short pieces first, so
+    the break stays jagged along them); what was above the line is gone, glass is mostly smashed out."""
+    GLASS = ("GlassDark", "GlassCorp", "GlassLit", "Blind")
+
+    def __init__(self, brk, rng):
+        super().__init__()
+        self.brk, self.rng = brk, rng
+
+    def box(self, mat, size, center, rot_z=0.0):
+        if mat.startswith("Neon") and self.rng.random() < 0.75:
+            mat = "DarkMetal"   # most of a ruin's tubes are dead
+        if mat in self.GLASS:
+            if self.rng.random() < 0.8:
+                return
+            mat = "GlassDark"
+        sx, sy, sz = size
+        cx, cy, cz = center
+        # long horizontal pieces are cut along their length first
+        if max(sx, sy) > 3.0 and rot_z == 0.0:
+            n = int(max(sx, sy) // 2.5) + 1
+            for k in range(n):
+                if sx >= sy:
+                    self._clip(mat, (sx / n, sy, sz), (cx - sx / 2 + sx * (k + 0.5) / n, cy, cz))
+                else:
+                    self._clip(mat, (sx, sy / n, sz), (cx, cy - sy / 2 + sy * (k + 0.5) / n, cz))
+            return
+        self._clip(mat, size, center, rot_z)
+
+    def _clip(self, mat, size, center, rot_z=0.0):
+        sx, sy, sz = size
+        cx, cy, cz = center
+        top = self.brk(cx, cy) + self.rng.uniform(-0.4, 0.4)
+        lo, hi = cz - sz / 2, cz + sz / 2
+        if lo >= top:
+            return
+        if hi > top:
+            hi = top
+        if hi - lo < 0.08:
+            return
+        Builder.box(self, mat, (sx, sy, hi - lo), (cx, cy, (lo + hi) / 2), rot_z)
+
+    def cyl(self, mat, radius, depth, center, segments=8, rot=None):
+        if center[2] - depth / 2 < self.brk(center[0], center[1]):
+            Builder.cyl(self, mat, radius, depth, center, segments, rot)
+
+
+def break_line(w, d, h, floor, rng):
+    """The height the building stands to at each point: a base share of its height, a tilt toward the side it fell,
+    rolling waves and a deep bite out of one face."""
+    base = h * rng.uniform(0.32, 0.55)
+    tilt = rng.uniform(0, math.tau)
+    tx, ty = math.cos(tilt), math.sin(tilt)
+    waves = [(rng.uniform(0.08, 0.3), rng.uniform(0.08, 0.3), rng.uniform(0, math.tau), rng.uniform(0.6, 2.2)) for _ in range(4)]
+    bite_face = rng.randrange(4)
+    (nx, ny), (ux, uy) = FACES[bite_face]
+    along = rng.uniform(-0.3, 0.3) * (w if bite_face in (0, 2) else d)
+    bx = nx * (w / 2) + ux * along
+    by = ny * (d / 2) + uy * along
+    bite_r = min(w, d) * rng.uniform(0.35, 0.55)
+    bite_depth = base * rng.uniform(0.5, 0.8)
+    def brk(x, y):
+        z = base + (x * tx + y * ty) / max(w, d) * h * 0.18
+        for fx, fy, ph, amp in waves:
+            z += amp * math.sin(x * fx + y * fy + ph) * (floor / 3)
+        dd = ((x - bx) ** 2 + (y - by) ** 2) / bite_r ** 2
+        z -= bite_depth * math.exp(-dd)
+        return max(floor * 1.15, z)
+    return brk, (bx, by, nx, ny, bite_r)
+
+
+def collapse(b, st, w, d, h, rng, style=""):
+    """Round 13: the standing facade under a jagged break, floors that end in rebar and sag, burnt rooms, the bite
+    where it fell spilling a slope of rubble, slabs and facade pieces into the street."""
     floor = st["floor"]
-    for f in range(1, int(hh // floor) + 1):
-        b.box("Rubble", (w * rng.uniform(0.5, 0.9), d * rng.uniform(0.5, 0.9), 0.8), (rng.uniform(-3, 3), rng.uniform(-3, 3), f * floor))
-    for _ in range(rng.randint(6, 10)):
-        s = rng.uniform(2, 6)
-        b.box("Rubble", (s, s * rng.uniform(0.6, 1.4), s * 0.6), (rng.uniform(-w / 2 - 4, w / 2 + 4), rng.uniform(-d / 2 - 4, d / 2 + 4), s * 0.25), rot_z=rng.uniform(0, 3))
-    for _ in range(rng.randint(3, 6)):
-        b.cyl("Rust", 0.08, rng.uniform(3, 7), (rng.uniform(-w / 2, w / 2), rng.uniform(-d / 2, d / 2), hh * 0.6), 5, rot=("X", rng.uniform(0.6, 1.5)))
-    if rng.random() < 0.6:
-        b.box("Burnt", (w * 0.6, d * 0.6, 0.1), (0, 0, 0.05))
+    brk, (bx, by, nx, ny, bite_r) = break_line(w, d, h, floor, rng)
+    ruin = Ruin(brk, rng)
+    ruin.bms = b.bms
+    facade(ruin, st, w, d, h, rng, lit_chance=0.0, style=style, hollow=True)
+    body = st["body"]
+    # floors: tiles of slab inside the walls, holes punched through, the last one under the break hanging and broken
+    tile = max(4.0, min(w, d) / 9)
+    iw, idd = w - 2 * DEPTH - 0.2, d - 2 * DEPTH - 0.2
+    nxi, nyi = max(2, int(iw // tile)), max(2, int(idd // tile))
+    fire = (rng.uniform(-w / 3, w / 3), rng.uniform(-d / 3, d / 3), rng.uniform(0.25, 0.45) * min(w, d))
+    floors = int(h // floor)
+    for f in range(0, floors + 1):
+        z = f * floor
+        for i in range(nxi):
+            for j in range(nyi):
+                x = -iw / 2 + iw * (i + 0.5) / nxi
+                y = -idd / 2 + idd * (j + 0.5) / nyi
+                top = brk(x, y)
+                if f > 0 and (z > top - 0.3 or rng.random() < 0.1):
+                    if z <= top + floor * 0.6 and rng.random() < 0.12:   # a slab that dropped onto the floor below
+                        ruin_box = (iw / nxi * 0.95, idd / nyi * 0.95, 0.5)
+                        b.tbox("Rubble", ruin_box, (x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.6, 0.6), z - floor * rng.uniform(0.55, 0.85)),
+                               (rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45), rng.uniform(0, 0.4)))
+                    continue
+                near_edge = z > top - floor
+                burnt = (x - fire[0]) ** 2 + (y - fire[1]) ** 2 < fire[2] ** 2 and f > 0
+                mat = "Burnt" if burnt and rng.random() < 0.7 else body if f > 0 else "Roof"
+                if near_edge and f > 0:
+                    # the top floor left standing: sagging tiles, rebar out of the broken edge
+                    if rng.random() < 0.3:
+                        b.tbox(mat, (iw / nxi, idd / nyi, 0.5), (x, y, z - rng.uniform(0, 0.3)), (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), 0))
+                    else:
+                        b.box(mat, (iw / nxi, idd / nyi, 0.5), (x, y, z))
+                    for _ in range(rng.randint(0, 2)):
+                        a = (x + rng.uniform(-tile / 2, tile / 2), y + rng.uniform(-tile / 2, tile / 2), z)
+                        bend = (a[0] + rng.uniform(-1.6, 1.6), a[1] + rng.uniform(-1.6, 1.6), z + rng.uniform(-0.8, 1.4))
+                        b.rod("Rust", a, bend, 0.05)
+                else:
+                    b.box(mat, (iw / nxi, idd / nyi, 0.5 if f > 0 else 0.1), (x, y, z if f > 0 else 0.05))
+    # columns on a grid, broken off under the line with rebar out of the stump
+    cols_x, cols_y = max(2, int(iw // 9)), max(2, int(idd // 9))
+    for i in range(1, cols_x):
+        for j in range(1, cols_y):
+            x = -iw / 2 + iw * i / cols_x
+            y = -idd / 2 + idd * j / cols_y
+            top = brk(x, y) - rng.uniform(0, floor)
+            if top < floor:
+                continue
+            b.box(body, (0.9, 0.9, top), (x, y, top / 2))
+            for _ in range(3):
+                b.rod("Rust", (x + rng.uniform(-0.3, 0.3), y + rng.uniform(-0.3, 0.3), top), (x + rng.uniform(-0.9, 0.9), y + rng.uniform(-0.9, 0.9), top + rng.uniform(0.6, 1.8)), 0.05)
+    # the spill: a slope of rubble out of the bite, slabs and pieces of facade on it
+    out = min(12.0, max(5.0, min(w, d) * 0.3))
+    (fnx, fny) = (nx, ny)
+    ux, uy = -fny, fnx
+    for k in range(rng.randint(14, 22)):
+        s = rng.uniform(-1, 1)
+        t = rng.uniform(-0.3, 1.0)
+        r = rng.uniform(1.6, 4.2) * (1.2 - max(0, t) * 0.5)
+        cx = bx + ux * s * bite_r * 0.9 + fnx * t * out
+        cy = by + uy * s * bite_r * 0.9 + fny * t * out
+        b.lump("Rubble", (cx, cy, 0), r, squash=rng.uniform(0.45, 0.7), rng=rng, subd=1)
+    for k in range(rng.randint(5, 9)):
+        s = rng.uniform(-1, 1)
+        t = rng.uniform(0, 0.9)
+        cx = bx + ux * s * bite_r + fnx * t * out
+        cy = by + uy * s * bite_r + fny * t * out
+        sz = (rng.uniform(2.5, 6), rng.uniform(2.5, 5), 0.5)
+        b.tbox(body if rng.random() < 0.5 else "Rubble", sz, (cx, cy, rng.uniform(0.8, 2.4)), (rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), rng.uniform(0, 3)))
+        for _ in range(2):
+            b.rod("Rust", (cx, cy, 1.2), (cx + rng.uniform(-1.8, 1.8), cy + rng.uniform(-1.8, 1.8), rng.uniform(0.3, 2.6)), 0.05)
+    # a piece of the fallen facade lying on its face in the spill: piers with the window holes between them
+    cx, cy = bx + fnx * out * 0.7, by + fny * out * 0.7
+    yaw = math.atan2(fny, fnx) + rng.uniform(-0.4, 0.4)
+    for k in range(3):
+        off = (k - 1) * 3.2
+        px, py = cx + math.cos(yaw + math.pi / 2) * off, cy + math.sin(yaw + math.pi / 2) * off
+        b.tbox(body, (5.5, 1.1, 0.7), (px, py, 0.55 + k * 0.15), (rng.uniform(-0.15, 0.15), rng.uniform(0.05, 0.3), yaw))
+    # small rubble everywhere at the foot, and a few markers so the bounding box stays centred on the footprint
+    for _ in range(rng.randint(16, 26)):
+        a = rng.uniform(0, math.tau)
+        rr = rng.uniform(0.5, 1.0)
+        x = math.cos(a) * (w / 2 + rng.uniform(-1, 3)) * rr
+        y = math.sin(a) * (d / 2 + rng.uniform(-1, 3)) * rr
+        b.lump("Rubble", (x, y, 0), rng.uniform(0.4, 1.3), squash=0.6, rng=rng, subd=1)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.lump("Rubble", (sx * (w / 2 + out), sy * (d / 2 + out), 0), 0.3, squash=0.5, rng=rng, subd=1)
 
 def build(style, size_idx, cond, seed):
     st = STYLES[style]
@@ -276,7 +451,7 @@ def build(style, size_idx, cond, seed):
         if style in ("Sprawl", "Blackout") and rng.random() < 0.7:
             fire_escape(b, w, d, h, st["floor"])
     else:
-        collapse(b, st, w, d, h, rng)
+        collapse(b, st, w, d, h, rng, style=style)
     name = f"Bld_{style}_{size_idx}_{cond}"
     objs = b.objects(name + "_")
     # the loader reads "<Part>_<Material>": name objects so the material is the suffix
@@ -289,12 +464,12 @@ def build(style, size_idx, cond, seed):
     print("BUILT", name, "objects", len(objs), "faces", tris)
 
 seed = 100
-# round 11: only the standing (A) buildings were rebuilt; the collapsed (C) kits keep their old uploads
+# round 11 rebuilt the standing (A) kits, round 13 the collapsed (C) ones; with no names both are built
 WANT = [a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])]
 for style in STYLES:
     for size_idx in range(3):
         for cond in ("A", "C"):
-            if (not WANT and cond == "A") or f"{style}_{size_idx}_{cond}" in WANT:
+            if not WANT or f"{style}_{size_idx}_{cond}" in WANT or cond in WANT:
                 build(style, size_idx, cond, seed)
             seed += 1
 print("BUILDINGS DONE")
