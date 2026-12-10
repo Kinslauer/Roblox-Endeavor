@@ -23,6 +23,13 @@ their stacks and left; the conduits are the ones still here. The player is a **c
 uploaded consciousness (a "stack") in a Line 9 body, on a contract from the Broker. It is night after rain: the hour
 picked night and rain, and nothing announces it.
 
+**The shape of the mission** (from the pitch Andy shared on 2026-12-10, fitted to the canon): the conduit cuts the
+power to the whole street at a fuse box at the north barricade, hunts the sentries in the dark with low-light vision,
+then, once the alarm is up, fights down the wet street to the Crossroads, the shop and the roof. Every wall, car and
+puddle reacts to rounds. Cutting the power is the city's own stealth rule: lamps are on circuits, a dark street hides
+the conduit, and the guards send one man to the fuse box to put it back. The Line 9 lift has its own feed, so its
+red lamps stay lit.
+
 1. **Map: one street of the core, cut from the rest.** The street runs south through the **Transit Hub** to **the
    Crossroads**, the city's centre, with the towers of Corp Plaza on the skyline and the Crossroads span overhead.
    Route = a tight street approach (~150 m; dead traffic as cover every 8-12 m: stalled autocabs, a freight hauler on
@@ -37,7 +44,10 @@ picked night and rain, and nothing announces it.
    real lights (sodium and cold LED, some flickering, some dead), signage neon, a few lit windows in towers that are
    mostly dark (most people left), light fog with industrial haze and drifting ash motes. No flat untextured surface
    anywhere: trash, cracks, oil and rust stains, posters, cable runs, grates and decals along every curb and wall.
-   Lamps a round hits go out (shot-out neon turns to dark glass), and the dark is somewhere to hide.
+   Lamps a round hits go out (shot-out neon turns to dark glass), and the dark is somewhere to hide. The fuse box
+   puts out every street lamp, window and sign on its circuits at once, so build the street lit and dark from the
+   start and take stills of both. Low-light vision (**[OPEN: an eye implant, goggles or none; Andy is choosing.
+   Default: a low-light Eyes implant toggled on a key]**): grainy, green-grey, blown out by any light still on.
 
 3. **Player: first person arms and the Carbine.** The Carbine is Endeavor's 5.56 rifle, the sentries' own, built
    from the project's AR parts (`tools/models/gun_rifle.py`, the flat-top receiver) on its short barrel, with the
@@ -52,7 +62,10 @@ picked night and rain, and nothing announces it.
 4. **Shooting.** Layered gun sound (close suppressed crack + body + street echo off the towers), tracers every 3rd
    round, ejected casings that tink on wet asphalt, impacts per surface (concrete dust and holes, metal sparks, glass,
    wood, puddle splash, a ping off steel helmet and plate), a hit marker + sound and a kill marker (small and quiet;
-   nothing else on the screen).
+   nothing else on the screen). Everything reacts: car glass crazes and falls, panels dent and hole, tyres sag,
+   puddles splash and ripple, concrete chips and dusts, signs spark and die. Build the gun sound from recordings or
+   synthesis layered in Python with Pedalboard (distance, room and street echo), and line each layer's transient up
+   with the muzzle flash using librosa onset detection; the same files go to Roblox in step 8.
 
 5. **Enemies: sentries guarding a Line 9 lift.** The street is held because a Line 9 freight lift comes up on it
    (its cab, the shaft with a red lamp, STACK HARDWARE crates stacked by the shaft) and sentries guard it (Andy,
@@ -64,7 +77,8 @@ picked night and rain, and nothing announces it.
    shot-out lamps and seen bodies; a guard who really sees you stares for a second before he shouts, and only a guard
    who really sees you raises the alarm (over the radio, to the whole street). Then: cover, bursts that get more
    accurate, flanks, reloads behind cover, hit reactions, ragdoll on death. Bodies stay where they fall; a limb comes
-   off only from a direct, heavy enough hit (gore level Restricted).
+   off only from a direct, heavy enough hit (gore level Restricted). In the dark they carry torches and see only as
+   far as their light; one goes to the fuse box when the power dies.
 
 6. **Player damage.** A red screen edge + a short arrow to the shooter, health that comes back after 4 s out of fire,
    but bleeds and breaks stay until treated, as in Endeavor's wounds (Andy, 2026-12-09): a bleed keeps draining and
@@ -81,6 +95,9 @@ picked night and rain, and nothing announces it.
 
 7. **Check every step by numbers.** fps (avg and 1% low) on the street, at the junction, in the shop and on the roof;
    video memory left; frames over 50 ms; 0 cook errors. If a change costs frame rate, roll it back and say why.
+   Measure with upscaling off (and report it on too, if Streamline/DLSS is added), so it never hides a cost. Use
+   Unreal Insights or Tracy to find which frame stutters and why; run heavy meshes through meshoptimizer
+   (simplification, LODs) before they go into the level.
 
 8. **Port to Roblox (after the mission is done and Andy has played it).** The Unreal build is the reference; the
    Roblox game is its home. Port it into Endeavor as one level built by script (`src/server/`, the way
@@ -95,6 +112,23 @@ picked night and rain, and nothing announces it.
    `warnings 0`, the level's part count and build time on a real server, and Andy's in-game frame rate (Ctrl+F7 /
    Ctrl+Shift+F1 MicroProfiler: avg fps and frame time on the street, in the shop, on the roof) on his PC. Then
    publish as usual and add the lines to `docs/TESTING.md`.
+
+## Tools (from the list Andy shared, 2026-12-10)
+Use them where they help; read the samples for ideas, check each licence before copying any code, and keep
+Endeavor's own rules (code-made weapon moves, the canon, original art).
+- **Unreal MCP** (github.com/chongdashu/unreal-mcp): lets Claude drive the editor (place actors, build Blueprints)
+  beside the editor's Python. Install it on Andy's PC first.
+- **GASShooter** (tranek): a reference for weapons, ammo, reloads and hits (step 3-4). Ideas only.
+- **Action Roguelike** (tomlooman): a reference for enemy AI (step 5). Ideas only.
+- **Pedalboard** (Spotify) and **librosa**: the gun sound layers and their timing (step 4). Both carry over to
+  Roblox, since the sounds are files.
+- **Unreal Audio DSP Collection** (alexirae): effects inside Unreal for the street echo and distance (step 4).
+- **Tracy**, **meshoptimizer**, **Streamline**: frame-time checks, lighter meshes, upscaling (step 7).
+  meshoptimizer helps the Roblox port too (mesh triangle limits).
+- **GVHMR** (zju3dv): turns a phone video into body animation. Usable for enemy body motion (cover, flinches,
+  deaths) from a video Andy films; never for weapon moves, which stay code-made. Needs an NVIDIA GPU.
+- Not used: **PBCharacterMovement** (fast classic shooter movement; Endeavor's movement is already decided: the
+  Platformer template plus stances), **Cesium for Unreal** (real cities; Endeavor's city is its own, not a real one).
 
 ## Roblox variant of the technical lines (if the build goes straight to Roblox)
 - "Unreal Engine 5.8 ... the editor's Python and the cooked game" -> "the Roblox game in this repository, built with
