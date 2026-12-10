@@ -1317,7 +1317,7 @@ dead cars in the Transit Hub.
 - [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
 - [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).
 
-## Endeavor: the lift street, polished (2026-12-10)
+## Endeavor: the lift street, polished (2026-12-10, Endeavor v149)
 Your pick on the card: "More polish on this one". Smarter sentries, rounds that land differently on every surface,
 rain on the street, and a night view that switches on like a machine. Quick way in: F2, Go to, Street.
 - [ ] Shoot a wall: grey dust and stone chips fly, and a small dark hole stays for about a minute and a half.

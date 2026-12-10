@@ -1084,6 +1084,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v149 (2026-12-10): the lift street polished (block "The lift street", Polish). Real server: start 9.4s,
+  0 warnings. Awaits Andy: docs/TESTING.md "Endeavor: the lift street, polished".
 - Endeavor v148 (2026-12-10; v146 had it without the cloak thread's v147): melee round 4, swing sounds by weight, near-miss whooshes, killing blows that
   land harder. Awaits Andy: docs/TESTING.md "Endeavor: swings that sound their weight, near misses, killing blows".
 - Endeavor v145 (2026-12-10): melee round 3, the camera jolts with each blow and blocks spark where the blades
