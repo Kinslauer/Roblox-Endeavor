@@ -312,6 +312,13 @@ Config.Aim = {
 		-- a melee weapon at rest is held up in view: the hand from the right shoulder, and the way the weapon runs
 		Rest = { Hand = Vector3.new(-0.2, 0.45, -1.45), Blade = Vector3.new(-0.3, 0.85, -0.42), Fist = Vector3.new(0.45, 1.7, -1.2) },
 	},
+	-- third person, a weapon at rest by family (root space from the right shoulder; Blade = the way the weapon
+	-- points from the hand). Families not listed hang in the hand as the walk swings it.
+	Carry = {
+		Range = 160, -- studs from the camera; past it the arm is left to the animation
+		Hammer = { Hand = Vector3.new(-0.1, -0.35, -0.5), Blade = Vector3.new(0.15, 0.6, 0.8), Pole = Vector3.new(0.6, -0.8, 0.1), Weight = 1 },
+		Spear = { Hand = Vector3.new(0.12, -0.95, -0.35), Blade = Vector3.new(0, 1, -0.1), Pole = Vector3.new(0.5, -0.4, 0.75), Weight = 1 },
+	},
 }
 
 -- HUD v2 (client, ported from combat-feel): bottom-centre bars, floating words, reticle, damage vignette, nameplates.
@@ -339,6 +346,8 @@ Config.Impacts = {
 		-- the swinger's blade holds where it bit (seconds; heavy = a heavy attack or a blow of HeavyAmount or more)
 		Bite = { Light = 0.07, Heavy = 0.13 },
 		-- dark drops thrown along the blow from the contact (count doubles on a heavy blow; Spread in degrees)
+		-- a blow that lands on plate (helmet, vest, bracers, shins): bright sparks and a ring instead of the spray
+		PlateSparks = { Count = 22, Color = Color3.fromRGB(255, 215, 150), Size = 0.22, Speed = 26, Life = 0.35 },
 		Spray = { Count = 10, Color = Color3.fromRGB(90, 8, 10), Size = 0.16, Speed = 16, Life = 0.55, Spread = 28 } },
 	HeavyShakeMult = 1.8,
 	HeavyHitstopMult = 2,

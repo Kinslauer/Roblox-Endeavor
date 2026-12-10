@@ -187,6 +187,27 @@ do
 		blade.Parent = nil; held.PrimaryPart = nil
 		if not hadHand then hand.Parent = nil end
 	end
+	-- a sledge at rest goes on the shoulder; with a blade the arm is left to the animation
+	do
+		local was = char:GetAttribute("Weapon")
+		char:SetAttribute("Weapon", "Sledge")
+		for _ = 1, 4 do M.step(1/30) end
+		check("carry: a sledge at rest is held on the shoulder", ArmIK.Active(char, "Right"))
+		char:SetAttribute("Weapon", "RebarBlade")
+		for _ = 1, 30 do M.step(1/30) end
+		check("carry: a blade at rest hangs from the hand", not ArmIK.Active(char, "Right"))
+		char:SetAttribute("Weapon", was)
+	end
+	-- a blow on plate rings and throws sparks; on flesh it sprays
+	do
+		local fxf = workspace_:FindFirstChild("FX")
+		local before = fxf and #fxf:GetChildren() or 0
+		CE.OnClientEvent:Fire("Hit", char, 30, root.Position + M.V3.new(0, 1, -1), M.V3.new(1, 0, 0), nil, 0, "Plate")
+		CE.OnClientEvent:Fire("Hit", char, 30, root.Position + M.V3.new(0, 1, -1), M.V3.new(1, 0, 0), nil, 0, "Flesh")
+		fxf = workspace_:FindFirstChild("FX")
+		check("hit surface: plate and flesh blows both draw their effects", fxf ~= nil and #fxf:GetChildren() >= before + 3)
+		M.step(1/30)
+	end
 	local S0, G0 = M.V3.new(0, 0, 0), M.V3.new(0, -1, -1)
 	local E0 = ArmIK.Solve(S0, G0, 1, 0.9, M.V3.new(0.5, -0.7, 0.4))
 	check("arm: the solved elbow keeps both bone lengths", math.abs((E0 - S0).Magnitude - 1) < 1e-3 and math.abs((G0 - E0).Magnitude - 0.9) < 1e-3)

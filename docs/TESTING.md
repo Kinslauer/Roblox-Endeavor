@@ -1433,3 +1433,16 @@ where it bit for longer on a heavy blow, and dark drops spray out in the directi
 - [ ] Fists and guns leave no ribbon (fists keep their thin line).
 - [ ] Hit an enemy: the blade stops for a moment where it hit; a heavy attack stops it longer.
 - [ ] Drops spray out along the swing's direction, not as a ball around the body.
+
+## Endeavor: blows that sound like what they hit, and heavy weapons carried (2026-12-10, melee, round 2)
+A melee blow now sounds and looks like what it landed on. A hit on a helmet, a vest, bracers or shin guards rings
+and throws a shower of bright sparks. A hit on flesh makes a wet hit sound and sprays; a heavy hit adds a deep thud.
+The sledge rests on the shoulder and the spear stands upright at your side when you are not swinging, instead of
+hanging and dragging. Other weapons still hang from the hand.
+- [ ] Hit a Sentry on the helmet or chest with a blade: a metal ring and bright sparks, no spray.
+- [ ] Hit a Sentry on the bare belly or a Raider anywhere: a flesh sound and the dark spray.
+- [ ] A heavy attack that lands on flesh has a deeper thud under it.
+- [ ] Equip the sledge and stand or walk: it sits on your right shoulder, head behind you.
+- [ ] Equip the spear: it stands upright at your right side.
+- [ ] Swing either one: the swing starts from the carry and goes back to it after.
+- [ ] Other players carrying a sledge or spear look the same to you.

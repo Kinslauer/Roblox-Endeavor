@@ -920,6 +920,12 @@ Client tab screenshot, because Andy cannot read logs another way.
   follow-through and in endSwing, and draws the old tip segments only when there is no trail (fists; guns and
   blades under 1 stud get none). A landed "Hit" holds the swinger's blade Config.Impacts.Hit.Bite.Light/Heavy and
   throws `spray` (Impacts.Hit.Spray) from the contact along ContactDir. Tests: "swingtrail:" in client.lua.
+  Round 2 (Andy chose melee on the decision card): Combat's "Hit" fx carries an 8th argument, the surface ("Plate"
+  when Combat.HitZone at the ContactPoint has a rating, else "Flesh"); the client rings HitClang with
+  Impacts.Hit.PlateSparks on plate, HitFlesh (and a low BlockThud on a heavy blow) with the spray on flesh, and skips
+  the generic root sound when a contact is given. Carry: Config.Aim.Carry[family] (Hammer on the shoulder, Spear
+  upright) is held by ArmIK on every player's body within Carry.Range while not swinging, blocking, prone or busy;
+  the own body in first person keeps the FirstPerson.Rest hold. Tests: "carry:", "hit surface:" in client.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1051,6 +1057,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v144 (2026-12-10): melee round 2, blows that sound like what they hit and the sledge and spear carried.
+  Awaits Andy: docs/TESTING.md "Endeavor: blows that sound like what they hit, and heavy weapons carried".
 - Endeavor v143 (2026-12-10): melee blows with weight, the first gameplay upgrade (block "Gait, weighted swings,
   the drag, limbs", melee feel). Awaits Andy: docs/TESTING.md "Endeavor: melee blows with weight".
 - Endeavor v142 + Front v55 (2026-12-10): every body reshaped on the same skeleton (block "Round 6" / "Body

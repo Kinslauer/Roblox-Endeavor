@@ -2661,6 +2661,22 @@ RunService.RenderStepped:Connect(function()
 			ArmIK.Hold(own, "Left", Vector3.new(-R.Fist.X, R.Fist.Y, R.Fist.Z) * scale, Vector3.new(0, 1, -0.2), { Pole = Vector3.new(-0.5, -0.85, 0) })
 		end
 	end
+	-- third person: a long or heavy weapon at rest is carried, not dragged: the sledge on the shoulder, the spear
+	-- upright at the side (Config.Aim.Carry by weapon family), on every player's body near the camera
+	local cam = workspace.CurrentCamera
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local wdef = char and Weapons.Defs[char:GetAttribute("Weapon") or ""]
+		local carry = wdef and Config.Aim.Carry[wdef.Family]
+		local root = carry and char:FindFirstChild("HumanoidRootPart")
+		if root and not (char == own) and not swinging[char] and char:FindFirstChild("HeldWeapon")
+			and (not cam or (cam.CFrame.Position - root.Position).Magnitude < Config.Aim.Carry.Range)
+			and not (char:GetAttribute("Blocking") or char:GetAttribute("Takedown") or char:GetAttribute("Cutscene") or char:GetAttribute("Carrying")
+				or char:GetAttribute("NeckHold") or char:GetAttribute("Knocked") or char:GetAttribute("Hidden") or char:GetAttribute("Stance") == "Prone") then
+			local scale = Swings.ScaleOf(char)
+			ArmIK.Hold(char, "Right", (Swings.ShoulderOffset + carry.Hand) * scale, carry.Blade.Unit, { Pole = carry.Pole, Weight = carry.Weight })
+		end
+	end
 end)
 
 -- safety net: a guard or swing body animation never outlives what it shows (a missed event can't leave the
@@ -2716,7 +2732,7 @@ swingFx = function(char, label, shape, windup, active, finish, range)
 end
 end -- traced swings
 
-Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
+Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if kind == "Swing" then
 		swingFx(a, b, c, d, e, f)
@@ -2870,9 +2886,19 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
 		impact("Hit", a, nil, false)
 		local hard = (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
 		if contact then
-			sparks(contact, IMP.Hit.Sparks) -- where the blade bit
-			if typeof(d) == "Vector3" and d.Magnitude > 0.01 then
-				spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
+			if g == "Plate" then
+				-- steel on plate: a ring and a shower of hot sparks, no spray
+				sparks(contact, IMP.Hit.PlateSparks)
+				Sounds.Play("HitClang", contact, { Pitch = if hard then 0.85 else 1.15, Volume = if hard then 1 else 0.8 })
+			else
+				sparks(contact, IMP.Hit.Sparks) -- where the blade bit
+				if typeof(d) == "Vector3" and d.Magnitude > 0.01 then
+					spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
+				end
+				Sounds.Play("HitFlesh", contact, { Pitch = if hard then 0.8 else 1 })
+				if hard then
+					Sounds.Play("BlockThud", contact, { Pitch = 0.6, Volume = 0.9 }) -- the weight of it going in
+				end
 			end
 		end
 		-- the attacker's swing holds for a beat where it connected; a heavy blow bites longer
@@ -2938,7 +2964,7 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
 			end)
 		end
 	end
-	if SOUND[kind] and typeof(a) == "Instance" then
+	if SOUND[kind] and typeof(a) == "Instance" and not (kind == "Hit" and typeof(c) == "Vector3") then
 		Sounds.Play(SOUND[kind], a:FindFirstChild("HumanoidRootPart") or a)
 	end
 end)
