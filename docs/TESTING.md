@@ -1553,3 +1553,13 @@ Every collapsed building in the city was rebuilt to match the standing ones. Fin
 - [ ] Most windows are smashed and most neon is dead.
 - [ ] You can climb the rubble and walk on the low floors; nothing floats or sinks into the ground.
 
+## Endeavor: wounds and bloody blades (2026-12-10, melee, round 6, Endeavor v159)
+Blows now leave marks where they land. A blade or spear leaves a dark cut that runs the way the blow travelled, a
+club or fist leaves a bruise, and a round leaves a small hole. The marks move with the body and stay on it, and the
+corpse keeps them. A blade that cuts flesh gets blood on it where it went in, and it stays there until the hour
+resets the city. Blows on plate leave no wound.
+- [ ] Cut an enemy a few times: dark cuts appear where the blade hit, running along each swing.
+- [ ] Club an enemy: bruises appear instead of cuts.
+- [ ] Kill it: the body on the ground still shows its wounds.
+- [ ] Look at your blade after a cut: there is blood on it near the tip or edge that hit.
+- [ ] After the hour resets the city, your blade is clean again.

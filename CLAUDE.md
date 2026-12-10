@@ -949,6 +949,14 @@ Client tab screenshot, because Andy cannot read logs another way.
   cut of another shape with RedirectWindup. Smart mix: `openOf(target)` (Recovery or stunned) -> claimSwing allows
   AI.OpenAttackers, and a ring body within holdRadius + 3 lunges in (AI.OpenLunge) and strikes. Client: "Feint" ends
   the swing pose; NPC-tagged models get the guard pose from Blocking. Tests: "duel:", "smart mix:" in scenario.lua.
+  Round 6, more gore (Andy's cards: "More", then "Both": blood that stays and visible wounds). Combat's Hit on
+  Flesh calls `Combat.Wounded` (set by Gore.Init). `Gore.Wound(model, at, dir, kind, heavy)`: a thin Part
+  "Wound" welded to the limb box nearest the point (pulled in by Config.Gore.Wounds.Sink, since the skin is
+  slimmer than the box), Cut (blades/spears, laid along the blow), Bruise (blunt), Hole (rounds); in the model's
+  Folder "Wounds", at most Max; makeCorpse copies them onto the corpse's limbs. `Gore.Blood(attacker, at)`: a
+  "WeaponBlood" smear (tag WeaponBlood) wrapping the HeldWeapon part nearest the contact, at most WeaponBlood.Max;
+  Gore.Clear (the hour) washes them. Kind: opts.WoundKind, else the attacker's Weapon attribute family (NPCs).
+  Tests: "gore:" in scenario.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1147,6 +1155,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
+  each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
+  "Endeavor: wounds and bloody blades".
 - Endeavor v157 (2026-12-10): the collapsed buildings rebuilt (block "Real lighting and scanned materials", round
   13). Awaits Andy: docs/TESTING.md "Endeavor: collapsed buildings".
 - Endeavor v156 (2026-12-10; v154-v155 the same with fewer cables): the street detail pass (block "Real lighting and scanned materials", round 12).

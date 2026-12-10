@@ -3021,6 +3021,65 @@ do
 	check("station: the city outside it does not", MS.AirAt(M.V3.new(0, 2, 0)) ~= "Station" and MS.AirAt(CfgT.Origin + M.V3.new(CfgT.Spacing, 900, 0)) ~= "Station")
 end
 
+-- more gore (Config.Gore.Wounds / WeaponBlood): a cut leaves a mark on the limb it struck and blood on the blade;
+-- the corpse keeps the marks; the hour washes the blades
+do
+	local NPCsS = M.mockEnv.__require(SSS.Server.NPCs)
+	local CombatS = M.mockEnv.__require(SSS.Server.Combat)
+	local GoreS = M.mockEnv.__require(SSS.Server.Gore)
+	local at = M.V3.new(3300, 400, 900)
+	local cd = NPCsS.Types.Rival.Cooldown
+	NPCsS.Types.Rival.Cooldown, NPCsS.Types.Raider.Cooldown = 1e6, 1e6
+	local rival = NPCsS.Spawn("Rival", at + M.V3.new(0, 0, -4), { Parent = game_.Workspace, Filter = function() return false end })
+	local victim = NPCsS.Spawn("Raider", at, { Parent = game_.Workspace, Filter = function() return false end })
+	local old = rival:FindFirstChild("HeldWeapon")
+	if old then old:Destroy() end
+	local held = M.newInstance("Model"); held.Name = "HeldWeapon"
+	local blade = M.newInstance("Part"); blade.Name = "Blade_Steel"; blade.Size = M.V3.new(0.1, 0.25, 3)
+	blade.CFrame = M.CF.new(at + M.V3.new(0.6, 3.5, -1.5)); blade.Parent = held; held.Parent = rival
+	rival:SetAttribute("Weapon", "RebarBlade")
+	victim.Humanoid.MaxHealth, victim.Humanoid.Health = 500, 500
+	for _, m in { victim, rival } do -- the mock's rigs are a root and a head: give them a chest to strike
+		if not m:FindFirstChild("UpperTorso") then
+			local t = M.newInstance("Part"); t.Name = "UpperTorso"; t.Size = M.V3.new(2, 1.6, 1)
+			t.CFrame = m.HumanoidRootPart.CFrame * M.CF.new(0, 0.8, 0); t.Parent = m
+		end
+	end
+	local chest = victim:FindFirstChild("UpperTorso")
+	local point = chest.Position + chest.CFrame.LookVector * (chest.Size.Z / 2)
+	CombatS.Damage(rival, victim, 12, { ContactPoint = point, ContactDir = M.V3.new(1, 0, 0), Type = "Physical" })
+	local wounds = victim:FindFirstChild("Wounds")
+	local w = wounds and wounds:GetChildren()[1]
+	check("gore: a blade leaves a cut on the limb it struck", w ~= nil and w:GetAttribute("Kind") == "Cut" and w:GetAttribute("Limb") == chest.Name
+		and (w.Position - point).Magnitude < 1)
+	local smear = held:FindFirstChild("WeaponBlood")
+	check("gore: and blood on the blade where it went in", smear ~= nil and (smear.Position - blade.Position).Magnitude < 1.6)
+	victim:SetAttribute("Weapon", "PipeClub")
+	CombatS.Damage(victim, rival, 5, { ContactPoint = rival.HumanoidRootPart.Position + M.V3.new(0, 0.5, 0.5), Type = "Physical" })
+	local rw = rival:FindFirstChild("Wounds")
+	check("gore: a club leaves a bruise", rw ~= nil and rw:GetChildren()[1] ~= nil and rw:GetChildren()[1]:GetAttribute("Kind") == "Bruise")
+	for _ = 1, 20 do
+		CombatS.Damage(rival, victim, 1, { ContactPoint = point, ContactDir = M.V3.new(1, 0, 0), Type = "Physical" })
+	end
+	check("gore: marks are capped per body", #victim.Wounds:GetChildren() <= M.mockEnv.__require(RS.Shared.Config).Gore.Wounds.Max)
+	local smears = 0
+	for _, x in held:GetChildren() do if x.Name == "WeaponBlood" then smears += 1 end end
+	check("gore: smears are capped per weapon", smears <= M.mockEnv.__require(RS.Shared.Config).Gore.WeaponBlood.Max and smears >= 2)
+	victim.Humanoid.Health = 0
+	run(0.5)
+	local corpseMarked = false
+	for _, c in game_.Workspace.Gore:GetChildren() do
+		for _, x in c:GetChildren() do
+			if x.Name == "Wound" then corpseMarked = true end
+		end
+	end
+	check("gore: the corpse keeps the marks", corpseMarked)
+	GoreS.Clear()
+	check("gore: the hour washes the blade", held:FindFirstChild("WeaponBlood") == nil)
+	NPCsS.Types.Rival.Cooldown, NPCsS.Types.Raider.Cooldown = cd, 1.4
+	rival:Destroy()
+end
+
 for _, e in M.errors do print("SCRIPTERR", e) end
 check("no script errors", #M.errors == 0)
 print("errors:", #M.errors)

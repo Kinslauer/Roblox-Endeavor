@@ -71,6 +71,8 @@ local function fx(kind, char, ...)
 	Remotes.CombatEvent:FireAllClients(kind, char, ...)
 end
 Combat.FX = fx
+-- set by server/Gore: the mark a flesh blow leaves on the body and the blood on the blade
+Combat.Wounded = (nil :: any)
 
 function Combat.CanAct(char)
 	local s = st(char)
@@ -711,6 +713,10 @@ local function applyDamage(attacker, victim, amount, opts)
 			end
 		end
 		fx("Hit", victim, amount, opts.ContactPoint, opts.ContactDir, attacker, stunned, surface, vhum.Health <= 0)
+		if surface == "Flesh" and Combat.Wounded then
+			-- the mark it leaves on the body and the blood it leaves on the blade (server/Gore)
+			pcall(Combat.Wounded, attacker, victim, opts.ContactPoint or opts.HitAt, opts.ContactDir, opts, amount)
+		end
 	end
 	return result
 end

@@ -562,6 +562,21 @@ Config.Gore = {
 	BodyCap = 60, -- persistent corpses per server; oldest cleared first
 	PoolCap = 80, -- blood pools per client
 	PoolLifetime = 90,
+	-- marks a flesh blow leaves (Andy, 2026-12-10: more gore, "Both": blood that stays and visible wounds).
+	-- Wounds stay on the body and go with it into the corpse; blood on a weapon stays until the hour resets the city.
+	Wounds = {
+		Max = 14, -- marks per body; the oldest goes first
+		Cut = { Length = { 0.55, 1.1 }, Width = 0.1, Color = Color3.fromRGB(92, 8, 12) }, -- blades and spears
+		Bruise = { Size = { 0.4, 0.75 }, Color = Color3.fromRGB(70, 22, 38), Transparency = 0.3 }, -- clubs, fists
+		Hole = { Size = 0.16, Color = Color3.fromRGB(40, 4, 6) }, -- rounds
+		Sink = 0.18, -- share of the limb box's half size a mark sits inside it (the skin is slimmer than the box)
+		Heavy = 1.35, -- size multiplier for a blow of Config.Impacts.Hit.HeavyAmount or more
+	},
+	WeaponBlood = {
+		Max = 6, -- smears on one weapon
+		Size = 0.4, -- longest side of a smear (studs); thin across the blade
+		Color = Color3.fromRGB(78, 6, 9),
+	},
 }
 
 -- The Front: the war world, a separate place in the same universe. Conduits "tap in" from a
