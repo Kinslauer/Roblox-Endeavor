@@ -46,8 +46,9 @@ red lamps stay lit.
    anywhere: trash, cracks, oil and rust stains, posters, cable runs, grates and decals along every curb and wall.
    Lamps a round hits go out (shot-out neon turns to dark glass), and the dark is somewhere to hide. The fuse box
    puts out every street lamp, window and sign on its circuits at once, so build the street lit and dark from the
-   start and take stills of both. Low-light vision (**[OPEN: an eye implant, goggles or none; Andy is choosing.
-   Default: a low-light Eyes implant toggled on a key]**): grainy, green-grey, blown out by any light still on.
+   start and take stills of both. Low-light vision comes from a low-light Eyes implant (Andy,
+   2026-12-10; the kind the Dealer sells, fitted at the Autonet), toggled on a key: grainy, green-grey, blown out by
+   any light still on.
 
 3. **Player: first person arms and the Carbine.** The Carbine is Endeavor's 5.56 rifle, the sentries' own, built
    from the project's AR parts (`tools/models/gun_rifle.py`, the flat-top receiver) on its short barrel, with the
