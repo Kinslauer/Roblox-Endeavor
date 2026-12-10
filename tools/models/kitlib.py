@@ -11,6 +11,7 @@ CELLS = json.load(open(os.path.join(os.path.dirname(HERE), "textures", "streetbi
 
 # Blender preview colours only (the game colours come from Assets.Materials / Assets.Surfaces)
 PALETTE = {
+    "RoofTile": (0.47, 0.25, 0.19),
     "Steel": (0.30, 0.31, 0.34), "DarkMetal": (0.14, 0.14, 0.16), "Rust": (0.36, 0.20, 0.12), "Housing": (0.18, 0.18, 0.2),
     "Wood": (0.42, 0.30, 0.17), "OldWood": (0.30, 0.24, 0.16), "Paint": (0.55, 0.16, 0.14), "SignGreen": (0.1, 0.42, 0.22),
     "SignWhite": (0.85, 0.85, 0.8), "Glass": (0.45, 0.65, 0.8), "GlassDark": (0.08, 0.1, 0.14), "Neon": (0.05, 0.75, 0.95),

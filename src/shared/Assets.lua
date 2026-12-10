@@ -310,8 +310,8 @@ Assets.FrontWorld = {
 -- The Front's staged buildings (tools/models/front_buildings.py): Stages[1..4] = intact, damaged,
 -- ruined, rubble. Battlefield picks the kit nearest the footprint it wanted.
 Assets.FrontBuildings = {
-	Farmhouse = { Width = 18, Depth = 16, Height = 9, Stages = { 90952332269870, 106074559329466, 77239609557564, 116251743217738 } },
-	Hall = { Width = 24, Depth = 20, Height = 12, Stages = { 72519396548568, 83800228553052, 94898623532790, 99432007888838 } },
+	Farmhouse = { Width = 18, Depth = 16, Height = 9, Stages = { 80385439518953, 99200325369504, 87651748392430, 120711089339111 } },
+	Hall = { Width = 24, Depth = 20, Height = 12, Stages = { 75053967658037, 104044137115041, 99259362262607, 125613163075442 } },
 }
 
 -- Hideout modules (tools/models/hideout.py, server/Hideouts.lua): the mesh rides inside the module's
@@ -341,9 +341,9 @@ Assets.Compound = {
 -- The Front's faction bases (tools/models/base.py): bunker shell (hollow, door toward the grid), flagpole
 -- (the Cloth_Flag part is recoloured per faction) and the locker terminal that opens the recruit app.
 Assets.Base = {
-	Bunker = 114043336589277,
-	Flag = 72596583156716,
-	Locker = 111491796184766,
+	Bunker = 136798841516301,
+	Flag = 107773178165946,
+	Locker = 134349168785650,
 }
 
 -- Worn gear (tools/models/worn.py, common/WornGear.lua): armor and cybernetics welded onto limbs, keyed
@@ -521,6 +521,7 @@ Assets.Materials = {
 	NeonRed = { Color = Color3.fromRGB(255, 30, 30), Material = Enum.Material.Neon, Light = Color3.fromRGB(255, 50, 50) },
 	SootBrick = { Color = Color3.fromRGB(58, 42, 36), Material = Enum.Material.Brick },
 	Plaster = { Color = Color3.fromRGB(158, 148, 128), Material = Enum.Material.Concrete },
+	RoofTile = { Color = Color3.fromRGB(120, 64, 48), Material = Enum.Material.Slate },
 	Canvas = { Color = Color3.fromRGB(92, 97, 76), Material = Enum.Material.Fabric },
 	Mattress = { Color = Color3.fromRGB(140, 128, 108), Material = Enum.Material.Fabric },
 	Yellow = { Color = Color3.fromRGB(178, 152, 38), Material = Enum.Material.Metal },
