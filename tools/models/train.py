@@ -518,6 +518,66 @@ def rider(seated, at=Matrix.Identity(4)):
         o.matrix_world = at @ o.matrix_world
     return objs, at @ ut
 
+# The cloak is draped on the game's real player body (out/Skin_Conduit.blend from figure.py -- Conduit --blend; the
+# proxy rider above was the old, wider blocky body). "oldbody" on the command line drapes on the proxy instead.
+REAL = "oldbody" not in argv
+SKIN = os.path.join(OUT, "Skin_Conduit.blend")
+HOOD = dict(at=(0, 0.08, 1.42), scale=(0.86, 1.02, 0.98))
+if REAL:   # over the body's own hood: x +-0.58, y -0.43..0.59, z 4.83..6.0 (the torso centre is at 4.22)
+    HOOD = dict(at=(0, 0.06, 1.18), scale=(0.62, 0.62, 0.64))
+
+def rider_skin():
+    """The Conduit's skin meshes in their rest pose (standing, facing -Y, soles on z 0); the upper torso matrix is its
+    UpperTorso bone (the centre of the game's UpperTorso part, which the cloak is welded to)."""
+    assert os.path.exists(SKIN), "build it first: blender -b --python tools/models/figure.py -- Conduit --blend"
+    with bpy.data.libraries.load(SKIN) as (src, dst):
+        dst.objects = list(src.objects)
+    objs, ut = [], None
+    for o in dst.objects:
+        if o is None:
+            continue
+        if o.type == "ARMATURE":
+            b = o.data.bones.get("UpperTorso")
+            ut = Matrix.Translation(o.matrix_world @ b.head_local)
+            continue
+        if o.type != "MESH":
+            continue
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+        for m in list(o.modifiers):
+            o.modifiers.remove(m)
+        bpy.context.collection.objects.link(o)
+        objs.append(o)
+    assert ut is not None
+    # the cloth collides with one smooth shell round the whole body, not with its thin separate pieces (the solver
+    # lets cloth through thin, overlapping parts): the pieces joined, voxel remeshed, smoothed and pushed out a little
+    for o in objs:
+        o["visual"] = True
+    bpy.ops.object.select_all(action="DESELECT")
+    copies = []
+    for o in objs:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.collection.objects.link(c)
+        copies.append(c)
+    for c in copies:
+        c.select_set(True)
+    bpy.context.view_layer.objects.active = copies[0]
+    bpy.ops.object.join()
+    shell = bpy.context.active_object
+    shell.name = "BodyShell"
+    del shell["visual"]
+    rm = shell.modifiers.new("Remesh", "REMESH")
+    rm.mode, rm.voxel_size = "VOXEL", 0.07
+    sm = shell.modifiers.new("Smooth", "SMOOTH")
+    sm.factor, sm.iterations = 0.8, 6
+    dp = shell.modifiers.new("Push", "DISPLACE")
+    dp.strength, dp.mid_level = 0.05, 0.0
+    apply_mods(shell)
+    objs.append(shell)
+    return objs, ut
+
 def poncho_mesh(seg=64, rings=26, r_neck=0.6, r_out=3.9):
     """A closed circular poncho (a flat ring) and its pinned neck ring; laid flat at z 0 around the origin."""
     bm = bmesh.new()
@@ -541,18 +601,20 @@ def drape(seated):
     """Builds the rider and drops the poncho onto it with Blender's cloth solver; returns the cloth object
     expressed in the upper torso's frame (the game welds the cloak there), plus the hood."""
     reset()
-    objs, ut = rider(seated)
+    objs, ut = rider_skin() if (REAL and not seated) else rider(seated)
     if seated:
         seatg = G()
         seatg.box((2.0, 1.6, 0.2), T(0, 0.15, -0.49))       # the cushion under the hips (the rider's hip joint at 0)
         seatg.box((2.0, 0.25, 2.4), T(0, 0.85, 0.8) @ RX(12))
         objs.append(seatg.make("SeatProxy", "SeatShell", uv=False))
     for o in objs:
+        if o.get("visual"):
+            continue
         o.modifiers.new("Collision", "COLLISION")
         o.collision.thickness_outer = 0.06
         o.collision.cloth_friction = 8.0
-    bm, seg = poncho_mesh()
-    neck = ut @ Vector((0, 0, 0.75))
+    bm, seg = poncho_mesh(r_neck=0.46, r_out=3.6) if REAL else poncho_mesh()
+    neck = ut @ Vector((0, 0, 0.78 if REAL else 0.75))
     me = bpy.data.meshes.new("Poncho")
     # lay it as a cone over the shoulders so it starts close to its rest shape
     for v in bm.verts:
@@ -591,7 +653,7 @@ def drape(seated):
     bpy.context.collection.objects.link(out)
     out.matrix_world = cloth.matrix_world.copy()
     bpy.data.objects.remove(cloth)
-    for o in [o for o in objs if o.name.startswith("SeatProxy")]:
+    for o in [o for o in objs if o.name.startswith("SeatProxy") or o.name.startswith("BodyShell")]:
         bpy.data.objects.remove(o)
         objs.remove(o)
     return out, objs, ut
@@ -619,7 +681,7 @@ def make_hood(seated):
             v.co.y -= 0.12
         if y > 0.3:                                          # the cowl falls back behind the head
             v.co.z -= 0.25 * (y - 0.3) * (1 - z) * 0.5
-    bmesh.ops.transform(tmp, matrix=hd @ T(0, 0.08, 1.42) @ S(0.86, 1.02, 0.98), verts=tmp.verts)
+    bmesh.ops.transform(tmp, matrix=hd @ T(*HOOD["at"]) @ S(*HOOD["scale"]), verts=tmp.verts)
     hood._take(tmp)
     ob = hood.make("Hood", "Waxcloth", smooth=True, uv=False)
     uv_cyl(ob, TILE["Waxcloth"], 0.9)
@@ -698,7 +760,8 @@ def build_cloak():
             b = arm_data.edit_bones.new(f"R{r}C{c}")
             b.head, b.tail = p, p + Vector((0, 0, -0.25))
     b = arm_data.edit_bones.new("Hood")
-    b.head, b.tail = Vector((0, 0.08, 1.42)), Vector((0, 0.08, 1.9))
+    b.head = Vector(HOOD["at"])
+    b.tail = b.head + Vector((0, 0, 0.48))
     bpy.ops.object.mode_set(mode="OBJECT")
     cloth.parent = arm
     mod = cloth.modifiers.new("Rig", "ARMATURE")

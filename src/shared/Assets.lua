@@ -200,7 +200,7 @@ Assets.Skins = {
 
 -- The arrival (tools/models/station.py): the rider's cloak (origin = UpperTorso centre) and the train car shell.
 -- the poncho as one skinned mesh with a grid of bones that client/Cloth.lua simulates (tools/models/train.py build_cloak)
-Assets.Intro = { Cloak = 131482831788974 }
+Assets.Intro = { Cloak = 85056141806844 } -- draped on the current Conduit body (2026-12-10); was 131482831788974
 -- The gun parts library (tools/models/gunparts.py + gun_<platform>.py): every part of a hammer-fired pistol, a
 -- striker-fired pistol, a revolver and an AR-pattern rifle, combined into these guns. Each model is one MeshPart per
 -- moving group and material: Slide/Barrel/Frame/Hammer/Trigger/Grips/Magazine (+ Suppressor, Light, LightLens) for
