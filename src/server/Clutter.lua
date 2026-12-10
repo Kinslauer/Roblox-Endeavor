@@ -183,16 +183,22 @@ function Clutter.Wires(rng, parent)
 	local list, made = Clutter.Built, 0
 	Clutter.Built = {}
 	for i, ma in list do
-		local ca = ma:GetBoundingBox()
+		local ca, sa = ma:GetBoundingBox()
 		for j = i + 1, #list do
 			local mb = list[j]
-			local cb = mb:GetBoundingBox()
+			local cb, sb = mb:GetBoundingBox()
 			local d = cb.Position - ca.Position
 			local flat = Vector3.new(d.X, 0, d.Z)
-			if flat.Magnitude > C.Cables.Reach or rng:NextNumber() > C.Cables.Share then continue end
+			-- only the next building along a row or a column, across one street
+			local square = math.min(math.abs(flat.X), math.abs(flat.Z)) < C.Cables.Square
+			if not square or flat.Magnitude > C.Cables.Reach or rng:NextNumber() > C.Cables.Share then continue end
+			-- below the lower roof, measured from the ground
+			local ground = math.min(ca.Position.Y - sa.Y / 2, cb.Position.Y - sb.Y / 2)
+			local hi = math.min(C.Cables.Height[2], math.min(sa.Y, sb.Y) - 2)
+			if hi < C.Cables.Height[1] then continue end
 			local dir = flat.Unit
 			for _ = 1, rng:NextInteger(1, C.Cables.PerPair) do
-				local h = rng:NextNumber(C.Cables.Height[1], C.Cables.Height[2])
+				local h = ground + rng:NextNumber(C.Cables.Height[1], hi)
 				local side = dir:Cross(Vector3.yAxis) * rng:NextNumber(-6, 6)
 				local mid = Vector3.new(ca.Position.X, 0, ca.Position.Z):Lerp(Vector3.new(cb.Position.X, 0, cb.Position.Z), 0.5) + side
 				local params = RaycastParams.new()

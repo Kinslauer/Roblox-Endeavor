@@ -1285,7 +1285,7 @@ Config.Clutter = {
 	LightShare = 0.4,
 	LightRange = 14,
 	LightBrightness = 1.1,
-	Cables = { Reach = 80, Share = 0.55, PerPair = 3, Height = { 13, 26 }, Droop = { 0.04, 0.1 }, Width = 0.14, Color = Color3.fromRGB(16, 16, 18) },
+	Cables = { Reach = 150, Square = 12, Share = 0.6, PerPair = 3, Height = { 10, 26 }, Droop = { 0.04, 0.1 }, Width = 0.14, Color = Color3.fromRGB(16, 16, 18) },
 }
 
 return Config

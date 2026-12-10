@@ -3,7 +3,9 @@
 # the scanned MaterialVariant maps for that material by box projection (Roblox projects variants the same way on
 # MeshParts), and Surfaces with maps in tools/textures/out (Streetbill etc.) through the mesh's own UVs.
 # Run: blender -b --python tools/models/render_kit.py -- out.png [--az 0.6] [--el 0.3] [--day] [--w 1600 --h 900]
-#        [--gap 2] [--rows N] a.fbx b.fbx ...      (several files are laid out in a row, or in N rows)
+#        [--gap 2] [--rows N] [--exp 0] a.fbx b.fbx ...      (several files are laid out in a row, or in N rows)
+#        A file written "a.fbx@x,y,z,yaw" is placed instead: its bottom centre at (x, y, z) after a turn of yaw degrees;
+#        "a.fbx@x,y,z,yaw,w" puts its back (largest y) at y, for wall pieces. Then the camera looks at --look x,y,z.
 import bpy, sys, os, math, re
 from mathutils import Vector
 
@@ -11,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SCAN = os.path.join(ROOT, "tools", "textures", "out", "scan")
 TEX = os.path.join(ROOT, "tools", "textures", "out")
 argv = sys.argv[sys.argv.index("--") + 1:]
-opts = {"az": 0.6, "el": 0.28, "w": 1600, "h": 900, "gap": 2.0, "rows": 1, "samples": 48, "lens": 40}
+opts = {"exp": 0.0, "lx": None, "ly": None, "lz": None, "dist": 0.0, "az": 0.6, "el": 0.28, "w": 1600, "h": 900, "gap": 2.0, "rows": 1, "samples": 48, "lens": 40}
 files, out, day = [], None, False
 i = 0
 while i < len(argv):
@@ -50,7 +52,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 groups = []
 for f in files:
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=f, global_scale=100.0)
+    bpy.ops.import_scene.fbx(filepath=f.split("@")[0], global_scale=100.0)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True) if bpy.context.selected_objects else None
     groups.append([o for o in bpy.data.objects if o not in before and o.type == "MESH"])
 
@@ -129,11 +131,33 @@ for grp in groups:
         o.data.materials.clear()
         o.data.materials.append(make(mat))
 
+PLACE = []
+for f in files:
+    if "@" in f:
+        v = f.split("@", 1)[1].split(",")
+        PLACE.append((float(v[0]), float(v[1]), float(v[2]), float(v[3]), len(v) > 4))
+    else:
+        PLACE.append(None)
+for grp, pl in zip(groups, PLACE):
+    if pl is None:
+        continue
+    for o in grp:
+        o.rotation_euler.z += math.radians(pl[3])
+        o.location.rotate(__import__("mathutils").Euler((0, 0, math.radians(pl[3]))))
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(v) for o in grp for v in o.bound_box]
+    lo = Vector([min(p[k] for p in pts) for k in range(3)])
+    hi = Vector([max(p[k] for p in pts) for k in range(3)])
+    dy = (pl[1] - hi.y) if pl[4] else (pl[1] - (lo.y + hi.y) / 2)
+    for o in grp:
+        o.location += Vector((pl[0] - (lo.x + hi.x) / 2, dy, pl[2] - lo.z))
+groups_auto = [g for g, pl in zip(groups, PLACE) if pl is None]
+
 # lay the groups out in rows along X
 rows = max(1, int(opts["rows"]))
-per = math.ceil(len(groups) / rows)
+per = math.ceil(max(1, len(groups_auto)) / rows)
 x, row_y = 0.0, 0.0
-for gi, grp in enumerate(groups):
+for gi, grp in enumerate(groups_auto):
     if gi and gi % per == 0:
         x = 0.0
         row_y += 22
@@ -154,6 +178,7 @@ s.render.engine = "CYCLES"
 s.cycles.device, s.cycles.samples, s.cycles.use_denoising = "CPU", int(opts["samples"]), True
 s.render.resolution_x, s.render.resolution_y = int(opts["w"]), int(opts["h"])
 s.view_settings.view_transform, s.view_settings.look = "AgX", "AgX - Medium High Contrast"
+s.view_settings.exposure = opts["exp"]
 w = bpy.data.worlds.new("W")
 w.use_nodes = True
 bg = w.node_tree.nodes["Background"]
@@ -165,6 +190,8 @@ lo = Vector([min(p[k] for p in pts) for k in range(3)])
 hi = Vector([max(p[k] for p in pts) for k in range(3)])
 cen = (lo + hi) / 2
 ext = hi - lo
+if opts["lx"] is not None:
+    cen = Vector((opts["lx"], opts["ly"], opts["lz"]))
 bpy.ops.mesh.primitive_plane_add(size=max(ext.x, ext.y) * 6 + 40, location=(cen.x, cen.y, 0))
 g = bpy.context.object
 g.data.materials.append(make("Roof"))
@@ -178,6 +205,8 @@ aspect = opts["w"] / opts["h"]
 fov = 2 * math.atan(18 / opts["lens"])
 span = max(ext.x / aspect, ext.z, ext.y * 0.6)
 dist = (span * 0.62) / math.tan(fov / 2) + max(ext.y, 4) * 0.5
+if opts["dist"]:
+    dist = opts["dist"]
 print("EXT", tuple(round(v,2) for v in lo), tuple(round(v,2) for v in hi), "DIST", dist)
 cam.location = cen + d * dist
 cam.rotation_euler = (cen - cam.location).to_track_quat("-Z", "Y").to_euler()
