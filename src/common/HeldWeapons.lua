@@ -185,6 +185,18 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 	model:SetAttribute("WeaponId", weaponId)
 	model:SetAttribute("Build", build)
 	Assets.Dress(model)
+	if opts and opts.Finish then
+		-- a coloured finish (the street contract's carbine: Andy's reference clip): the gun's own metal and polymer
+		-- take it; the sight and the magazine stay black
+		for _, p in model:GetDescendants() do
+			if p:IsA("BasePart") and p:GetAttribute("Component") ~= "Optic" and not p.Name:find("^Magazine") then
+				local surface = p.Name:match("_(%w+)$")
+				if surface == "Gunmetal" or surface == "Polymer" then
+					Assets.Tint(p, opts.Finish)
+				end
+			end
+		end
+	end
 	local parts = {}
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then

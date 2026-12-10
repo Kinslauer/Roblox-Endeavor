@@ -16,6 +16,8 @@
 --     trigger; the off hand on a rifle's handguard, and on the magazine or the handle while the hands work the gun;
 --   * nothing held: half open, as an idle hand hangs.
 local Hands = {}
+-- set by client/ViewModel: bodies whose hands it draws itself
+Hands.Skip = nil :: ((Instance) -> boolean)?
 
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -287,7 +289,7 @@ local function scan()
 	local function consider(char)
 		local root = char:FindFirstChild("HumanoidRootPart")
 		local hum = char:FindFirstChildOfClass("Humanoid")
-		if root and hum and hum.Health > 0 and not char:GetAttribute("Hidden") then
+		if root and hum and hum.Health > 0 and not char:GetAttribute("Hidden") and not (Hands.Skip and Hands.Skip(char)) then
 			local d = (root.Position - eye).Magnitude
 			if d < C.Range then
 				table.insert(near, { Char = char, D = d })

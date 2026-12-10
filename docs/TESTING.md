@@ -1316,3 +1316,18 @@ dead cars in the Transit Hub.
 - [ ] Walk back to the barricade and hold X on the gap to leave into the Transit Hub.
 - [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
 - [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).
+
+## Endeavor: first person works, and the gun in view (2026-12-10, Endeavor v131)
+Your clip showed the mouse wheel giving Roblox's own close-up camera, with the body half see-through and the kit's
+plates in the view. Now the wheel goes into the game's own first person. With a gun out, a large gun is drawn in the
+view with gloved hands and grey sleeves. Quick test: F2, Go to, Street (it hands you the street carbine).
+- [ ] In third person, scroll the mouse wheel all the way in: you switch to first person (the same view as P). Scroll out once: you are back over the shoulder.
+- [ ] P still switches first person on and off.
+- [ ] In first person you see no part of your own body, coat, cloak, vest plates or stowed weapon. Only the arms that hold things.
+- [ ] With the street carbine out in first person: a big gun low on the right of the screen, black gloves on both hands, grey sleeves to the edge of the screen. The carbine is a dusty rose colour, with a short barrel, a suppressor and a box sight on top.
+- [ ] Hold right mouse: the gun comes up and you look through the box sight; a small red dot shows in its window.
+- [ ] Fire: the gun kicks up and back and settles. The tracer starts at the suppressor.
+- [ ] Turn quickly: the gun trails a little and catches up. Walk: it sways gently. Sprint: it tips down and to the side.
+- [ ] Reload (R): the gun dips and rolls and the left hand leaves for the magazine and comes back.
+- [ ] Take out the Whisper or another pistol in first person: it is drawn the same way, with both hands.
+- [ ] In third person, nothing changed: the carbine shows on your body with the same rose colour and box sight.

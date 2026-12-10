@@ -30,6 +30,7 @@ local Handling = {}
 -- client/Hands.lua); started from Handling.Init, reached by the main script through these fields
 Handling.GunFeel = require(script.Parent:WaitForChild("GunFeel"))
 Handling.Hands = require(script.Parent:WaitForChild("Hands"))
+Handling.ViewModel = require(script.Parent:WaitForChild("ViewModel"))
 Handling.Changed = nil -- set by the main script: called with "Stance" | "Aim" | "Cover" when the camera should be re-placed
 
 local opts = {}
@@ -459,6 +460,24 @@ function Handling.Init(options)
 	end)
 	if not okFeel then
 		warn("Handling: gun feel / hands did not start: " .. tostring(errFeel))
+	end
+	local okView, errView = pcall(function()
+		local VM = Handling.ViewModel
+		VM.Init({ Camera = camera, Player = player, Config = Config.ViewModel, Fingers = Config.WarMovement.Fingers,
+			FingersModule = require(Shared:WaitForChild("Fingers")), Hands = Handling.Hands, GunFeel = Handling.GunFeel,
+			Weapons = Weapons, GunParts = require(Shared:WaitForChild("GunParts")), Assets = require(Shared:WaitForChild("Assets")),
+			FirstPerson = function()
+				local fp = (opts :: any).FirstPerson
+				return fp ~= nil and fp() == true
+			end,
+			Aiming = function()
+				return aiming
+			end })
+		Handling.GunFeel.InView = VM.Shows
+		Handling.Hands.Skip = VM.Shows
+	end)
+	if not okView then
+		warn("Handling: the first-person gun did not start: " .. tostring(errView))
 	end
 	RunService.Heartbeat:Connect(function(dt)
 		-- C held: prone

@@ -12,6 +12,8 @@
 --     smoke leaves it, and each step of the hands has its own sound.
 -- Nothing is drawn or recorded: the moves are key poses joined by curves. Everything here is local to this client.
 local GunFeel = {}
+-- set by client/ViewModel: true while it draws this body's gun in the first-person view (the real gun is hidden)
+GunFeel.InView = nil :: ((Instance) -> boolean)?
 
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -599,6 +601,9 @@ function GunFeel.Shot(char)
 	local world = gunWorldOf(g)
 	if heard(world.Position) and not g.Shape.Manual then
 		Sounds.Play("ActionCycle", g.Primary, { Volume = 0.35, Pitch = (if g.Long then 0.9 else 1.15) * (0.95 + math.random() * 0.1) })
+	end
+	if GunFeel.InView and GunFeel.InView(char) then
+		return nil -- the first-person view draws this gun's flash at its own muzzle (client/ViewModel)
 	end
 	return flash(g, world)
 end

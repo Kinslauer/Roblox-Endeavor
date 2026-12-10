@@ -582,6 +582,52 @@ do
 	UIS.InputBegan:Fire({ KeyCode = "KeyCode.P", UserInputType = "UserInputType.Keyboard" }, false)
 	wait(0.8)
 	check("first person: back in third person the arm is handed back", not ArmIK.Active(char, "Right") and #M.errors == 0)
+	-- first person with a gun: the view model draws its own big gun with gloved hands; the body, its kit and the real
+	-- gun are hidden; the mouse wheel goes in and out of first person
+	do
+		local VM = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.ViewModel)
+		blade.Parent = nil
+		local hand = char:FindFirstChild("RightHand")
+		if not hand then
+			hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.Size = M.V3.new(0.4, 0.4, 0.4); hand.Parent = char
+		end
+		hand.CFrame = root.CFrame * M.CF.new(0.8, 0.6, -0.6)
+		held:SetAttribute("WeaponId", "CarbineSD")
+		char:SetAttribute("Weapon", "CarbineSD")
+		local function piece(name, size, at)
+			local p = M.newInstance("Part"); p.Name = name; p.Size = size; p.Transparency = 0; p.CFrame = hand.CFrame * M.CF.new(at); p.Parent = held
+			return p
+		end
+		local receiver = piece("Receiver_Gunmetal", M.V3.new(0.25, 0.5, 2), M.V3.new(0, 0.1, 0))
+		piece("Trigger_Gunmetal", M.V3.new(0.04, 0.1, 0.05), M.V3.new(0, -0.15, 0.2))
+		local optic = piece("Holo_Polymer", M.V3.new(0.2, 0.25, 0.35), M.V3.new(0, 0.45, 0.1)); optic:SetAttribute("Component", "Optic")
+		held.PrimaryPart = receiver
+		local grip = M.newInstance("Weld"); grip.Name = "Grip"; grip.Part0 = hand; grip.Part1 = receiver
+		grip.C0 = M.CF.new(); grip.C1 = M.CF.new(0, -0.1, 0); grip.Parent = receiver
+		local kit = M.newInstance("Folder"); kit.Name = "KitWorn"; kit.Parent = char
+		local plate = M.newInstance("Part"); plate.Name = "Plate"; plate.Parent = kit
+		root.AssemblyLinearVelocity = M.V3.new(0, 0, 0) -- standing still (no sprint lowering)
+		UIS.InputBegan:Fire({ KeyCode = "KeyCode.P", UserInputType = "UserInputType.Keyboard" }, false)
+		wait(0.6)
+		check("view gun: P with a gun out draws the gun in view", VM.Active())
+		check("view gun: the real gun is hidden, the copy is in the camera", receiver.LocalTransparencyModifier == 1
+			and workspace_:FindFirstChild("ViewGun", true) ~= nil)
+		check("view gun: worn kit is hidden in first person", plate.LocalTransparencyModifier == 1)
+		local copy = workspace_:FindFirstChild("ViewGun", true)
+		local rc = copy and copy:FindFirstChild("Receiver_Gunmetal")
+		local rel = rc and workspace_.CurrentCamera.CFrame:PointToObjectSpace(rc.CFrame.Position)
+		check("view gun: the gun sits ahead of the eye, low and to the right", rel ~= nil and rel.Z < -0.5 and rel.Z > -4
+			and rel.X > 0 and rel.X < 1.2 and rel.Y < 0 and rel.Y > -1.2)
+		local state = VM.State()
+		check("view gun: both sleeves and the sight's red dot are built", state and state.Sleeves == 2 and state.Dot ~= nil)
+		UIS.InputChanged:Fire({ UserInputType = "UserInputType.MouseWheel", Position = M.V3.new(0, 0, -1) }, false)
+		wait(0.6)
+		check("view gun: the wheel out leaves first person", not VM.Active() and #M.errors == 0)
+		kit:Destroy()
+		for _, k in held:GetChildren() do k:Destroy() end
+		blade.Parent = held
+		held:SetAttribute("WeaponId", "RebarBlade")
+	end
 	-- a flick of the mouse picks the cut
 	check("flick: no mouse move, no pick", StyleC.Flick() == nil)
 	StyleC.Moved({ X = -90, Y = 10 })

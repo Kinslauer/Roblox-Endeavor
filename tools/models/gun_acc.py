@@ -2,11 +2,12 @@
 #   Suppressor, Compensator: the origin is the start of the muzzle threads, the bore runs +Y.
 #   ScopePSO (side-rail 4x), ScopeColt (3x): the origin is under the mount, on the receiver's top.
 #   Foregrip: the origin is its top, under the handguard.
+#   HoloBox (a box holographic sight, 2026-12-10, after Andy's reference clip): the origin is under the mount.
 import math
 from gunparts import Part, platform, suppressor, T, RX, RY, RZ, I4
 
 VARIANTS = {"Suppressor": dict(kind="can"), "Compensator": dict(kind="comp"), "ScopePSO": dict(kind="scope", length=6.2, bell=0.62),
-            "ScopeColt": dict(kind="scope", length=5.4, bell=0.5, low=True), "Foregrip": dict(kind="grip")}
+            "ScopeColt": dict(kind="scope", length=5.4, bell=0.5, low=True), "Foregrip": dict(kind="grip"), "HoloBox": dict(kind="holo")}
 COMPONENTS = {"Acc": "Acc", "AccLens": "Acc"}
 
 def anchors(o):
@@ -42,6 +43,24 @@ def build(o):
         lens = Part("A3a", "Lens", "GlassDark", "AccLens", explode=(0, 0, 0), label="")
         lens.cyl(bell * 0.9, 0.05, (0, L / 2 - 0.05, up), seg=24)
         lens.cyl(bell * 0.8, 0.05, (0, -L / 2 + 0.05, up), seg=24)
+        return [body, lens]
+    if k == "holo":
+        # a box holographic sight: clamp, battery body, a hooded window with two panes, buttons on the back
+        body = Part("A5", "Holo", "Polymer", "Acc", explode=(0, 0, 0))
+        body.span((-0.5, -1.8, 0.0), (0.5, 1.6, 0.3), bev=0.04)                            # rail clamp
+        body.span((0.5, -0.6, 0.05), (0.72, 0.4, 0.28), bev=0.04)                          # throw lever
+        body.span((-0.82, -1.9, 0.3), (0.82, 1.7, 0.95), bev=0.12)                         # battery body
+        body.cyl(0.28, 0.5, (0.85, -0.3, 0.62), axis="X", seg=16)                          # battery cap
+        hood = (0.0, 0.25, 0.95 + 0.8)
+        body.box((1.86, 2.5, 1.6), hood, bev=0.14)                                          # the hood
+        body.box((1.5, 2.9, 1.24), (0.0, 0.25, hood[2] + 0.02), cut=True)                   # its window
+        body.span((-0.82, -1.9, 0.95), (0.82, -1.0, 1.3), bev=0.08)                         # rear deck
+        for x in (-0.3, 0.3):
+            body.span((x - 0.16, -1.98, 0.5), (x + 0.16, -1.88, 0.8), bev=0.03)              # buttons
+        body.span((-0.12, 0.9, hood[2] + 0.8), (0.12, 1.4, hood[2] + 0.9), bev=0.02)        # top ridge
+        lens = Part("A5a", "Lens", "GlassDark", "AccLens", explode=(0, 0, 0), label="")
+        lens.box((1.5, 0.05, 1.24), (0.0, 1.35, hood[2] + 0.02))
+        lens.box((1.5, 0.05, 1.24), (0.0, -0.85, hood[2] + 0.02))
         return [body, lens]
     p = Part("A4", "Foregrip", "Polymer", "Acc", explode=(0, 0, 0))
     p.span((-0.35, -0.7, -0.3), (0.35, 0.7, 0.0), bev=0.05)

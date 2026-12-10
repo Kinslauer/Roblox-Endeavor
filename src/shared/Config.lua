@@ -302,6 +302,8 @@ Config.Aim = {
 		Eye = Vector3.new(0, 0.82, -0.15), -- in the head, a little forward
 		SightAbove = 0.07, SightBack = 0, -- aiming: this far above the top of the gun
 		EyeRate = 14, -- how fast the eye goes between the two
+		ZoomIn = 1.2, -- the mouse wheel this close in is first person; the wheel back out sets the camera ZoomOut away
+		ZoomOut = 7,
 		-- a melee weapon at rest is held up in view: the hand from the right shoulder, and the way the weapon runs
 		Rest = { Hand = Vector3.new(-0.2, 0.45, -1.45), Blade = Vector3.new(-0.3, 0.85, -0.42), Fist = Vector3.new(0.45, 1.7, -1.2) },
 	},
@@ -1035,6 +1037,35 @@ Config.GunFeel = {
 }
 
 -- Jointed fingers on every body (client/Hands.lua; the finger rules are Config.WarMovement.Fingers)
+-- The gun in Endeavor's first-person view (client/ViewModel.lua; owner, 2026-12-10, after his reference clip of a
+-- night street shooter: a big gun low in the right of the frame, gloved hands, knit sleeves, a box sight at the eye).
+Config.ViewModel = {
+	Enabled = true,
+	-- Grip = the firing hand this far ahead of the eye when aimed; Hip = the move from there at the hip (camera
+	-- space: +X right, +Y up, +Z back toward the eye); HipRoll = degrees the gun leans at the hip
+	Rifle = { Grip = 0.95, Hip = Vector3.new(0.3, -0.36, 0.05), HipRoll = -6 },
+	Pistol = { Grip = 1.5, Hip = Vector3.new(0.22, -0.3, 0.3), HipRoll = -4 },
+	OpticEye = 0.64, -- the eye line through a sight on the rail: this share of its height up from its base
+	IronAbove = 0.01, -- with no sight: this far above the top of the gun
+	Reach = 1.35, -- the off hand at most this far ahead of the firing hand along a rifle
+	AimRate = 14, ReloadRate = 6, SprintRate = 8, SprintSpeed = 20,
+	Lag = { Frequency = 3.2, Damping = 0.62, Gain = 0.55, Hip = 5, Aim = 1.1 }, -- degrees the gun may trail a turn
+	Kick = {
+		Frequency = 7, Damping = 0.45, AimShare = 0.45, -- aimed, the kick is this much smaller
+		Rifle = { Rise = 160, Twist = 40, Roll = 60, Hop = 0.25, Back = 1.6 },
+		Pistol = { Rise = 320, Twist = 60, Roll = 90, Hop = 0.5, Back = 1.4 },
+	},
+	Bob = { Rate = 0.55, Side = 0.018, Up = 0.014, AimKeep = 0.8 },
+	Breath = 0.004,
+	Sprint = { Offset = Vector3.new(0.05, -0.12, 0.05), Pitch = -18, Yaw = 28 },
+	Reload = { Offset = Vector3.new(-0.05, -0.12, 0.05), Pitch = -8, Roll = 28, Hand = Vector3.new(0.05, -0.75, -0.4) },
+	Shoulder = { Right = Vector3.new(0.55, -0.95, 0.35), Left = Vector3.new(-0.55, -1.0, 0.25) }, -- out of the frame
+	GloveMaterial = "HideLeather", Glove = Color3.fromRGB(44, 44, 46),
+	Sleeve = Color3.fromRGB(86, 88, 92), -- grey knit
+	CuffLength = 0.12, CuffWidth = 0.15, Forearm = 0.95, SleeveWidth = 0.21,
+	Reticle = Color3.fromRGB(255, 40, 40), ReticleSize = 0.012,
+}
+
 Config.Hands = {
 	Enabled = true,
 	Range = 70, Max = 14, -- the nearest Max bodies within Range get them

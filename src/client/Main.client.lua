@@ -1626,49 +1626,111 @@ local function gunSight(char, root)
 	end
 	return Vector3.new(sumX / n, top + FP.SightAbove - FP.CameraBase, FP.SightBack)
 end
-RunService.RenderStepped:Connect(function(dt)
+-- What first person shows of the own body. With a gun out client/ViewModel draws the gun, gloved hands and sleeves
+-- in front of the eye, so the whole body and the gun in its hand are hidden; otherwise only the forearms, the hands
+-- and what they hold come back. Everything else the character carries (plate, pack, stowed weapon, cloak, worn
+-- gear, implants) stays hidden: before 2026-12-10 those filled the view. Bound after Roblox's camera, which also
+-- writes these values every frame.
+do
+local fpParts = { Char = nil, List = {}, At = 0 }
+local function fpShown(char, p, viewGun)
+	local inHeld, inSkin = false, false
+	local a = p.Parent
+	while a and a ~= char do
+		if a.Name == "HeldWeapon" then
+			inHeld = true
+		elseif a:IsA("Model") and (a.Name == "Skin" or a:GetAttribute("Kind") ~= nil) then
+			inSkin = true
+		end
+		a = a.Parent
+	end
+	if inHeld then
+		return not viewGun and not Handling.GunFeel.Hides(char, p)
+	end
+	if viewGun or p:GetAttribute("JointedHands") then
+		return false
+	end
+	if inSkin or p.Parent == char then
+		return p.Name ~= "HumanoidRootPart" and (p.Name:find("LowerArm") ~= nil or p.Name:find("Hand") ~= nil)
+	end
+	return false
+end
+RunService:BindToRenderStep("EndeavorFirstPerson", 201 --[[ just after the camera scripts (Camera = 200) ]], function(dt)
 	if not helmetcam then
 		fpEye = nil
+		fpParts.Char = nil
 		return
 	end
 	local char = player.Character
 	if not char then
 		return
 	end
+	local viewGun = Handling.ViewModel.Active()
 	local hum, root = char:FindFirstChildOfClass("Humanoid"), char:FindFirstChild("HumanoidRootPart")
 	if hum and root and not char:GetAttribute("Cutscene") then
 		local want = FP.Eye
-		if Handling.Aiming() and Handling.GunOut() then
+		if Handling.Aiming() and Handling.GunOut() and not viewGun then
 			want = gunSight(char, root) or want
 		end
 		fpEye = (fpEye or want):Lerp(want, 1 - math.exp(-dt * FP.EyeRate))
 		hum.CameraOffset = fpEye + Handling.Drop()
 	end
-	for _, p in char:GetChildren() do
-		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
-			p.LocalTransparencyModifier = if p.Name:find("LowerArm") or p.Name:find("Hand") then 0 else 1
-		elseif p:IsA("Accessory") then
-			local handle = p:FindFirstChild("Handle")
-			if handle then
-				handle.LocalTransparencyModifier = 1
-			end
-		elseif p.Name == "HeldWeapon" then
-			for _, m in p:GetDescendants() do
-				if m:IsA("BasePart") then
-					m.LocalTransparencyModifier = if Handling.GunFeel.Hides(char, m) then 1 else 0 -- (a magazine out of the gun stays out)
-				end
-			end
-		elseif p.Name == "Skin" then
-			-- the one-piece body: its forearm and hand pieces are separate meshes for exactly this
-			for _, m in p:GetChildren() do
-				if m:IsA("BasePart") then
-					-- (a hand mesh swapped for jointed fingers stays hidden: client/Hands draws those)
-					m.LocalTransparencyModifier = if m:GetAttribute("JointedHands") then 1 elseif m.Name:find("LowerArm") or m.Name:find("Hand") then 0 else 1
-				end
+	local now = os.clock()
+	if fpParts.Char ~= char or now - fpParts.At > 0.5 then
+		fpParts.Char, fpParts.At = char, now
+		table.clear(fpParts.List)
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") then
+				table.insert(fpParts.List, d)
 			end
 		end
 	end
+	for _, p in fpParts.List do
+		if p.Parent then
+			p.LocalTransparencyModifier = if fpShown(char, p, viewGun) then 0 else 1
+		end
+	end
 end)
+end
+-- Zooming all the way in with the mouse wheel is first person too (Andy, 2026-12-10: "The player first person
+-- doesnt work": the wheel took Roblox's own close camera, which left the body half see-through in the view); the
+-- wheel back out leaves it. P still toggles it.
+do
+	local outAt = 0
+	RunService:BindToRenderStep("EndeavorZoomIn", 202, function()
+		if helmetcam or os.clock() - outAt < 0.4 or Intro.Active() then
+			return
+		end
+		local char = player.Character
+		local cam = workspace.CurrentCamera
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		-- the focus is on the own body (the camera's subject) and the camera is right on it
+		local focus = cam and cam.Focus
+		if typeof(focus) ~= "CFrame" or typeof(cam.CFrame) ~= "CFrame" then
+			return
+		end
+		if root and not char:GetAttribute("Cutscene") and (focus.Position - root.Position).Magnitude < 8
+			and (focus.Position - cam.CFrame.Position).Magnitude < FP.ZoomIn then
+			setHelmetcam(true)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input, processed)
+		if processed or input.UserInputType ~= Enum.UserInputType.MouseWheel or not helmetcam or Handling.Sights() then
+			return
+		end
+		if input.Position.Z < 0 then
+			outAt = os.clock()
+			setHelmetcam(false)
+			task.defer(function()
+				local before = (player.CameraMinZoomDistance)
+				player.CameraMinZoomDistance = math.max(before, FP.ZoomOut)
+				task.delay(0.15, function()
+					player.CameraMinZoomDistance = before
+				end)
+			end)
+		end
+	end)
+end
 
 Stealth.Init(gui)
 Intro.Init({ Hud = gui, SetFirstPerson = setHelmetcam })
@@ -2660,7 +2722,11 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
 			if quiet then
 				okFeel, real = pcall(Handling.GunFeel.Shot, a)
 			end
-			if okFeel and typeof(real) == "Vector3" then
+			local own = quiet and a == player.Character and Handling.ViewModel.Active()
+			if own then
+				Handling.ViewModel.Kick(c >= 100)
+				muzzle = Handling.ViewModel.Muzzle() or muzzle -- the round leaves the gun in the view
+			elseif okFeel and typeof(real) == "Vector3" then
 				muzzle = real
 			elseif held and held:IsA("Model") then
 				muzzle = held:GetPivot().Position + from.CFrame.LookVector * (if c >= 100 then 2.2 else 1.1) + Vector3.new(0, 0.15, 0) -- a long gun's muzzle is further out

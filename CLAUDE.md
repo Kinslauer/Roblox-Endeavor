@@ -949,7 +949,30 @@ Client tab screenshot, because Andy cannot read logs another way.
   Config.Street.Bounds) holds a night-after-rain sky. Dev: F2 Go to "Street". Not done: the holo sight (needs a
   Blender part in gun_acc.py), layered suppressed gun sound, the stills-and-fps step rhythm of the prompt can only be
   finished with Andy's Shift+F5 numbers. Tests: "street:" in scenario.lua, "lowlight:" in client.lua.
+- First person and the gun in view (owner, 2026-12-10, of a clip and a reference GIF: "The player first person
+  doesnt work, and i'd like the weapon and firstperson models to look like the ones from the gif"; the GIF is a
+  reference for the look only). Andy's clip: the mouse wheel gave Roblox's own close camera (body half see-through,
+  KitWorn plates filling the view); our first person (P) was never on. Main: the first-person transparency loop is a
+  BindToRenderStep at 201 (after Roblox's camera scripts at 200, which also write LocalTransparencyModifier) and hides
+  everything of the own body but LowerArm/Hand pieces (KitWorn, stowed weapon, cloak, worn gear too); the wheel in
+  (camera focus within Config.Aim.FirstPerson.ZoomIn of the camera, focus on the own root) calls setHelmetcam(true),
+  the wheel out while in it leaves and pushes the zoom to ZoomOut. Use numbers for render priorities (the mock has
+  no Enum.RenderPriority values). `src/client/ViewModel.lua` (Config.ViewModel; started in Handling.Init, reached as
+  `Handling.ViewModel`): in first person with a gun out, a local anchored copy of the HeldWeapon ("ViewGun" in the
+  camera) is placed each frame (render step 203) from the camera: aimed, the sight line (an Optic component's window
+  at OpticEye of its height, else the gun's top) runs through the eye and the firing hand sits Grip ahead; Hip/HipRoll
+  at the hip; springs for turn lag and kick, bob, breath, sprint and reload poses. Every copy piece follows its real
+  piece in the frame hand*Grip.C0 (so GunFeel's slide, carrier and magazine moves show). Gloved hands from
+  ReplicatedStorage.ViewHands (HideLeather pieces, tinted Glove) posed by shared/Fingers and client/Hands holds, sleeves
+  are cylinders to points below the screen (Shoulder), a Neon dot in the sight shows when aimed. GunFeel.InView /
+  Hands.Skip = ViewModel.Shows (no flash on the hidden real gun; no jointed hands on the own body); Main's "Bolt"
+  starts the own tracer at ViewModel.Muzzle() and kicks it. Holo sight: gun_acc.py variant HoloBox ->
+  GunParts.Accessories.Holo (Optic). Weapons Model `Finish` (Color3) tints a gun's Gunmetal/Polymer pieces
+  (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, dusty rose.
+  Tests: "view gun:" in client.lua. Unseen in game: all of it; the sizes and hip place are first guesses.
 ## State (2026-11-13)
+- Endeavor v131 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block
+  above). Awaits Andy: docs/TESTING.md "Endeavor: first person works, and the gun in view".
 - Endeavor v130 (2026-12-10): the lift street (block above). Awaits Andy: docs/TESTING.md "Endeavor: the lift street".
 - Endeavor v129 + Front v50 (2026-11-24): saves on ProfileStore (same DataStore) and tools/check.sh before every
   publish. Real servers: Endeavor start 12.8s, Front 8.3s, 0 warnings; a save written by ProfileService loads in

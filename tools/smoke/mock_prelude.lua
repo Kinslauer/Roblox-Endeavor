@@ -240,6 +240,9 @@ function methods.Emit(self, n) rawset(self, "_emitted", (rawget(self, "_emitted"
 function methods.Cancel(self) end
 function methods.Kick(self, msg) print("!! KICKED: " .. tostring(msg)) end
 function methods.Reconcile() end
+function methods.BulkMoveTo(self, parts, cframes, mode)
+	for i, p in parts do p.CFrame = cframes[i] end
+end
 function methods.GetPartBoundsInRadius(self, origin, radius, params)
 	local out, list = {}, (params and params.FilterDescendantsInstances) or {}
 	local include = params and params.FilterType == "RaycastFilterType.Include"
