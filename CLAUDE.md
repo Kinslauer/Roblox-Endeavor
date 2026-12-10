@@ -971,7 +971,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, dusty rose.
   Tests: "view gun:" in client.lua. Unseen in game: all of it; the sizes and hip place are first guesses.
 ## State (2026-11-13)
-- Endeavor v131 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block
+- Endeavor v133 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block
   above). Awaits Andy: docs/TESTING.md "Endeavor: first person works, and the gun in view".
 - Endeavor v130 (2026-12-10): the lift street (block above). Awaits Andy: docs/TESTING.md "Endeavor: the lift street".
 - Endeavor v129 + Front v50 (2026-11-24): saves on ProfileStore (same DataStore) and tools/check.sh before every

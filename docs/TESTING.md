@@ -1317,7 +1317,7 @@ dead cars in the Transit Hub.
 - [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
 - [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).
 
-## Endeavor: first person works, and the gun in view (2026-12-10, Endeavor v131)
+## Endeavor: first person works, and the gun in view (2026-12-10, Endeavor v133)
 Your clip showed the mouse wheel giving Roblox's own close-up camera, with the body half see-through and the kit's
 plates in the view. Now the wheel goes into the game's own first person. With a gun out, a large gun is drawn in the
 view with gloved hands and grey sleeves. Quick test: F2, Go to, Street (it hands you the street carbine).
