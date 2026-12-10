@@ -74,6 +74,15 @@ Sounds.Ids = {
 	ActionCycle = 119088797314767,
 	MagDrop = 78583750656351,
 	ShotTail = 109974518335465,
+	-- the lift street (tools/sounds/street.py): a round's impact per surface, near misses, radios, the low-light eye
+	ImpactConcrete = 94754745294472,
+	ImpactMetal = 119418522132847,
+	ImpactWood = 71591406522790,
+	ImpactWater = 120270873096946,
+	BulletCrack = 139323087330309,
+	RadioSquelch = 75037539897664,
+	OpticOn = 137213183713964,
+	OpticOff = 95931614912966,
 }
 
 -- Per-sound defaults: Volume, Range (RollOffMaxDistance), Pitch jitter
@@ -118,6 +127,14 @@ Sounds.Defaults = {
 	ActionCycle = { Volume = 0.35, Range = 25, Jitter = 0.08 },
 	MagDrop = { Volume = 0.7, Range = 35, Jitter = 0.1 },
 	ShotTail = { Volume = 0.55, Range = 600, Jitter = 0.1 },
+	ImpactConcrete = { Volume = 0.55, Range = 70, Jitter = 0.15 },
+	ImpactMetal = { Volume = 0.6, Range = 80, Jitter = 0.12 },
+	ImpactWood = { Volume = 0.55, Range = 60, Jitter = 0.15 },
+	ImpactWater = { Volume = 0.5, Range = 50, Jitter = 0.15 },
+	BulletCrack = { Volume = 0.75, Range = 40, Jitter = 0.1 },
+	RadioSquelch = { Volume = 0.45, Range = 45, Jitter = 0.05 },
+	OpticOn = { Volume = 0.35, Range = 10 },
+	OpticOff = { Volume = 0.3, Range = 10 },
 	BarkBruteAlert = { Volume = 0.9, Range = 90, Jitter = 0.08 },
 	BarkBruteAttack = { Volume = 0.9, Range = 90, Jitter = 0.08 },
 	BarkBruteDeath = { Volume = 0.9, Range = 90, Jitter = 0.08 },

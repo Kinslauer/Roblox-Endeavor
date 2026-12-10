@@ -764,6 +764,35 @@ do
 	wait(0.3)
 	check("lowlight: U again turns it off", not LowLightC.On() and #M.errors == 0)
 	char:SetAttribute("Cyber_Eyes", nil)
+	-- where a round lands: the surface decides what it throws, a hole stays, a near miss cracks past
+	do
+		local ImpactsC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Impacts)
+		local Enum = M.mockEnv.Enum
+		local function slab(material, at, attrs)
+			local p = M.newInstance("Part")
+			p.Name = "ImpactSlab"
+			p.Anchored, p.CanCollide = true, true
+			p.Size = M.V3.new(10, 1, 10)
+			p.CFrame = M.CF.new(at)
+			p.Material = material
+			for k, v in attrs or {} do p:SetAttribute(k, v) end
+			p.Parent = workspace_
+			return p
+		end
+		local steel = slab(Enum.Material.Metal, M.V3.new(400, 0, 400))
+		local stone = slab(Enum.Material.Concrete, M.V3.new(430, 0, 400))
+		local car = slab(Enum.Material.SmoothPlastic, M.V3.new(460, 0, 400), { Surface = "Metal" })
+		check("impacts: concrete is stone, steel is metal, a car body marked Metal is metal", ImpactsC.KindOf(stone) == "Stone" and ImpactsC.KindOf(steel) == "Metal" and ImpactsC.KindOf(car) == "Metal")
+		local holes = ImpactsC.Holes()
+		local up = M.V3.new(0, 1, 0)
+		local k1 = ImpactsC.Land(steel, M.V3.new(400, 0.5, 400), up)
+		local k2 = ImpactsC.Land(stone, M.V3.new(430, 0.5, 400), up)
+		ImpactsC.Round(nil, M.V3.new(400, 10, 400), M.V3.new(400, 0.5, 400), 120) -- the ray finds nothing in the mock: no harm
+		check("impacts: a round on steel sparks, on concrete it dusts, and each leaves a hole", k1 == "Metal" and k2 == "Stone" and ImpactsC.Holes() == holes + 2)
+		check("impacts: a puddle is water", ImpactsC.KindOf(slab(Enum.Material.Glass, M.V3.new(490, 0, 400), { Puddle = true })) == "Water")
+		check("impacts: the distance from a point to a round's line", math.abs(ImpactsC.SegDistance(M.V3.new(0, 3, 0), M.V3.new(-10, 0, 0), M.V3.new(10, 0, 0)) - 3) < 1e-6)
+		check("impacts: no errors", #M.errors == 0)
+	end
 end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

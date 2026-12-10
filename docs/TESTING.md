@@ -1317,6 +1317,19 @@ dead cars in the Transit Hub.
 - [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
 - [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).
 
+## Endeavor: the lift street, polished (2026-12-10)
+Your pick on the card: "More polish on this one". Smarter sentries, rounds that land differently on every surface,
+rain on the street, and a night view that switches on like a machine. Quick way in: F2, Go to, Street.
+- [ ] Shoot a wall: grey dust and stone chips fly, and a small dark hole stays for about a minute and a half.
+- [ ] Shoot a car body or a lamp post: bright sparks and a metal ping. Shoot a wooden crate or door: splinters and a knock.
+- [ ] Shoot a puddle: a spray of water and a splash sound.
+- [ ] Get shot at: a round that passes close to your head makes a sharp crack and jolts the view a little.
+- [ ] Hit a sentry who is shooting at you: he ducks behind cover for a second, and you hear a radio squelch from him.
+- [ ] Duck behind a car while a sentry has you: he keeps firing a few bursts into where you were for a couple of seconds.
+- [ ] Sentries' radios also squelch when they reload and when one goes wide to flank you.
+- [ ] In the rain, rings spread on the puddles around you and drops bounce off the road.
+- [ ] Press U with the low-light optic: the view flares white and settles into green over half a second, with a rising whine. U again: a falling whine.
+
 ## Endeavor: first person works, and the gun in view (2026-12-10, Endeavor v133)
 Your clip showed the mouse wheel giving Roblox's own close-up camera, with the body half see-through and the kit's
 plates in the view. Now the wheel goes into the game's own first person. With a gun out, a large gun is drawn in the

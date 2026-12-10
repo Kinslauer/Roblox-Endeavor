@@ -92,7 +92,16 @@ Config.Street = {
 		Peek = 4.4, Low = 1.0, -- eye heights at a cover point: shooting over it, and hidden behind it
 		Flank = 0.35, -- share of gunners who go wide of the rest
 		LosLost = 2.5, -- seconds without a line before he moves
+		-- lost the line but at his spot: bursts into where you were last seen, to keep your head down
+		Suppress = { Seconds = 2.4, Extra = 5, Pause = { 1.1, 2.0 } },
+		-- hit: he ducks to a spot you cannot see for a moment, and his aim opens up again a little
+		Flinch = { Seconds = 1.3, Reopen = 0.35 },
+		RadioEvery = 4, -- seconds between one sentry's radio calls (reloading, going wide, hit)
 	},
+	-- a round landing anywhere (client/Impacts): per surface, holes that stay a while, a crack when it passes close
+	Impacts = { HoleLife = 90, HoleCap = 160, NearMiss = 5, NearShake = 0.08 },
+	-- rain on the street (client/Impacts Wet): rings on the puddles round you, drops bouncing off the road
+	Wet = { Radius = 55, Ripples = 26, Splashes = 30 },
 }
 
 Config.Stealth = {

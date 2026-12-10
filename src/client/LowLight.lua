@@ -27,6 +27,8 @@ local saved -- Lighting values to put back
 local grade, bloom, grain, vignette
 local lines = {}
 local layer
+local bootAt = -math.huge -- when the eye last switched on: it flares and settles over BOOT seconds
+local BOOT = 0.45
 
 local LOOK = {
 	Ambient = Color3.fromRGB(70, 96, 74),
@@ -108,6 +110,7 @@ function LowLight.Set(want)
 		grade.TintColor, grade.Saturation, grade.Contrast, grade.Brightness = LOOK.Tint, LOOK.Saturation, LOOK.Contrast, LOOK.Brightness
 		bloom.Intensity, bloom.Size, bloom.Threshold = LOOK.Bloom.Intensity, LOOK.Bloom.Size, LOOK.Bloom.Threshold
 		apply()
+		bootAt = os.clock()
 	else
 		if saved then
 			Lighting.ExposureCompensation = saved.Exposure
@@ -122,7 +125,7 @@ function LowLight.Set(want)
 	grade.Enabled, bloom.Enabled, grain.Visible = on, on, on
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	if root then Sounds.Play("DryClick", root, { Pitch = if on then 2.2 else 1.7, Volume = 0.35 }) end
+	if root then Sounds.Play(if on then "OpticOn" else "OpticOff", root) end
 	return on
 end
 
@@ -226,12 +229,17 @@ function LowLight.Start(gui)
 			return
 		end
 		apply() -- the air blends Lighting too: the eye holds its own over it
+		-- switching on: the gain overshoots white and settles, the noise is heavy until it does
+		local boot = math.clamp((os.clock() - bootAt) / BOOT, 0, 1)
+		local flare = (1 - boot) ^ 2
+		grade.Brightness = LOOK.Brightness + flare * 0.55
+		grade.Contrast = LOOK.Contrast - flare * 0.25
 		acc += dt
 		if acc >= 0.045 then
 			acc = 0
 			for _, l in lines do
 				l.Position = UDim2.new(0, 0, math.random(), 0)
-				l.BackgroundTransparency = 0.72 + math.random() * 0.26
+				l.BackgroundTransparency = 0.72 + math.random() * 0.26 - flare * 0.5
 			end
 		end
 	end)

@@ -2798,6 +2798,26 @@ do
 	end
 	spread.Start, spread.Min = s0, s1
 	check("street: an alerted sentry fights with his gun: rounds leave it and find you", gs ~= nil and gs.mag < SC.Gunner.Guns[gs.weaponId].Mag and hurt)
+	-- hit, he ducks out of the line for a moment and calls it in over the radio
+	do
+		local logged = #M.FireLog
+		gs.radioAt = nil
+		shooter.Humanoid:TakeDamage(5)
+		run(0.3)
+		local radioed = false
+		for i = logged + 1, #M.FireLog do
+			local e = M.FireLog[i]
+			if e[1] == "World" and e[3] == "Radio" and e[4] == shooter then radioed = true end
+		end
+		local magAt = gs.mag
+		run(0.4)
+		check("street: a sentry who is hit ducks out of the line and holds his fire a moment", gs.flinchUntil > 0 and gs.mag == magAt)
+		check("street: ...and his radio squelches", radioed)
+		-- lost the line just now, at his spot: rounds into where you were last seen
+		gs.flinchUntil = 0
+		local sees = gs.seenAt
+		check("street: he remembers where he last saw you", sees ~= nil and gs.seenAim ~= nil)
+	end
 	-- stand every sentry down far up the street so nothing shoots during the next checks
 	Stealth.Reset(lv.Model)
 	for _, m in lv.Guards do

@@ -10,6 +10,10 @@
 --     A fresh spot every CoverEvery seconds, or when the line has been lost for LosLost.
 --   * at the spot, with a line: bursts (Burst rounds, Interval apart, then a Pause). The spread starts wide and
 --     closes the longer he has had you (Spread.Settle), and opens again while you run.
+--   * at the spot, the line just lost (Suppress.Seconds): bursts into where you were last seen, wider and slower,
+--     to keep your head down behind the car.
+--   * hit: he ducks to a spot you cannot see for Flinch.Seconds, and his aim opens up again by Flinch.Reopen.
+--   * a radio squelch (World "Radio") when he reloads, goes wide or is hit, at most every RadioEvery seconds.
 -- A round is a raycast from the gun: "Bolt" for every client (tracer, flash, impact), Combat.Shot (lights go out,
 -- the street hears it), and Combat.Damage on a body with a WoundKind "Bullet" at the point it struck. The struck
 -- player's screen is told where it came from (World "Struck").
@@ -101,6 +105,12 @@ local function pickCover(g, target, wantHidden)
 	return best
 end
 
+local function radio(g, now)
+	if now - (g.radioAt or -math.huge) < G.RadioEvery then return end
+	g.radioAt = now
+	Remotes.World:FireAllClients("Radio", g.model)
+end
+
 local function face(g, position)
 	local flat = Vector3.new(position.X, g.root.Position.Y, position.Z)
 	if (flat - g.root.Position).Magnitude > 0.5 then g.model:PivotTo(CFrame.lookAt(g.root.Position, flat)) end
@@ -173,6 +183,11 @@ function Gunners.Arm(model, opts)
 		engagedAt = nil,
 		lostAt = nil,
 		target = nil,
+		seenAim = nil, -- where the target was when last seen, and when
+		seenAt = nil,
+		flinchUntil = 0,
+		hit = false,
+		health = hum.Health,
 	}
 	all[model] = g
 	model:SetAttribute("Gunner", gunName)
@@ -184,6 +199,11 @@ function Gunners.Arm(model, opts)
 		release(model)
 		all[model] = nil
 	end)
+	hum.HealthChanged:Connect(function(health)
+		-- only a wound taken in a fight (his health is set when he is made, and topped up after the hour)
+		if g.target and health < g.health - 0.5 and health > 0 then g.hit = true end
+		g.health = health
+	end)
 
 	return function(target, _dist, now)
 		if not all[model] or hum.Health <= 0 then return false end
@@ -191,10 +211,37 @@ function Gunners.Arm(model, opts)
 		if not aim then return false end
 		if target ~= g.target then
 			g.target, g.engagedAt, g.cover, g.coverUntil = target, now, nil, 0
+			g.seenAim, g.seenAt = nil, nil
 			release(model)
 		end
 		local eye = root.Position + Vector3.new(0, 1.5, 0)
 		local sees = lineClear(model, eye, aim, target)
+		if sees then
+			g.seenAim, g.seenAt = aim, now
+		end
+		-- hit: duck out of the line for a moment
+		if g.hit then
+			g.hit = false
+			if g.reloadUntil <= 0 then
+				g.flinchUntil = now + G.Flinch.Seconds
+				release(model)
+				g.cover = pickCover(g, target, true)
+				if g.cover then claimed[g.cover] = model end
+				g.coverUntil = 0
+				local held = now - (g.engagedAt or now)
+				g.engagedAt = (g.engagedAt or now) + held * G.Flinch.Reopen
+				g.burst = 0
+				radio(g, now)
+			end
+		end
+		if now < g.flinchUntil then
+			if g.cover and (g.cover - root.Position).Magnitude > 2.5 then
+				hum:MoveTo(g.cover)
+			else
+				hum:MoveTo(root.Position)
+			end
+			return true
+		end
 		-- reloading: from where he cannot be seen
 		if g.reloadUntil > 0 then
 			if now >= g.reloadUntil then
@@ -210,6 +257,7 @@ function Gunners.Arm(model, opts)
 		if g.mag <= 0 then
 			g.reloadUntil = now + g.gun.Reload
 			model:SetAttribute("Reloading", true)
+			radio(g, now)
 			release(model)
 			g.cover = pickCover(g, target, true)
 			if g.cover then
@@ -229,7 +277,10 @@ function Gunners.Arm(model, opts)
 			g.cover = pickCover(g, target, false)
 			g.coverUntil = now + rnd(G.CoverEvery)
 			g.lostAt = nil
-			if g.cover then claimed[g.cover] = model end
+			if g.cover then
+				claimed[g.cover] = model
+				if g.flanker then radio(g, now) end
+			end
 		end
 		local moving = false
 		if g.cover and (g.cover - root.Position).Magnitude > 2.5 then
@@ -261,6 +312,15 @@ function Gunners.Arm(model, opts)
 			if g.burst <= 0 then g.burst = math.floor(rnd(g.gun.Burst) + 0.5) end
 			g.burst -= 1
 			g.nextShot = now + (if g.burst > 0 then g.gun.Interval else rnd(g.gun.Pause))
+		elseif not sees and not moving and g.seenAt and now - g.seenAt <= G.Suppress.Seconds and now >= g.nextShot and g.seenAim then
+			-- the line is gone, he is at his spot: keep the head behind that car down
+			face(g, g.seenAim)
+			local S = G.Spread
+			Gunners.Fire(model, g.seenAim, S.Min + G.Suppress.Extra)
+			g.mag -= 1
+			if g.burst <= 0 then g.burst = math.floor(rnd(g.gun.Burst) + 0.5) end
+			g.burst -= 1
+			g.nextShot = now + (if g.burst > 0 then g.gun.Interval * 1.4 else rnd(G.Suppress.Pause))
 		end
 		return true
 	end

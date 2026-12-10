@@ -80,6 +80,7 @@ require(script.Parent:WaitForChild("Make")).Start() -- round 7: K held fires the
 require(script.Parent:WaitForChild("Limbs")).Start() -- limbs that break and come off: blood, the reaction, the limp
 require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the core's active; the open book vow
 require(script.Parent:WaitForChild("LowLight")).Start(gui) -- the lift street: the low-light eye on U, the hit arrow, the kill mark
+require(script.Parent:WaitForChild("Impacts")).Start() -- where rounds land (per surface, holes, near misses), rain on the street
 
 -- A safety net for everything built outside panel/addRow: buttons get the theme's shape, font and a hover;
 -- opaque boxes get rounded corners. Callers' colours are kept.
@@ -2862,7 +2863,11 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 					TweenService:Create(flash, TweenInfo.new(0.07), { Transparency = 1, Size = Vector3.new(0.9, 0.9, 0.9) }):Play()
 					Debris:AddItem(flash, 0.08)
 				end
-				sparks(b, { Count = 7, Color = Color3.fromRGB(255, 220, 170), Size = 0.2, Speed = 10, Life = 0.25 })
+				-- where it landed: dust, sparks, splinters or spray by the surface, a hole, a crack past your head
+				local okImpact, landed = pcall(require(script.Parent.Impacts).Round, a, muzzle, b, c)
+				if not okImpact or landed == nil then
+					sparks(b, { Count = 7, Color = Color3.fromRGB(255, 220, 170), Size = 0.2, Speed = 10, Life = 0.25 })
+				end
 				-- a suppressed .22 coughs, a pistol cracks, a rifle booms; far off only the distant report carries, and a
 				-- loud shot has the city's answer after it
 				local GF = Config.GunFeel

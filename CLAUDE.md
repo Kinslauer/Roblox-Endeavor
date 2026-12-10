@@ -991,6 +991,17 @@ Client tab screenshot, because Andy cannot read logs another way.
   Config.Street.Bounds) holds a night-after-rain sky. Dev: F2 Go to "Street". Not done: the holo sight (needs a
   Blender part in gun_acc.py), layered suppressed gun sound, the stills-and-fps step rhythm of the prompt can only be
   finished with Andy's Shift+F5 numbers. Tests: "street:" in scenario.lua, "lowlight:" in client.lua.
+  Polish (owner, 2026-12-10, "More polish on this one" on a card): Gunners `Suppress` (line just lost, at his spot:
+  bursts into `seenAim`), `Flinch` (a wound taken in a fight -> hidden cover, aim reopens by Reopen), `radio()` ->
+  World "Radio"(model) on reload / flank / hit, RadioEvery apart. `src/client/Impacts.lua` (Start from Main;
+  Config.Street.Impacts / Wet): `Round(shooter, muzzle, hitAt, noise)` from Main's "Bolt" (replaces the plain sparks)
+  -> `Land(part, position, normal)` by kind (attribute `Surface` Metal/Rubber, `Puddle`, else Material: Stone, Metal,
+  Wood, Water, Glass, Soft): burst, chips, holes (HoleLife, HoleCap, folder workspace.RoundMarks), sound; near miss
+  within NearMiss of the camera -> BulletCrack + small view jolt; `Wet(dt)` while Air is "Street": puddle ripples and
+  road splashes. LowLight: OpticOn/OpticOff and a 0.45 s flare on switching on. Sounds tools/sounds/street.py
+  (Pedalboard street echo): ImpactConcrete/Metal/Wood/Water, BulletCrack, RadioSquelch, OpticOn/Off. The mock's
+  Raycast only hits characters, so tests call Impacts.Land directly. Tests: "street:" (flinch, radio, last seen) in
+  scenario.lua, "impacts:" in client.lua.
 - First person and the gun in view (owner, 2026-12-10, of a clip and a reference GIF: "The player first person
   doesnt work, and i'd like the weapon and firstperson models to look like the ones from the gif"; the GIF is a
   reference for the look only). Andy's clip: the mouse wheel gave Roblox's own close camera (body half see-through,
