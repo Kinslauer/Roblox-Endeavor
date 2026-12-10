@@ -1029,8 +1029,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
-- Endeavor vNEXT + Front vNEXTF (2026-12-10): scanned gun metal, gun plastic and armour plate (block "Real lighting
-  and scanned materials", round 10). Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned gun metal and plate".
+- Endeavor v140 + Front v53 (2026-12-10): scanned gun metal, gun plastic and armour plate (block "Real lighting
+  and scanned materials", round 10). Real servers: Endeavor 9.6s, Front 4.8s, 0 warnings; live Assets loads all three.
+  Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned gun metal and plate".
 - Endeavor v139 + Front v52 (2026-12-10): scanned cloth and leather on every body (block "Real lighting and
   scanned materials", round 9). Real servers: Endeavor start 7.4s, Front 4.9s, 0 warnings; the live game loads all
   four new swatches. Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned cloth and leather on the bodies".
