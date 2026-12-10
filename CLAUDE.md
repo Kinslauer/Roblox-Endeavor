@@ -1036,7 +1036,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   waits up to 8 s for ReplicatedStorage.IntroKit under the title card, uses the body's own StowedWeapon instead of
   the kit's back piece when it has one, and a render step "IntroKeep" (priority 2100, after Roblox's camera,
   GunFeel, first person and ViewModel) keeps HeldWeapon hidden until the draw and StowedWeapon/KitWorn/Worn_* hidden
-  until the cloak goes.
+  until the cloak goes. The cloak is now draped on the real Conduit skin (train.py `rider_skin`: out/Skin_Conduit.blend from
+  `figure.py -- Conduit --blend`, one voxel-remeshed shell as the cloth collider; `oldbody` drapes on the old proxy);
+  Assets.Intro.Cloak 85056141806844. Rebuild it whenever the Conduit body changes.
 - Real lighting and scanned materials (realistic pass round 8; owner, 2026-12-10, of an Unreal 5.8 build made from
   the same street prompt: "start that", i.e. Unreal-quality textures, models, animation and Roblox lighting pushed as
   far as it goes). Found: neither project file set Lighting, so the live places ran Roblox's class defaults
