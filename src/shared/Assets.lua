@@ -387,13 +387,13 @@ Assets.Frontier = {
 -- falls back to parts): reference sizes stack 120 tall, tank r 12, cooling tower 100, pylon 60, furnace 70,
 -- junk pile 50 across, giant tree ~80.
 Assets.Industry = {
-	Smokestack = 73312579286374,
-	Tank = 91873180896771,
-	CoolingTower = 118993071636663,
-	Pylon = 111982823458563,
-	BlastFurnace = 124966171523141,
-	JunkPile = 111373200463571,
-	GiantTree = 70596173999727,
+	Smokestack = 91996696462457,
+	Tank = 94737113348664,
+	CoolingTower = 120574514699824,
+	Pylon = 103018100926114,
+	BlastFurnace = 139847981405246,
+	JunkPile = 134638718630153,
+	GiantTree = 73270702440116,
 }
 
 Assets.Loot = {

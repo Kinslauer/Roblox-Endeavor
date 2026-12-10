@@ -1152,6 +1152,12 @@ Client tab screenshot, because Andy cannot read logs another way.
   columns, a rubble slope with slabs and a fallen facade piece out of the bite, and four specks so the bounding box
   stays centred. Builder gained `tbox` (Euler-turned box), `rod` (a to b) and `lump` (rubble heap).
   `blender -b --python buildings.py -- C` rebuilds all 15 collapsed kits; no names builds everything.
+  Round 14, the industrial ring: `tools/models/industry.py` v2 on kitlib (same names, sizes and origins, so
+  Megacity's kit() scaling holds): banded brick smokestack with caged ladder, platforms and warning lamps; tanks with
+  flanged pipes, valve and a Stacks poster; cooling tower with a stained lip, cracked shell and leg lattice; pylon with
+  insulators and sagging lines; blast furnace with staves, walkways, stair tower, hot stoves and downcomers; junk pile;
+  the giant tree with roots and lumpy canopy. Four specks keep each bounding box centred on the origin
+  (ModelAssets.Spawn pivots at the box's bottom centre). Stills industry_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
