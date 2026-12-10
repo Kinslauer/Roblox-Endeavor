@@ -968,7 +968,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   Hands.Skip = ViewModel.Shows (no flash on the hidden real gun; no jointed hands on the own body); Main's "Bolt"
   starts the own tracer at ViewModel.Muzzle() and kicks it. Holo sight: gun_acc.py variant HoloBox ->
   GunParts.Accessories.Holo (Optic). Weapons Model `Finish` (Color3) tints a gun's Gunmetal/Polymer pieces
-  (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, dusty rose.
+  (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, plain gunmetal (Andy, 2026-12-10: "the AR also shouldnt be pink"; Finish stays available).
   Tests: "view gun:" in client.lua. Unseen in game: all of it; the sizes and hip place are first guesses.
   Fit pass (owner, 2026-12-10: "go through the models and make them connect ... nothing is in their correct space";
   "a quick way to switch between two weapons"): the view gun's frame is hand * Grip.C0 * C1^-2 (Attach's weld origin),

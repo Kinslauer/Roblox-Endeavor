@@ -135,9 +135,8 @@ Weapons.Defs = {
 	CarbineSD = {
 		Name = "Carbine SD", Family = "Rifle", ComboReset = 0.3, ComboCooldown = 0, ChargeBonus = 1, Caliber = "5.56", Noise = 38,
 		MagSize = 30, ReloadSeconds = 2.4,
-		-- the box holographic sight and a dusty rose finish (Andy's reference clip, 2026-12-10)
-		Model = { Gun = "M4A1", Attachments = { Barrel = "BarrelShort", Muzzle = "Suppressor", Optic = "Holo" }, Scale = 0.5, Grip = "Shoulder",
-			Finish = Color3.fromRGB(196, 146, 168) },
+		-- the box holographic sight; plain gunmetal (Andy, 2026-12-10: "the AR also shouldnt be pink")
+		Model = { Gun = "M4A1", Attachments = { Barrel = "BarrelShort", Muzzle = "Suppressor", Optic = "Holo" }, Scale = 0.5, Grip = "Shoulder" },
 		Attacks = { frames(28, 8, 3, 2, 4, 240, { Ranged = true, Stamina = 2 }) },
 		Heavy = frames(28, 8, 3, 2, 4, 240, { Ranged = true, Stamina = 2 }),
 	},
