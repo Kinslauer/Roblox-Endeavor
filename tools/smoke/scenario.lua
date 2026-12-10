@@ -2718,6 +2718,154 @@ do
 	m2:Destroy(); big:Destroy(); m:Destroy()
 end
 
+-- ===== The lift street (server/Street.lua, docs/prompts/endeavor-street-mission.md) =====
+do
+	local StreetS = M.mockEnv.__require(SSS.Server.Street)
+	local GunnersS = M.mockEnv.__require(SSS.Server.Gunners)
+	local Cfg = M.mockEnv.__require(RS.Shared.Config)
+	local MS = M.mockEnv.__require(RS.Shared.Megacity)
+	local TerminalS = M.mockEnv.__require(SSS.Server.Terminal)
+	local TerminalD = M.mockEnv.__require(RS.Shared.Terminal)
+	local SC = Cfg.Street
+	local lv, gap = StreetS.Level(), StreetS.Entry()
+	check("street: the street is built: lamps, three lift cabs, twelve sentries, the stash", lv ~= nil and lv.Parts > 1200 and #lv.Lamps > 30 and #lv.Cabs == 3 and #lv.Guards == 12 and lv.Stash ~= nil and gap ~= nil)
+	local d = gap and M.mockEnv.__require(SSS.Server.City).DistrictAt(gap.At)
+	check("street: the way in is a gap in a barricade in the Transit Hub", d ~= nil and d.Name == "Transit Hub")
+	check("street: the air in the street is its own (night after rain)", MS.AirAt(lv.Arrive.Position) == "Street" and MS.AirAt(gap.At + M.V3.new(0, 3, 0)) ~= "Street")
+	check("street: the Broker has the contract and the Dealer the low-light optic", TerminalS.Board().Street ~= nil and (function()
+		for _, m in TerminalD.Market do if m.Id == "LowLightOptic" then return true end end
+		return false
+	end)())
+	-- in through the gap, with the contract: the kit is handed over once
+	local dat = PlayerData_.Get(player)
+	dat.Knowledge.Contracts.Street = { Done = 0 }
+	local c = char()
+	c.Humanoid.Health = c.Humanoid.MaxHealth
+	mendMe()
+	c:PivotTo(M.CF.new(1000, 5, 1000))
+	check("street: the gap only answers when you are at it", StreetS.Enter(player) == false)
+	c:PivotTo(gap.Out)
+	run(0.1)
+	gap.Prompt.Triggered:Fire(player)
+	run(SC.FadeSeconds + 0.3)
+	check("street: slipping through puts you behind the barricade, inside a stealth level", StreetS.Inside(player) and player:GetAttribute("Street") == true
+		and Stealth.LevelOf(player) == lv.Model and (root().Position - lv.Arrive.Position).Magnitude < 4)
+	check("street: the contract's kit: the suppressed carbine in hand, dressings and a splint", (dat.Inventory.CarbineSD or 0) >= 1 and dat.Equipped == "CarbineSD"
+		and (dat.Inventory.Splint or 0) >= 1 and (dat.Inventory.Bandage or 0) >= 3 and dat.Knowledge.Contracts.Street.Kit == true)
+	local n556 = dat.Inventory.Round556 or 0
+	StreetS.GiveKit(player)
+	check("street: the kit comes once a contract", (dat.Inventory.Round556 or 0) == n556)
+	-- the fuse box: the street goes dark, the lift's lamps stay, the sentries' torches come on
+	local lift, street
+	for _, l in lv.Lamps do
+		if l:GetAttribute("Circuit") == "Lift" then lift = l elseif l:GetAttribute("Circuit") == "Street" and not l:GetAttribute("Dead") then street = l end
+	end
+	run(0.3)
+	local torchesOffLit = true
+	for _, m in lv.Guards do
+		local t = m:FindFirstChild("TorchLight", true)
+		if t and t.Enabled then torchesOffLit = false end
+	end
+	check("street: with the power on the sentries carry no light", torchesOffLit)
+	c:PivotTo(M.CF.new(lv.Breaker:GetAttribute("Stand")))
+	run(0.1)
+	lv.BreakerPrompt.Triggered:Fire(player)
+	run(0.5)
+	local torchOn = false
+	for _, m in lv.Guards do
+		local t = m:FindFirstChild("TorchLight", true)
+		if t and t.Enabled then torchOn = true end
+	end
+	check("street: the fuse box puts out the street, not the lift", street:GetAttribute("Lit") == false and lift:GetAttribute("Lit") == true and lv.Model:GetAttribute("PowerOn") == false)
+	check("street: in the dark the sentries' torches come on", torchOn)
+	-- once the alarm is up they shoot from where they stand
+	local shooter = lv.Guards[1]
+	local gs = GunnersS.State(shooter)
+	shooter:PivotTo(M.CF.new(root().Position + M.V3.new(0, 0, 40)))
+	c.Humanoid.Health = c.Humanoid.MaxHealth
+	local hp = c.Humanoid.Health
+	local spread = SC.Gunner.Spread
+	local s0, s1 = spread.Start, spread.Min
+	spread.Start, spread.Min = 0, 0
+	Stealth.Alarm(shooter, player)
+	local hurt = false
+	for _ = 1, 40 do
+		run(0.1)
+		if c.Humanoid.Health < hp then
+			hurt = true
+			break
+		end
+	end
+	spread.Start, spread.Min = s0, s1
+	check("street: an alerted sentry fights with his gun: rounds leave it and find you", gs ~= nil and gs.mag < SC.Gunner.Guns[gs.weaponId].Mag and hurt)
+	-- stand every sentry down far up the street so nothing shoots during the next checks
+	Stealth.Reset(lv.Model)
+	for _, m in lv.Guards do
+		m:PivotTo(M.CF.new(lv.Origin + M.V3.new(0, 3, 700)))
+		local r = m:FindFirstChild("HumanoidRootPart")
+		if r then r.Anchored = true end
+	end
+	run(0.5)
+	c = char()
+	mendMe()
+	c.Humanoid.Health = c.Humanoid.MaxHealth
+	-- health comes back once nothing has hurt you, but not while a bleed is open
+	c.Humanoid.Health = c.Humanoid.MaxHealth * 0.5
+	do
+		local WS = M.mockEnv.__require(SSS.Server.Common.WoundService)
+		WS.Get(c).Bleed.ArmL = "Light"
+		WS.Push(c)
+	end
+	local before = c.Humanoid.Health
+	run(SC.Regen.Calm + 1.5)
+	check("street: a bleed keeps the health from coming back", c.Humanoid.Health <= before + 0.01)
+	mendMe()
+	c.Humanoid.Health = before
+	run(SC.Regen.Calm + 1.5)
+	check("street: out of fire for a few seconds, health comes back", c.Humanoid.Health > before + 5)
+	-- the first cab: its lamp comes on as you pass, and a death after it is a reboot there, kit and all
+	local cab1 = lv.Cabs[1]
+	c:PivotTo(M.CF.new(cab1.Floor + M.V3.new(0, 3, 0)))
+	run(0.5)
+	check("street: passing a freight-lift cab lights its red lamp", StreetS.Checkpoint(player) == 1 and cab1.Glow.Enabled == true)
+	c.Humanoid.Health = 0
+	run(SC.RebootSeconds + 3)
+	local nc = char()
+	check("street: a death in the street wakes a new body in that cab, still in the street", nc ~= c and (nc.HumanoidRootPart.Position - cab1.Spawn.Position).Magnitude < 4
+		and StreetS.Inside(player) and Stealth.LevelOf(player) == lv.Model)
+	check("street: the reboot keeps the kit and is not a permadeath", (dat.Inventory.CarbineSD or 0) >= 1 and PlayerData_.Get(player) == dat and dat.Equipped == "CarbineSD")
+	-- glass in the street crazes and falls to a round
+	local pane = lv.Glass[1].Part
+	M.mockEnv.__require(SSS.Server.Combat).Shot:Fire(nc, pane, pane.Position, nil)
+	run(0.1)
+	check("street: a round through glass brings it down", pane.Transparency == 1 and pane.CanCollide == false)
+	-- the roof: the stash, the Broker's contract done, the pay carried until home
+	local stash = lv.Stash
+	nc:PivotTo(M.CF.new(stash.Body.Position + M.V3.new(0, 1, -4)))
+	run(0.1)
+	local completed = dat.Knowledge.Completed or 0
+	local carried = (dat.Carried and dat.Carried.Credits) or 0
+	stash.Prompt.Triggered:Fire(player)
+	run(0.3)
+	check("street: forcing the stash opens it and leaves its contents to take", stash.Opened == true and stash.Loot ~= nil and stash.Loot.Parent ~= nil)
+	check("street: the contract is done; the pay rides with the body", dat.Knowledge.Contracts.Street == nil and (dat.Knowledge.Completed or 0) == completed + 1
+		and ((dat.Carried and dat.Carried.Credits) or 0) >= carried + TerminalD.Rewards.Street.Credits or (dat.War.Credits or 0) > 0)
+	check("street: the stash opens once", StreetS.Force(player) == false)
+	-- the hour puts the street back
+	StreetS.Reset()
+	run(0.2)
+	check("street: the hour relights the street, relocks the stash, stands the sentries back up", street:GetAttribute("Lit") == true and lv.Model:GetAttribute("PowerOn") == true
+		and not stash.Opened and stash.Prompt.Enabled and #lv.Guards == 12 and pane.Transparency ~= 1 and cab1.Glow.Enabled == false)
+	-- out through the gap
+	nc:PivotTo(lv.Arrive)
+	run(0.1)
+	lv.GapPrompt.Triggered:Fire(player)
+	run(SC.FadeSeconds + 0.3)
+	check("street: back out through the gap into the Transit Hub", not StreetS.Inside(player) and player:GetAttribute("Street") == nil and Stealth.LevelOf(player) == nil
+		and (root().Position - gap.Out.Position).Magnitude < 4)
+	char().Humanoid.Health = char().Humanoid.MaxHealth
+end
+
 -- ===== Saves (ProfileStore on the same DataStore ProfileService wrote) =====
 do
 	local PSStub = M.mockEnv.__require(SSS.Server.Common.ProfileStore)

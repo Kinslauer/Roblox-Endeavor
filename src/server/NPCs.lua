@@ -507,7 +507,12 @@ function NPCs.Spawn(typeName, position, opts)
 				bark(model, "Alert") -- first sight of prey
 			end
 			hadTarget = target ~= nil
-			if target then
+			-- a body with a fight of its own (opts.Fight: the lift street's gunners, server/Gunners.lua) takes the
+			-- tick when it wants it; otherwise the melee below
+			local fought = target ~= nil and opts.Fight ~= nil and opts.Fight(target, dist, now) == true
+			if fought then
+				faceWhileSpacing(false)
+			elseif target then
 				local troot = target.HumanoidRootPart
 				local canAttack = now - lastAttack > def.Cooldown and Combat.CanAct(model)
 				local move

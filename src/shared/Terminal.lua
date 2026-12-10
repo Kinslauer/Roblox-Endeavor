@@ -33,6 +33,7 @@ Terminal.House = {
 Terminal.Market = {
 	{ Id = "ReflexOptic", Price = 650 },
 	{ Id = "TargetingLens", Price = 700 },
+	{ Id = "LowLightOptic", Price = 600 },
 	{ Id = "ServoArm", Price = 800 },
 	{ Id = "ArcGauntlet", Price = 900 },
 	{ Id = "NeuralCore", Price = 1100 },
@@ -66,6 +67,7 @@ Terminal.Rewards = {
 	Clear = { Medium = { Credits = 180, Items = { Medkit = 2 } }, High = { Credits = 300, Items = { Medkit = 2, PipeGrenade = 2 } }, Severe = { Credits = 520, Items = { BreachingCharge = 1, ArcCell = 10 } } },
 	Bounty = { Credits = 400, Items = { Medkit = 2, Powder = 3 } },
 	Raid = { Credits = 350, Items = { ArcCell = 12 } },
+	Street = { Credits = 380, Items = { Round556 = 30, Bandage = 2 } }, -- the lift street (server/Street.lua)
 	Trial = { Credits = 150, Items = { DataShard = 1 } }, -- a passed trial raises the grade (shared/Builds)
 }
 Terminal.MaxActive = 2 -- contracts you can hold at once

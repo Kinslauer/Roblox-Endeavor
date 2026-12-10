@@ -30,6 +30,7 @@ local AMBIENT = {
 	Toxic = { AmbCity = 0.12, AmbWind = 0.25, AmbIndustry = 0.25, AmbGarden = 0 },
 	Ash = { AmbCity = 0.05, AmbWind = 0.35, AmbIndustry = 0.05, AmbGarden = 0 },
 	Under = { AmbCity = 0, AmbWind = 0, AmbIndustry = 0.5, AmbGarden = 0 },
+	Street = { AmbCity = 0.3, AmbWind = 0.3, AmbIndustry = 0.08, AmbGarden = 0 },
 	Clean = { AmbCity = 0.06, AmbWind = 0.1, AmbIndustry = 0, AmbGarden = 0.35 },
 }
 
@@ -129,6 +130,13 @@ end
 -- The green pockets stand outside the hour (docs/LORE.md): inside one the sky holds a quiet afternoon on this
 -- screen only, whatever the hour picked; leaving it puts the hour's sky back (Config.World.Sky.Times).
 local function holdSky(name)
+	if name == "Street" then
+		-- the lift street (server/Street.lua): its own night after rain, whatever the hour picked
+		local def = Config.Street.Sky
+		Lighting.ClockTime, Lighting.Brightness = def.Clock, def.Brightness
+		Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.FogColor, Lighting.FogEnd = def.Ambient, def.Outdoor, def.Fog, def.FogEnd
+		return
+	end
 	local S = Config.World.Sky
 	local def = S.Times[if name == "Clean" then S.Pocket else workspace:GetAttribute("TimeOfDay")]
 	if not def then
@@ -142,13 +150,13 @@ Air.HoldSky = holdSky
 
 local function blend(name)
 	holdSky(name)
-	local p = C.Air[name] or C.Air.City
+	local p = (if name == "Street" then Config.Street.Air else C.Air[name]) or C.Air.City
 	local info = TweenInfo.new(C.AirBlend, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 	local weather = workspace:GetAttribute("Weather")
 	local open = name ~= "Under" and name ~= "Clean"
 	local fog = open and weather == "Fog"
-	setRain(open and weather == "Rain")
+	setRain(open and (weather == "Rain" or name == "Street"))
 	if atmo then
 		local F = Config.World.Sky.Fog
 		TweenService:Create(atmo, info, { Density = p.Density + (if fog then F.Density else 0), Offset = p.Offset, Haze = p.Haze + (if fog then F.Haze else 0), Glare = p.Glare, Color = p.Color, Decay = p.Decay }):Play()
@@ -216,7 +224,7 @@ function Air.Start()
 		end
 	end)
 	workspace:GetAttributeChangedSignal("TimeOfDay"):Connect(function()
-		if current == "Clean" then
+		if current == "Clean" or current == "Street" then
 			task.defer(holdSky, current) -- after the server's Lighting arrives
 		end
 	end)

@@ -70,6 +70,12 @@ function Cycle.Run()
 	if not okB then
 		warn("[Cycle] barrens reset failed:", errB)
 	end
+	local okS, errS = pcall(function()
+		require(script.Parent.Street).Reset() -- and the lift street
+	end)
+	if not okS then
+		warn("[Cycle] street reset failed:", errS)
+	end
 	local placed = Contacts.Place(rng)
 	local lines = {}
 	for id in Clues.Lines do

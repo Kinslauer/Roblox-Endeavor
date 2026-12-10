@@ -52,6 +52,44 @@ Config.Barrens = {
 	Ambient = 0.05,
 }
 
+-- The lift street (server/Street.lua, docs/prompts/endeavor-street-mission.md, Andy 2026-12-09/10): one street of the
+-- core, cut off from the rest behind barricades, held by sentries because a Line 9 freight lift comes up on it. Its own
+-- level off the map, entered through a gap in a barricade in the Transit Hub. Night after rain, always (its own sky).
+-- A fuse box at the north barricade puts out every lamp, window and sign on the street; the sentries carry torches in
+-- the dark and send one to fix it. The roof of the corner shop holds the Broker's stash. Deaths here are a reboot in
+-- the last freight-lift cab passed, with the kit (Andy's pick).
+Config.Street = {
+	Enabled = true,
+	Origin = Vector3.new(-5000, 0, 0), -- the level's north barricade (ground top); the street runs toward +Z
+	Bounds = { Min = Vector3.new(-260, -40, -120), Max = Vector3.new(260, 260, 760) }, -- from Origin: inside = the street's air
+	EntrySearch = Vector3.new(0, 0, -270), -- the barricade gap in the city is put in a clear spot near here (Transit Hub)
+	SlipHold = 1.2, -- hold X at the gap
+	FadeSeconds = 0.8,
+	Ambient = 0.04, -- exposure with every light out
+	Sky = { Clock = 0.4, Brightness = 0.25, Ambient = Color3.fromRGB(14, 14, 22), Outdoor = Color3.fromRGB(18, 18, 30), Fog = Color3.fromRGB(16, 16, 26), FogEnd = 900 },
+	Air = { Density = 0.36, Offset = 0.2, Haze = 1.8, Glare = 0, Color = Color3.fromRGB(70, 66, 96), Decay = Color3.fromRGB(30, 28, 48), Tint = Color3.fromRGB(215, 225, 255), Saturation = -0.15, Motes = "Ash" },
+	CheckpointRadius = 11, -- studs from a cab's floor
+	RebootSeconds = 4, -- the flatline before the new body is in the cab
+	Regen = { Calm = 4, Rate = 10 }, -- health per second once nothing has hurt you for Calm seconds (not while bleeding)
+	StashHold = 3.5, StashNoise = 30,
+	Kit = { CarbineSD = 1, Round556 = 60, Bandage = 3, Splint = 1, Tourniquet = 1 }, -- handed over once per contract
+	FlickerEvery = { 0.06, 0.5 }, -- seconds between a failing lamp's flickers
+	-- the sentries' guns once the alarm is up (server/Gunners.lua)
+	Gunner = {
+		Guns = {
+			Carbine = { Damage = 13, Range = 170, Mag = 30, Reload = 2.6, Burst = { 2, 4 }, Interval = 0.16, Pause = { 0.7, 1.5 }, Noise = 120 },
+			DutyPistol = { Damage = 10, Range = 90, Mag = 15, Reload = 1.8, Burst = { 1, 3 }, Interval = 0.28, Pause = { 0.6, 1.2 }, Noise = 75 },
+		},
+		Spread = { Start = 7, Min = 1.1, Settle = 5, Moving = 2.5 }, -- degrees: wide at first, tighter the longer he has you
+		HeadChance = 0.1, HeadMult = 2.2,
+		CoverRadius = 80, -- studs from the gunner a cover point may be
+		CoverEvery = { 5, 9 }, -- seconds before he picks a fresh spot (a flank)
+		Peek = 4.4, Low = 1.0, -- eye heights at a cover point: shooting over it, and hidden behind it
+		Flank = 0.35, -- share of gunners who go wide of the rest
+		LosLost = 2.5, -- seconds without a line before he moves
+	},
+}
+
 Config.Stealth = {
 	Tick = 0.1, -- guard brains and noise
 	ExposureTick = 0.2,
@@ -233,7 +271,7 @@ Config.Implants = {
 		RightLeg = { Shell = { "RightUpperLeg", "RightLowerLeg", "RightFoot" }, Bits = { { Part = "RightLowerLeg", Offset = Vector3.new(0, 0.45, 0), Size = Vector3.new(1.1, 0.08, 1.1), Neon = true } } },
 	},
 	Accent = {
-		ReflexOptic = Color3.fromRGB(255, 170, 60), TargetingLens = Color3.fromRGB(255, 60, 60), AudioPickup = Color3.fromRGB(90, 220, 200),
+		ReflexOptic = Color3.fromRGB(255, 170, 60), LowLightOptic = Color3.fromRGB(120, 255, 140), TargetingLens = Color3.fromRGB(255, 60, 60), AudioPickup = Color3.fromRGB(90, 220, 200),
 		EchoArray = Color3.fromRGB(120, 160, 255), ChemSniffer = Color3.fromRGB(170, 230, 80), BloodTracer = Color3.fromRGB(200, 30, 40),
 		NeuralCore = Color3.fromRGB(140, 120, 255), OverclockCore = Color3.fromRGB(255, 90, 30), PlatedCore = Color3.fromRGB(200, 200, 190),
 		ServoArm = Color3.fromRGB(255, 190, 90), ArcGauntlet = Color3.fromRGB(80, 200, 255), BreakerArm = Color3.fromRGB(255, 70, 40), CableArm = Color3.fromRGB(230, 230, 120), StriderLeg = Color3.fromRGB(120, 255, 170), PistonLeg = Color3.fromRGB(255, 220, 120),

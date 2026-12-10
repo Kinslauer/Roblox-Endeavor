@@ -79,6 +79,7 @@ require(script.Parent:WaitForChild("Bay")).Start(gui) -- round 6: the party list
 require(script.Parent:WaitForChild("Make")).Start() -- round 7: K held fires the arm; the cable; a dog's nose
 require(script.Parent:WaitForChild("Limbs")).Start() -- limbs that break and come off: blood, the reaction, the limp
 require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the core's active; the open book vow
+require(script.Parent:WaitForChild("LowLight")).Start(gui) -- the lift street: the low-light eye on U, the hit arrow, the kill mark
 
 -- A safety net for everything built outside panel/addRow: buttons get the theme's shape, font and a hover;
 -- opaque boxes get rounded corners. Callers' colours are kept.
@@ -1906,7 +1907,7 @@ local function buildDevPanel()
 	addRow(devPanel, "Me", { { text = "Heal", fn = dev("Heal") }, { text = "Mats", fn = dev("Materials") }, { text = "Die", fn = dev("Kill"), color = Color3.fromRGB(140, 40, 40) } })
 	addRow(devPanel, "World", { { text = "Open", fn = dev("Open") } })
 	addRow(devPanel, "Train intro", { { text = "Replay", fn = dev("Intro") }, { text = "Leave", fn = dev("Intro", "Skip") } })
-	addRow(devPanel, "Go to", { { text = "Armory", fn = dev("Teleport", "Armory") }, { text = "Gate", fn = dev("Teleport", "RaidGate") }, { text = "Shaft", fn = dev("Teleport", "SumpShaft") } })
+	addRow(devPanel, "Go to", { { text = "Armory", fn = dev("Teleport", "Armory") }, { text = "Gate", fn = dev("Teleport", "RaidGate") }, { text = "Shaft", fn = dev("Teleport", "SumpShaft") }, { text = "Street", fn = dev("Street") } })
 	for _, d in { "Transit Hub", "Corp Plaza", "The Sprawl", "Blackout Zone" } do
 		addRow(devPanel, d, { { text = "Go", fn = dev("Teleport", "District_" .. d) }, { text = "Net", fn = dev("Teleport", "Terminal_" .. d) } })
 	end

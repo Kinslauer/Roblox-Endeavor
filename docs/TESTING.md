@@ -1295,3 +1295,24 @@ checks that your character and hideout came through.
 - [ ] Unlink back to Endeavor: you arrive with what you had, quickly.
 - [ ] Die (permadeath), leave right away and rejoin: you are the new character, not the old one.
 - [ ] With a friend: strip their vault, then both leave and rejoin. You still have the loot and their vault is still empty (no copy came back).
+
+## Endeavor: the lift street (2026-12-10, Endeavor v130)
+Your street mission prompt, built in Endeavor. A cordoned street off the Transit Hub, held by twelve armed sentries
+because a Line 9 freight lift comes up on it. Quick way in: F2, Go to, Street (it gives you the contract, the kit and
+the low-light optic). The normal way: take the Broker's contract at the hideout computer, then find the barricade of
+dead cars in the Transit Hub.
+- [ ] At the barricade, hold X on the gap ("Slip through"): the screen fades and you are behind it, in a dark wet street at night, with the suppressed carbine in hand, 5.56 rounds, dressings and a splint.
+- [ ] Walk down the street without being seen. The sentries carry no torch while the street lamps are on.
+- [ ] Find the fuse box on the right-hand wall a few steps in ("CIRCUIT 4 . STREET") and hold X to cut it: the street lamps, signs and windows go dark; the red lift lamps stay lit; the sentries switch on their torches and one walks over to fix it.
+- [ ] Press U: nothing happens unless you have the low-light optic in your Eyes slot. With it (the Dealer sells it, fit it at the Autonet), U turns on a green night view; U again turns it off.
+- [ ] Get seen and fight: sentries run to cover (cars, pillars, barriers), shoot in short bursts and get more accurate the longer they hold on you, reload behind cover, and some try to flank you. Their tracers come from their guns. A red arrow shows where a hit came from.
+- [ ] Shoot a sentry: a small mark shows the kill. Shoot shop glass: it breaks. Shoot a puddle: it splashes.
+- [ ] Walk past a lift cab ("LINE 9 . LIFT 21"): its red lamp lights. Die after that: you wake in that cab in a new body, with your kit, still in the street. It is not a permadeath.
+- [ ] Stay out of fire for about 4 seconds: health comes back by itself, but not while you bleed. Use key 2 or a bandage to stop the bleed.
+- [ ] At the junction: two wrecked carriers with no markings, a bus, stacked cars, a broken elevated track overhead.
+- [ ] Clear the corner shop: ground floor, the back stairs outside, the second floor (windows look over the junction), then the roof.
+- [ ] On the roof, hold X on the locked case ("Force"). It is loud. It opens, and you take what is inside.
+- [ ] The contract is done, but the pay (credits and rounds) comes only when you reach home (your bay's lift) alive.
+- [ ] Walk back to the barricade and hold X on the gap to leave into the Transit Hub.
+- [ ] After the hour turns, the street is lit again, the case is locked again, and the sentries are back.
+- [ ] Frame rate: press Shift+F5 in the street with the lamps on, then after the fuse box is cut, and tell me the numbers (or a screenshot).

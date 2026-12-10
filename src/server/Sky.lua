@@ -83,6 +83,10 @@ end
 
 -- Rain covers noise out in the open (not underground).
 function Sky.NoiseMult(position)
+	local Megacity = require(game:GetService("ReplicatedStorage").Shared.Megacity)
+	if position and Megacity.AirAt(position) == "Street" then
+		return W.Rain.Noise -- the lift street: it has always just rained there, and still is
+	end
 	if weather == "Rain" and (not position or position.Y > -100) then
 		return W.Rain.Noise
 	end

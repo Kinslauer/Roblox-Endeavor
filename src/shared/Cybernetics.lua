@@ -34,6 +34,8 @@ Cybernetics.Pieces = {
 	-- Eyes
 	ReflexOptic = { Name = "Reflex Optic", Slot = "Eyes", Stats = { Agility = 2 }, FlickerRate = 0.15, Tags = { "Cyber" } },
 	TargetingLens = { Name = "Targeting Lens", Slot = "Eyes", Stats = { Intelligence = 2 }, ParryBonus = 0.05, Tags = { "Cyber" } },
+	-- sees in the dark on a key (client/LowLight.lua): grainy, green-grey, blown out by any light still on
+	LowLightOptic = { Name = "Low-Light Optic", Slot = "Eyes", Stats = { Intelligence = 1 }, LowLight = true, Tags = { "Cyber" } },
 	-- Ears
 	AudioPickup = { Name = "Audio Pickup", Slot = "Ears", Stats = { Willpower = 1 }, Hearing = 60, Tags = { "Cyber" } },
 	EchoArray = { Name = "Echo Array", Slot = "Ears", Load = 2, Hearing = 100, ParryBonus = 0.03, HealthPenalty = 5, Tags = { "Cyber" } },

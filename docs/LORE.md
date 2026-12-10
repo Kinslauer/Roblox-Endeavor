@@ -52,6 +52,16 @@ How to read it:
 - North of the city wall is a dead valley, reached by the Scarp's switchbacks, with Verdant Reach hidden in it: the
   one living settlement, with a market. [frontier]
 - The world is wrecked but inhabited: raiders, Brutes, Shockers, Wardens, rival conduit crews. [NPCs]
+- Off the Transit Hub, behind a barricade of dead cars, a short core street is held by armed sentries in corporate
+  plate. They hold it because a Line 9 freight lift comes up on it: three lift cabs stand along the street and at the
+  junction at its end. The armoured carriers at the junction are old wrecks with no markings, and nobody drives them.
+  The street keeps its power on its own fuse box ("CIRCUIT 4 . STREET"); the lift's lamps are on another circuit.
+  [Andy 2026-12-09; the lift street, Endeavor v130]
+- A conduit who dies in the street wakes in a new body in the last Line 9 lift cab it passed, with the contract's
+  kit: Line 9 brings the body up there instead of to the bay. Out of fire the body mends by itself, but an open bleed
+  or a break stays until it is treated. [Andy 2026-12-09]
+- The Broker posts a contract to clear the site: a locked case on the corner shop's roof. It pays only once its
+  contents are carried home. [Andy 2026-12-10]
 - Most people with money uploaded their stacks and left. The conduits are the ones still here. [Andy 2026-10-31]
 
 **Truth**
@@ -318,6 +328,10 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-10: the lift street (Endeavor v130), from Andy's street mission prompt: the sentries' street off the Transit
+  Hub, its Line 9 freight lift and cabs, the reboot in the last cab passed, the Broker's roof contract (all Andy's
+  answers, now Canon). Claude: the fuse box's sign, the junction left unnamed (the Crossroads is elsewhere), the
+  low-light optic as an Eyes implant the Dealer sells. Nothing here touches an open question.
 - 2026-11-12: round 7, things you make (Endeavor v112 + Front v44): Andy's slave-tech Truth is now Canon (shackle,
   holding frame, release that is remembered, reprogrammed for the Front, escape and invasion); thralls are given unit
   numbers, not names (Claude). The humanoid drone and the companions; strays only in the green pockets. Nothing here

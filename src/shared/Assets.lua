@@ -399,6 +399,7 @@ Assets.Icons = {
 }
 -- Endeavor's long guns are built from components in the hand; in the pack they show a whole model
 Assets.Icons.Carbine = Assets.GunKit.Rifle16
+Assets.Icons.CarbineSD = Assets.GunKit.Rifle16
 Assets.Icons.AK47 = Assets.Weapons.AKM.Id
 Assets.Icons.M1Garand = Assets.Weapons.M14.Id
 

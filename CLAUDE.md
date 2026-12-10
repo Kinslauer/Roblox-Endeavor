@@ -928,7 +928,29 @@ Client tab screenshot, because Andy cannot read logs another way.
   called by Reset (permadeath), Hideouts.StripVault (thief + owner) and Economy.Take (buyer + seller). Anything new that
   moves value between two profiles calls PlayerData.Save on both. Smoke stub: tools/smoke/profilestore_stub.lua; tests
   "save:" in scenario.lua.
+- The lift street (owner, 2026-12-09/10: "Run the prompt and upgrade the game", the adapted special-forces street
+  mission `docs/prompts/endeavor-street-mission.md`; Andy's answers are in its decisions and docs/LORE.md). One
+  stealth level at Config.Street.Origin (-5000, 0, 0), local +Z = down the street: `src/server/Street.lua` (Init from
+  Main in a pcall; Reset from Cycle.Run). Built from parts: arcaded blocks with shop glass (attr `Shatter`), puddles
+  (attr `Puddle`), lamps on circuits "Street" (cut by the fuse box "Breaker", X "Cut"; level attr `PowerOn`) and "Lift"
+  (Unbreakable), dead traffic as cover, the junction (wrecked carriers, bus, elevated span), the corner shop (ground,
+  back stairs, floor 2, roof) with the Stash (X "Force", Items.LootTables.StreetStash, Terminal.Progress "Street"),
+  three Line 9 lift cabs (`Cabs[i].Floor/Spawn/Glow`). Way in: a gap in a barricade cleared near
+  Config.Street.EntrySearch in the Transit Hub (X "Slip through" -> `Street.Enter`, fade World "Shaft"; the kit is
+  given once a contract). Checkpoints: passing a cab within CheckpointRadius lights it; Lifecycle.onDied asks
+  `Street.Caught` first (a reboot, not a permadeath, RebootSeconds) and placeFor `Street.SpawnCFrame`. Regen
+  Config.Street.Regen after Calm unless a `Bleed_<part>` attribute is non-empty (bleeds are strings, "" = none).
+  Sentries: Stealth.SpawnGuard with `opts.Fight` (NPCs.Spawn hands the target to it before its own melee) ->
+  `src/server/Gunners.lua` (`Arm(model, {Gun, Covers, Flank})`: cover picked by distance, line of fire and flank,
+  bursts whose spread settles while held, reload behind cover, CombatEvent "Bolt", World "Struck" to the victim);
+  guards' torches light only while PowerOn is false. Weapons `CarbineSD` (M4A1 parts, short barrel, suppressor).
+  Low light: Cybernetics `LowLightOptic` (Eyes, `LowLight`; Dealer 600), `src/client/LowLight.lua` on U (grade, grain,
+  Lighting override; also the Struck arrow, kill mark, glass and splash bits). Air "Street" (Megacity.AirAt inside
+  Config.Street.Bounds) holds a night-after-rain sky. Dev: F2 Go to "Street". Not done: the holo sight (needs a
+  Blender part in gun_acc.py), layered suppressed gun sound, the stills-and-fps step rhythm of the prompt can only be
+  finished with Andy's Shift+F5 numbers. Tests: "street:" in scenario.lua, "lowlight:" in client.lua.
 ## State (2026-11-13)
+- Endeavor v130 (2026-12-10): the lift street (block above). Awaits Andy: docs/TESTING.md "Endeavor: the lift street".
 - Endeavor v129 + Front v50 (2026-11-24): saves on ProfileStore (same DataStore) and tools/check.sh before every
   publish. Real servers: Endeavor start 12.8s, Front 8.3s, 0 warnings; a save written by ProfileService loads in
   ProfileStore with every field, a key left locked by a dead ProfileService server is taken over in 0.3s, live saves

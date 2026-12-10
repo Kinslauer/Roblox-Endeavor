@@ -131,6 +131,28 @@ function actions.Open(player)
 	end
 end
 
+-- the lift street: into it at the gap, with the contract, its kit and the low-light optic fitted
+function actions.Street(player)
+	local Street = require(script.Parent.Street)
+	if not Street.Level() then
+		return
+	end
+	local PlayerData = require(script.Parent.Common.PlayerData)
+	local data = PlayerData.Get(player)
+	if data then
+		data.Knowledge.Contracts = data.Knowledge.Contracts or {}
+		data.Knowledge.Contracts.Street = data.Knowledge.Contracts.Street or { Done = 0 }
+		data.Knowledge.Contacts = data.Knowledge.Contacts or {}
+		data.Knowledge.Contacts.Broker = true
+		if (data.Inventory.LowLightOptic or 0) <= 0 then
+			Inventory.Add(player, "LowLightOptic", 1)
+		end
+		require(script.Parent.Gear).EquipGear(player, "LowLightOptic", "Eyes")
+		require(script.Parent.Stats).Apply(player)
+	end
+	task.spawn(Street.Enter, player, true)
+end
+
 function actions.Kill(player)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum then

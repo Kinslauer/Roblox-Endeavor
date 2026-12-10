@@ -27,7 +27,9 @@ local function onDied(player, char)
 	if player:GetAttribute("Proxy") and require(script.Parent.Proxy).Lost(player, player.Character) then
 		return -- the drone was lost, not the conduit: it wakes in its frame
 	end
-	if Tutorial.Active(player) then
+	if require(script.Parent.Street).Caught(player, char) then
+		task.wait(Config.Street.RebootSeconds) -- the lift street: a reboot in the last freight-lift cab passed, kit and all
+	elseif Tutorial.Active(player) then
 		task.wait(2) -- caught in the station: back to the last checkpoint, nothing lost
 	elseif WorldPhase.IsOpen() then
 		Permadeath.Handle(player, player.Character)
@@ -59,6 +61,10 @@ end
 local fromFront = {} -- player -> true until the first spawn after arriving from the Front has used it
 
 local function placeFor(player)
+	local street = require(script.Parent.Street).SpawnCFrame(player) -- the lift street's cab, after a death there
+	if street then
+		return street, "Street"
+	end
 	if not WorldPhase.IsOpen() then
 		return WorldPhase.GetSpawnCFrame(player), "City" -- the prologue's plots; Emerge places them again
 	end
@@ -99,7 +105,7 @@ Lifecycle.PlaceFor = placeFor
 local function announceArrival(player, how)
 	if how == "Front" then
 		NeuralNet.Returned(player)
-	elseif how == "Reboot" then
+	elseif how == "Reboot" or how == "Street" then
 		Remotes.Announce:FireClient(player, "> STACK RESIDENT . . . REBOOTED", "Emergence")
 	end
 end

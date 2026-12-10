@@ -130,6 +130,15 @@ Weapons.Defs = {
 		Attacks = { frames(30, 8, 3, 2, 4, 260, { Ranged = true, Stamina = 2 }) },
 		Heavy = frames(30, 8, 3, 2, 4, 260, { Ranged = true, Stamina = 2 }),
 	},
+	-- the lift street's kit (server/Street.lua): the same carbine on its short barrel with the suppressor. Still a
+	-- 5.56: quieter, not silent (a guard down the block hears it)
+	CarbineSD = {
+		Name = "Carbine SD", Family = "Rifle", ComboReset = 0.3, ComboCooldown = 0, ChargeBonus = 1, Caliber = "5.56", Noise = 38,
+		MagSize = 30, ReloadSeconds = 2.4,
+		Model = { Gun = "M4A1", Attachments = { Barrel = "BarrelShort", Muzzle = "Suppressor" }, Scale = 0.5, Grip = "Shoulder" },
+		Attacks = { frames(28, 8, 3, 2, 4, 240, { Ranged = true, Stamina = 2 }) },
+		Heavy = frames(28, 8, 3, 2, 4, 240, { Ranged = true, Stamina = 2 }),
+	},
 	AK47 = {
 		Name = "AK-47", Family = "Rifle", ComboReset = 0.3, ComboCooldown = 0, ChargeBonus = 1, Caliber = "7.62x39", Noise = 135,
 		MagSize = 30, ReloadSeconds = 2.7, Action = "Auto", Model = { Gun = "AK47", Scale = 0.5, Grip = "Shoulder" },

@@ -72,6 +72,11 @@ local ok, err = pcall(function()
 	if not barrensOk then
 		warn("[Barrens] failed to build:", barrensErr)
 	end
+	-- the lift street (docs/prompts/endeavor-street-mission.md): its own level, isolated the same way
+	local streetOk, streetErr = pcall(require(Server.Street).Init)
+	if not streetOk then
+		warn("[Street] failed to build:", streetErr)
+	end
 	-- the world north of the wall: terrain, the route, the Reach and the ring sites. Isolated like
 	-- the arena: a bad voxel write must not keep the city from starting.
 	local frontierOk, frontierErr = pcall(Frontier.Init)

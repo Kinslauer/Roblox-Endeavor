@@ -191,6 +191,14 @@ end
 -- The air profile name at a position (Config.Megacity.Air): a pocket's "Clean", a district's own,
 -- "Ash" in the frontier wastes, "City" in the core and the gaps.
 function Megacity.AirAt(position, frontierRegion)
+	local street = require(script.Parent.Config).Street -- the lift street's own level: night after rain, always
+	if street and street.Enabled then
+		local p = position - street.Origin
+		local lo, hi = street.Bounds.Min, street.Bounds.Max
+		if p.X >= lo.X and p.X <= hi.X and p.Y >= lo.Y and p.Y <= hi.Y and p.Z >= lo.Z and p.Z <= hi.Z then
+			return "Street"
+		end
+	end
 	if position.Y < -150 then
 		return "Under" -- the barrens under the city (server/Barrens.lua)
 	end

@@ -590,6 +590,20 @@ do
 	StyleC.Moved({ X = 5, Y = 120 })
 	check("flick: thrown down asks for the overhead, and an old flick is forgotten", StyleC.Flick() == "Down")
 	held:Destroy()
+	-- the low-light optic: U does nothing without it, sees in the dark with it
+	local LowLightC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.LowLight)
+	char:SetAttribute("Cyber_Eyes", nil)
+	UIS.InputBegan:Fire({ KeyCode = "KeyCode.U", UserInputType = "UserInputType.Keyboard" }, false)
+	wait(0.3)
+	check("lowlight: U does nothing without the optic", not LowLightC.On())
+	char:SetAttribute("Cyber_Eyes", "LowLightOptic")
+	UIS.InputBegan:Fire({ KeyCode = "KeyCode.U", UserInputType = "UserInputType.Keyboard" }, false)
+	wait(0.3)
+	check("lowlight: with the optic U turns it on", LowLightC.On())
+	UIS.InputBegan:Fire({ KeyCode = "KeyCode.U", UserInputType = "UserInputType.Keyboard" }, false)
+	wait(0.3)
+	check("lowlight: U again turns it off", not LowLightC.On() and #M.errors == 0)
+	char:SetAttribute("Cyber_Eyes", nil)
 end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

@@ -113,6 +113,7 @@ local SHAPES = {
 	Round762x51 = { Size = { 1, 1 }, Weight = 0.25, Stack = 24 },
 	DutyPistol = { Size = { 2, 1 }, Weight = 1.0 },
 	Carbine = { Size = { 4, 2 }, Weight = 3.0 },
+	CarbineSD = { Size = { 4, 2 }, Weight = 3.2 },
 	AK47 = { Size = { 4, 2 }, Weight = 3.9 },
 	M1Garand = { Size = { 5, 2 }, Weight = 4.3 },
 	Medkit = { Size = { 1, 1 }, Weight = 0.6, Stack = 5 },
@@ -310,6 +311,11 @@ Items.LootTables = {
 		{ "ServoArm", 0.3, 1, 1 }, { "ArcGauntlet", 0.25, 1, 1 }, { "NeuralCore", 0.3, 1, 1 }, { "OverclockCore", 0.2, 1, 1 },
 		{ "PlatedCore", 0.2, 1, 1 }, { "StriderLeg", 0.25, 1, 1 }, { "PistonLeg", 0.2, 1, 1 }, { "EchoArray", 0.2, 1, 1 }, { "BloodTracer", 0.2, 1, 1 },
 		{ "DataShard", 0.5, 1, 2 }, { "HookChip", 0.1, 1, 1 }, { "MirrorChip", 0.1, 1, 1 }, { "BreathChip", 0.08, 1, 1 },
+	},
+	-- the Broker's stash on the corner shop's roof (server/Street.lua)
+	StreetStash = {
+		{ "Round556", 1, 30, 60 }, { "Round556AP", 0.6, 10, 20 }, { "Medkit", 0.8, 1, 2 }, { "Hemostat", 0.5, 1, 1 }, { "SurgeryKit", 0.25, 1, 1 },
+		{ "DataShard", 0.7, 1, 2 }, { "Battery", 0.6, 2, 3 }, { "TargetingLens", 0.2, 1, 1 }, { "NeuralCore", 0.15, 1, 1 }, { "PlateCarrier", 0.2, 1, 1 },
 	},
 	-- the hall's overseers' pockets
 	Overseer = {

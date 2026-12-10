@@ -73,6 +73,8 @@ function Terminal.BuildBoard()
 		end
 	end
 	board.Raid = { Id = "Raid", Kind = "Raid", Title = "Clear the Blackout raid", Target = "Any", Need = 1, Reward = T.Rewards.Raid, Danger = "High" }
+	-- the lift street (server/Street.lua): the stash on the corner shop's roof
+	board.Street = { Id = "Street", Kind = "Street", Title = "The lift street off the Transit Hub: the case on the corner roof", Target = "Street", Need = 1, Reward = T.Rewards.Street, Danger = "Medium" }
 	-- what a grade opens (round 5): the raid and High sites from GRADE 3, Severe sites and bounties from GRADE 2
 	for _, def in board do
 		def.Grade = if def.Kind == "Raid" then BG.Raid elseif def.Danger == "Severe" then BG.Severe elseif def.Danger == "High" then BG.High else nil

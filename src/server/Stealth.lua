@@ -632,7 +632,8 @@ local function think(g, now, dt)
 		return
 	end
 	if g.torch then
-		g.torch.Enabled = true
+		-- on wherever the level has no say; on a level that keeps a PowerOn attribute (the lift street), only in the dark
+		g.torch.Enabled = not (g.level and g.level:GetAttribute("PowerOn") == true)
 	end
 	-- sight
 	local best, bestA = nil, 0
@@ -839,6 +840,7 @@ function Stealth.SpawnGuard(position, opts)
 		end,
 		NoLeash = true,
 		Quiet = true,
+		Fight = opts.Fight, -- a gun fight once he is on alert (server/Gunners.lua via the lift street)
 	})
 	g.model = model
 	g.root = model:WaitForChild("HumanoidRootPart")
