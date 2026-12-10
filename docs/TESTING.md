@@ -1383,3 +1383,11 @@ slung on the back. Quick test: F2, Go to, Street (it hands you the street carbin
 - [ ] Press 1: the carbine goes onto your back and the Whisper comes out (no belt needed). Press 1 again: the carbine comes back.
 - [ ] Whisper in first person: held in both hands low on the right; right mouse brings it to the middle with the sights lined up.
 - [ ] The sleeves bend at the elbow and run off the bottom of the screen. No floating hands, no gap between glove and gun.
+
+## Endeavor and Front: scanned cloth and leather on the bodies (2026-12-10, Endeavor v137 + Front v52)
+The coat cloth, trouser twill, linen wraps and leather (gloves, boots, belts, straps, holsters) on every body now
+use photo-scanned textures with the same colours as before. Look up close in third person or at an enemy.
+- [ ] Your coat shows a fine wool weave; trousers show a diagonal twill; nothing has blotches or patches.
+- [ ] Gloves, boots and belts show a pebbled leather grain that catches the light.
+- [ ] Colours of each life's coat and trim are the same as before.
+- [ ] On the Front, soldiers' clothes and webbing look the same way.

@@ -1019,6 +1019,13 @@ Client tab screenshot, because Andy cannot read logs another way.
   (flat = the old look). City.Atmosphere adds DepthOfField "CityDepth" (far only). Hosts ambientcg.com,
   api.polyhaven.com, dl.polyhaven.org were allowed on the environment for this (polyhaven refuses urllib's default
   User-Agent). Unseen in game: all of it, and the frame-rate cost of Future + shadows on the whole city.
+  Round 9: `scans.py surfaces` rebuilds library surfaces from scans: Techcloth (caban), Twill (denim_fabric_05),
+  Gauze (rough_linen), HideLeather (brown_leather): old mean linear colour and roughness kept (Base sums hold), the
+  scan's luminance high-passed (24 px periodic blur divided out) for detail only, its normal map; then swatches.py
+  + upload.py -> new Assets.Surfaces Ids. Gun materials (Gunmetal, Polymer, PlateSteel) stay procedural (no fine
+  gun-steel scan on Poly Haven; ambientCG downloads come from acg-download.struffelproductions.com, not allowed).
+  Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
+  geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
 - Endeavor v136 + Front v51 (2026-12-10): real lighting and scanned materials (block above; v136 also carries the
   intro thread's f9b45dc). Real servers: Endeavor start 6.2s, Front 8.3s, 0 warnings; 14 variants are the base

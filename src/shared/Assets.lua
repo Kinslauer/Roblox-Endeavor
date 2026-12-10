@@ -527,13 +527,13 @@ Assets.Surfaces = {
 	Gunmetal = { Id = 125466534889036, Tile = 1.5, Material = Enum.Material.Metal, Color = Color3.fromRGB(45, 46, 48) },
 	Polymer = { Id = 128020204355917, Tile = 1, Material = Enum.Material.Plastic, Color = Color3.fromRGB(30, 30, 32) },
 	Waxcloth = { Id = 73801931702571, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(45, 47, 40) },
-	HideLeather = { Id = 115311415718679, Tile = 1.5, Material = Enum.Material.Leather, Color = Color3.fromRGB(50, 36, 28) },
+	HideLeather = { Id = 112453876881112, Tile = 1.5, Material = Enum.Material.Leather, Color = Color3.fromRGB(50, 36, 28) },
 	CarTrim = { Id = 113939627951069, Tile = 4, Material = Enum.Material.Metal, Color = Color3.fromRGB(30, 32, 34) },
 	-- characters (tools/models/figure.py). Base = the texture's mean brightness (linear): these are pale, neutral
 	-- textures made to be tinted per character (Assets.Tint), so one cloth dresses everybody.
-	Techcloth = { Id = 75392027122637, Tile = 2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(120, 120, 120), Base = 0.42 },
-	Twill = { Id = 82058703478783, Tile = 1.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(110, 110, 112), Base = 0.36 },
-	Gauze = { Id = 130850579621389, Tile = 1.2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(150, 140, 120), Base = 0.45 },
+	Techcloth = { Id = 84831289466326, Tile = 2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(120, 120, 120), Base = 0.42 },
+	Twill = { Id = 120638649748300, Tile = 1.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(110, 110, 112), Base = 0.36 },
+	Gauze = { Id = 127201213170627, Tile = 1.2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(150, 140, 120), Base = 0.45 },
 	PlateSteel = { Id = 72993926186185, Tile = 2, Material = Enum.Material.Metal, Color = Color3.fromRGB(120, 120, 122), Base = 0.40 },
 	Flesh = { Id = 82690410050469, Tile = 2, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(168, 153, 145), Base = 0.485 }, -- the clone body (tinted)
 }

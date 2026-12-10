@@ -49,8 +49,49 @@ SCANS = {
 	"Ruin_Mud": dict(Base="Mud", Src="brown_mud_02", Studs=14, Sat=0.5, Bright=0.6, AO=0.8, Pattern="Organic"),
 }
 
+# Library surfaces (Assets.Surfaces, worn by the skinned bodies) rebuilt from scans. Each keeps its old mean colour
+# (linear RGB, so Assets.Tint's Base sums still hold) and roughness; the scan gives only the detail: its luminance
+# with the low frequencies taken out (no blotches, the round-7 rule) and its normal map. Written over
+# tools/textures/out/<Name>_*.png, then: blender -b --python tools/textures/swatches.py -- <Name ...> and
+# tools/models/upload.py, and the new swatch Ids go into Assets.Surfaces.
+SURFACES = {
+	"Techcloth": dict(Src="caban", Mean=(0.421, 0.421, 0.421), Rough=0.84, Detail=0.9),
+	"Twill": dict(Src="denim_fabric_05", Mean=(0.36, 0.36, 0.37), Rough=0.88, Detail=0.9),
+	"Gauze": dict(Src="rough_linen", Mean=(0.455, 0.416, 0.343), Rough=0.85, Detail=0.9),
+	"HideLeather": dict(Src="brown_leather", Mean=(0.052, 0.031, 0.021), Rough=0.62, Detail=0.8),
+}
+
+def build_surfaces(only=None):
+	lib = os.path.join(HERE, "out")
+	for name, s in SURFACES.items():
+		if only and name not in only:
+			continue
+		d = os.path.join(DL, s["Src"])
+		raw = load(os.path.join(d, "diff.png"), "RGB")
+		lin = np.where(raw <= 0.04045, raw / 12.92, ((raw + 0.055) / 1.055) ** 2.4)
+		lum = (lin * np.array([0.2126, 0.7152, 0.0722])).sum(-1)
+		# high-pass: divide by a wide periodic blur, so only the weave / grain is left, evenly bright everywhere
+		f = np.fft.fftfreq(N)
+		fx, fy = np.meshgrid(f, f)
+		g = np.exp(-(fx * fx + fy * fy) * (2 * np.pi * 24) ** 2 / 2)
+		low = np.real(np.fft.ifft2(np.fft.fft2(lum) * g))
+		detail = lum / np.maximum(low, 1e-4)
+		detail = 1 + (detail - detail.mean()) * s["Detail"]
+		col = np.clip(np.array(s["Mean"])[None, None, :] * detail[..., None], 0, 1)
+		srgb = np.where(col <= 0.0031308, col * 12.92, 1.055 * np.power(col, 1 / 2.4) - 0.055)
+		rgh = load(os.path.join(d, "rough.png"), "L")
+		rlow = np.real(np.fft.ifft2(np.fft.fft2(rgh) * g))
+		rgh = np.clip(s["Rough"] + (rgh - rlow) * 0.8, 0, 1)
+		nrm = load(os.path.join(d, "nor.png"), "RGB")
+		out = lambda a, suffix, mode: Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), mode).save(os.path.join(lib, f"{name}_{suffix}.png"))
+		out(srgb, "col", "RGB")
+		out(nrm, "nrm", "RGB")
+		out(rgh, "rgh", "L")
+		out(np.zeros((N, N)), "mtl", "L")
+		print("SURFACE", name, "linear mean", col.reshape(-1, 3).mean(0).round(3), "rough", round(rgh.mean(), 2))
+
 def fetch():
-	for name, s in SCANS.items():
+	for name, s in list(SCANS.items()) + list(SURFACES.items()):
 		d = os.path.join(DL, s["Src"])
 		os.makedirs(d, exist_ok=True)
 		req = urllib.request.Request(f"https://api.polyhaven.com/files/{s['Src']}", headers={"User-Agent": "endeavor-texture-fetch"})
@@ -181,6 +222,7 @@ if __name__ == "__main__":
 	cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
 	if cmd == "fetch": fetch()
 	elif cmd == "build": build(set(sys.argv[2:]) or None)
+	elif cmd == "surfaces": build_surfaces(set(sys.argv[2:]) or None)
 	elif cmd == "upload": upload()
 	elif cmd == "project": project()
 	elif cmd == "sheet": sheet(sys.argv[2])
