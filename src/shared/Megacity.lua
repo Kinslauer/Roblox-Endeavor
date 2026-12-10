@@ -199,6 +199,18 @@ function Megacity.AirAt(position, frontierRegion)
 			return "Street"
 		end
 	end
+	local tut = require(script.Parent.Config).Tutorial -- the arrival station (server/Subway.lua): underground, sealed
+	if tut and tut.Bounds and tut.Origin then
+		local p = position - tut.Origin
+		local lo, hi = tut.Bounds.Min, tut.Bounds.Max
+		local slot = if tut.Spacing and tut.Spacing > 0 then math.floor((p.X - lo.X) / tut.Spacing) else 0
+		if slot > 0 then
+			p -= Vector3.new(slot * tut.Spacing, 0, 0)
+		end
+		if p.X >= lo.X and p.X <= hi.X and p.Y >= lo.Y and p.Y <= hi.Y and p.Z >= lo.Z and p.Z <= hi.Z then
+			return "Station"
+		end
+	end
 	if position.Y < -150 then
 		return "Under" -- the barrens under the city (server/Barrens.lua)
 	end

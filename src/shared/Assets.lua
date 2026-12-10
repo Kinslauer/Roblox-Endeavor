@@ -421,7 +421,8 @@ end
 Assets.Materials = {
 	Steel = { Color = Color3.fromRGB(80, 82, 88), Material = Enum.Material.Metal },
 	DarkMetal = { Color = Color3.fromRGB(42, 42, 46), Material = Enum.Material.Metal },
-	Rust = { Color = Color3.fromRGB(96, 54, 32), Material = Enum.Material.CorrodedMetal },
+	-- plain Metal: Roblox's CorrodedMetal texture is a coarse orange camouflage that read as blotches on worn plates
+	Rust = { Color = Color3.fromRGB(84, 52, 36), Material = Enum.Material.Metal },
 	Housing = { Color = Color3.fromRGB(46, 46, 50), Material = Enum.Material.Metal },
 	Lens = { Color = Color3.fromRGB(255, 220, 140), Material = Enum.Material.Neon, Light = Color3.fromRGB(255, 220, 150) },
 	Wood = { Color = Color3.fromRGB(110, 78, 44), Material = Enum.Material.WoodPlanks },
@@ -510,14 +511,14 @@ Assets.Materials = {
 	BrickDark = { Color = Color3.fromRGB(70, 44, 36), Material = Enum.Material.Brick },
 }
 
--- The material library (tools/textures, 2026-11-11): tileable PBR surfaces uploaded as swatch models. A MeshPart
+-- The material library (tools/textures, 2026-11-11; cloth, leather, plate, flesh and the car panels calmed on 2026-12-10): tileable PBR surfaces uploaded as swatch models. A MeshPart
 -- named "<Part>_<Name>" gets a clone of that SurfaceAppearance (common/SurfaceLibrary.lua sets Assets.SurfaceFor
 -- on the server). Tile = studs per repeat; tools/models/lib.py TILE uses the same numbers for the models' UVs.
 -- Material/Color below only matter for footsteps, physics and the distant flat look.
 Assets.Surfaces = {
 	CarBody = { Id = 98254339854841, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 152, 150) },
 	CarLivery = { Id = 112736865012669, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 40, 30) },
-	CarPanel = { Id = 140267941794015, Tile = 6, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(175, 178, 170) },
+	CarPanel = { Id = 117456492188319, Tile = 6, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(175, 178, 170) },
 	CarFloor = { Id = 130930165945884, Tile = 4, Material = Enum.Material.Rubber, Color = Color3.fromRGB(50, 52, 55) },
 	Moquette = { Id = 128011240005037, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(30, 40, 70) },
 	SeatShell = { Id = 93140818164219, Tile = 4, Material = Enum.Material.Plastic, Color = Color3.fromRGB(55, 62, 70) },
@@ -525,16 +526,16 @@ Assets.Surfaces = {
 	Underframe = { Id = 104170739046483, Tile = 6, Material = Enum.Material.CorrodedMetal, Color = Color3.fromRGB(40, 38, 36) },
 	Gunmetal = { Id = 125466534889036, Tile = 1.5, Material = Enum.Material.Metal, Color = Color3.fromRGB(45, 46, 48) },
 	Polymer = { Id = 128020204355917, Tile = 1, Material = Enum.Material.Plastic, Color = Color3.fromRGB(30, 30, 32) },
-	Waxcloth = { Id = 86046108044156, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(45, 47, 40) },
-	HideLeather = { Id = 91466596182777, Tile = 1.5, Material = Enum.Material.Leather, Color = Color3.fromRGB(50, 36, 28) },
+	Waxcloth = { Id = 73801931702571, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(45, 47, 40) },
+	HideLeather = { Id = 115311415718679, Tile = 1.5, Material = Enum.Material.Leather, Color = Color3.fromRGB(50, 36, 28) },
 	CarTrim = { Id = 113939627951069, Tile = 4, Material = Enum.Material.Metal, Color = Color3.fromRGB(30, 32, 34) },
 	-- characters (tools/models/figure.py). Base = the texture's mean brightness (linear): these are pale, neutral
 	-- textures made to be tinted per character (Assets.Tint), so one cloth dresses everybody.
-	Techcloth = { Id = 81964054183740, Tile = 2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(120, 120, 120), Base = 0.42 },
-	Twill = { Id = 104454762397293, Tile = 1.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(110, 110, 112), Base = 0.36 },
+	Techcloth = { Id = 75392027122637, Tile = 2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(120, 120, 120), Base = 0.42 },
+	Twill = { Id = 82058703478783, Tile = 1.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(110, 110, 112), Base = 0.36 },
 	Gauze = { Id = 130850579621389, Tile = 1.2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(150, 140, 120), Base = 0.45 },
-	PlateSteel = { Id = 88687879872901, Tile = 2, Material = Enum.Material.Metal, Color = Color3.fromRGB(120, 120, 122), Base = 0.40 },
-	Flesh = { Id = 84428858142888, Tile = 2, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(168, 153, 145), Base = 0.485 }, -- the clone body (tinted)
+	PlateSteel = { Id = 72993926186185, Tile = 2, Material = Enum.Material.Metal, Color = Color3.fromRGB(120, 120, 122), Base = 0.40 },
+	Flesh = { Id = 82690410050469, Tile = 2, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(168, 153, 145), Base = 0.485 }, -- the clone body (tinted)
 }
 Assets.SurfaceFor = nil -- function(name) -> SurfaceAppearance template; set by common/SurfaceLibrary on the server
 

@@ -18,6 +18,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Sounds = require(Shared:WaitForChild("Sounds"))
 local Anims = require(Shared:WaitForChild("Anims"))
+local Megacity = require(Shared:WaitForChild("Megacity"))
 local Kit = require(script.Parent:WaitForChild("UI"))
 local Cloth = require(script.Parent:WaitForChild("Cloth"))
 
@@ -33,6 +34,12 @@ local token = 0
 
 function Intro.Active()
 	return active
+end
+
+-- True while this player stands in the arrival station (shared/Megacity AirAt "Station").
+function Intro.Sealed()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and Megacity.AirAt(root.Position) == "Station"
 end
 
 -- The timeline (seconds). Shots are cut on these; the body's animations start on them.
@@ -304,6 +311,12 @@ local function play(car, seatCF, carCF)
 	end
 	local skipHeld = 0
 	local shake = 0.05
+	local lastShot, blendFrom
+	local BLEND = 0.9
+	local function dip()
+		cover.BackgroundTransparency = 0.15
+		fade(1, 0.45)
+	end
 	local conn
 	local function cleanup()
 		if conn then
@@ -454,7 +467,17 @@ local function play(car, seatCF, carCF)
 			root.CFrame = seatCF
 		end
 
-		-- the camera
+		-- the camera: the wide shot cuts through a dip to black to the rider; after that each shot grows out of
+		-- the last (BLEND seconds from where the camera was), so the ride reads as one take
+		local shot = if t < T.Close then 1 elseif t < T.Stand then 2 elseif t < T.Draw then 3 elseif t < T.Step then 4 else 5
+		if shot ~= lastShot then
+			if shot == 2 and lastShot == 1 then
+				dip()
+			elseif lastShot and shot >= 3 then
+				blendFrom = { cf = cam.CFrame, fov = cam.FieldOfView, t = t }
+			end
+			lastShot = shot
+		end
 		local from, at, fov
 		if t < T.Close then
 			local u = ease(span(t, T.Aisle, T.Close))
@@ -500,15 +523,76 @@ local function play(car, seatCF, carCF)
 			cam.CFrame = CFrame.lookAt(L(from.X, from.Y, from.Z) + sway, L(at.X, at.Y, at.Z))
 			cam.FieldOfView = fov
 		end
+		if blendFrom then
+			local u = span(t, blendFrom.t, blendFrom.t + BLEND)
+			if u >= 1 then
+				blendFrom = nil
+			else
+				local k = ease(u)
+				cam.CFrame = blendFrom.cf:Lerp(cam.CFrame, k)
+				cam.FieldOfView = blendFrom.fov + (cam.FieldOfView - blendFrom.fov) * k
+			end
+		end
 		if t > T.Step then
 			letterbox(false)
 		end
 	end)
 end
 
+-- The over-the-shoulder camera sits beside the head (Humanoid.CameraOffset), so Roblox's own wall check starts
+-- outside the body and in a narrow place (the train car, a corridor) the camera went through the wall and showed
+-- the far side of it. This pulls the camera in to the first solid thing between the head and where it wants to be.
+-- It only moves the camera's position, never its turn, so the player's own camera control is untouched.
+local guardParams = RaycastParams.new()
+guardParams.FilterType = Enum.RaycastFilterType.Exclude
+local function blocks(part)
+	if not part.CanCollide then
+		return false
+	end
+	local model = part:FindFirstAncestorOfClass("Model")
+	return not (model and model:FindFirstChildOfClass("Humanoid"))
+end
+function Intro.GuardCamera()
+	local cam = workspace.CurrentCamera
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if active or not (cam and root) or cam.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	local head = root.Position + Vector3.new(0, 1.5, 0)
+	local want = cam.CFrame.Position
+	local span = want - head
+	if span.Magnitude < 1 then
+		return -- first person
+	end
+	local ignore = { char, cam }
+	guardParams.FilterDescendantsInstances = ignore
+	local from = head
+	for _ = 1, 6 do
+		local hit = workspace:Raycast(from, want - from, guardParams)
+		if not hit then
+			return
+		end
+		if blocks(hit.Instance) then
+			local back = math.max((hit.Position - head).Magnitude - 0.45, 0.2)
+			cam.CFrame = cam.CFrame.Rotation + head + span.Unit * back
+			return
+		end
+		table.insert(ignore, hit.Instance)
+		guardParams.FilterDescendantsInstances = ignore
+		from = hit.Position
+	end
+end
+
 function Intro.Init(opts)
 	hud, setFirstPerson = opts.Hud, opts.SetFirstPerson
 	buildScreen()
+	-- after the camera (200), its shake (201) and the aim (202)
+	RunService:BindToRenderStep("ShoulderGuard", 203, function()
+		if not pcall(Intro.GuardCamera) then
+			RunService:UnbindFromRenderStep("ShoulderGuard")
+		end
+	end)
 	-- a returning conduit: the name, then the world
 	local started = false
 	showTitle(2.2)

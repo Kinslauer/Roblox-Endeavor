@@ -19,7 +19,9 @@ local function randomPlayerRoot()
 	local candidates = {}
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root then
+		-- never into the arrival station or a stealth level: an ambush there breaks the level it lands in
+		local away = (WorldPhase.Busy and WorldPhase.Busy(player)) or player:GetAttribute("Stealth") ~= nil
+		if root and not away then
 			table.insert(candidates, { player = player, root = root })
 		end
 	end

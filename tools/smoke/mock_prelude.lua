@@ -410,7 +410,9 @@ function methods.GetService(self, name)
 	elseif name == "RunService" and not s._init then
 		s._init = true; s.Heartbeat = sig(s, "Heartbeat"); s.RenderStepped = sig(s, "RenderStepped"); s.Stepped = sig(s, "Stepped")
 		s._render = {}
-		function s.BindToRenderStep(_, name, _prio, fn) s._render[name] = fn end
+		s._prio = {}
+		-- run in priority order like Roblox (a hash walk's order changed whenever a new binding was added)
+		function s.BindToRenderStep(_, name, prio, fn) s._render[name] = fn; s._prio[name] = tonumber(prio) or 0 end
 		function s.UnbindFromRenderStep(_, name) s._render[name] = nil end
 	elseif name == "PathfindingService" and not s._init then
 		s._init = true
@@ -448,7 +450,10 @@ local function step(dt)
 		if s.co then local ok, err = coroutine.resume(s.co); if not ok then print("!! ERROR(task): " .. tostring(err)); print(debug.traceback(s.co)) end
 		else runSafe(s.fn) end
 	end
-	for _, fn in rs._render or {} do runSafe(function() fn(dt) end) end
+	local order = {}
+	for name in rs._render or {} do table.insert(order, name) end
+	table.sort(order, function(a, b) local pa, pb = rs._prio[a] or 0, rs._prio[b] or 0; if pa ~= pb then return pa < pb end return a < b end)
+	for _, name in order do local fn = rs._render[name]; if fn then runSafe(function() fn(dt) end) end end
 	rs.RenderStepped:Fire(dt)
 	rs.Stepped:Fire(0, dt)
 	rs.Heartbeat:Fire(dt)

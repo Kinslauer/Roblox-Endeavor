@@ -2898,6 +2898,15 @@ do
 end
 
 
+-- station: the arrival station keeps its own underground light; city events never land in it
+do
+	local MS = M.mockEnv.__require(RS.Shared.Megacity)
+	local CfgT = M.mockEnv.__require(RS.Shared.Config).Tutorial
+	local slot2 = CfgT.Origin + M.V3.new(2 * CfgT.Spacing + 20, 2, -40)
+	check("station: every slot of the arrival station has the Station air", MS.AirAt(slot2) == "Station" and MS.AirAt(CfgT.Origin + M.V3.new(CfgT.Spacing, 0, 0)) == "Station")
+	check("station: the city outside it does not", MS.AirAt(M.V3.new(0, 2, 0)) ~= "Station" and MS.AirAt(CfgT.Origin + M.V3.new(CfgT.Spacing, 900, 0)) ~= "Station")
+end
+
 check("no script errors", #M.errors == 0)
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

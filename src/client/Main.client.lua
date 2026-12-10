@@ -1496,6 +1496,9 @@ Remotes.World.OnClientEvent:Connect(function(kind, a, b, c, d, e)
 		-- the last seconds before the reset: colour drains, the world hums. Inside a green pocket nothing drains:
 		-- the pockets stand outside the hour (the reset passes them by; server/Cycle.lua spares what lies there)
 		local inPocket = player.Character and player.Character:GetAttribute("Pocket") ~= nil
+		if Intro.Sealed() then
+			return -- the arrival station is a level of its own, off the map: the city's reset is not shown there
+		end
 		local cc = make("ColorCorrectionEffect", { Saturation = 0, Contrast = 0 }, Lighting)
 		TweenService:Create(cc, TweenInfo.new(tonumber(a) or 5), if inPocket then { Saturation = 0.15, Contrast = 0.05 } else { Saturation = -0.9, Contrast = 0.3 }):Play()
 		task.delay((tonumber(a) or 5) + 1.5, function()
@@ -1504,6 +1507,9 @@ Remotes.World.OnClientEvent:Connect(function(kind, a, b, c, d, e)
 	elseif kind == "Dematerialize" then
 		-- a second of white, then the world is back as it was. In a green pocket the white only grazes the edges
 		local inPocket = player.Character and player.Character:GetAttribute("Pocket") ~= nil
+		if Intro.Sealed() then
+			return
+		end
 		local white = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 50 }, gui)
 		TweenService:Create(white, TweenInfo.new(0.15), { BackgroundTransparency = if inPocket then 0.85 else 0 }):Play()
 		task.delay(tonumber(a) or 1, function()

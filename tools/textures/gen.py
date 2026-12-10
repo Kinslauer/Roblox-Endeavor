@@ -139,18 +139,16 @@ def CarBody():
     return col, height, 2.0, rough, wear * 0.9
 
 def CarPanel():
-    """The cabin's laminate wall panels: a pale grey-green with fine fleck, hand smudges and old tape marks."""
+    """The cabin's laminate wall panels: a pale grey-green with fine fleck and a few light scuffs.
+    Round 7: no dark smudge patches or tape marks."""
     fleck = band(21, 1, 3)
-    smudge = fbm(22, 300)
-    tape = (band(23, 60, 300) > 0.82).astype(float)
-    base = rgb((0.42, 0.44, 0.40)) * (0.94 + 0.08 * fleck[..., None])
-    col = mix(base, rgb((0.20, 0.19, 0.16)), np.clip(smudge - 0.55, 0, 1) * 1.6)
-    col = mix(col, rgb((0.36, 0.33, 0.24)), tape * 0.35)
-    scr = scratches(24, 120, (8, 50))
-    col = mix(col, rgb((0.55, 0.57, 0.54)), scr * 0.4)
-    height = fleck * 0.15 - scr * 0.4
-    rough = 0.55 + smudge * 0.15 - tape * 0.1
-    return col, height, 1.5, rough, 0.0
+    drift = fbm(22, 512, 3)
+    base = rgb((0.30, 0.32, 0.29)) * (0.95 + 0.05 * fleck[..., None] + 0.05 * drift[..., None])
+    scr = scratches(24, 60, (8, 50))
+    col = mix(base, rgb((0.36, 0.37, 0.34)), scr * 0.3)
+    height = fleck * 0.1 - scr * 0.2
+    rough = 0.6 + fleck * 0.05
+    return col, height, 1.0, rough, 0.0
 
 def CarFloor():
     """Studded rubber flooring, worn smooth and dusty along the walkway."""
@@ -243,28 +241,31 @@ def Polymer():
     return col, height, 4.0, rough, 0.0
 
 def Waxcloth():
-    """The rider's poncho: waxed cotton in a near-black olive, a tight twill, waxy sheen in the creases, salt and dust."""
+    """The rider's poncho: waxed cotton in a near-black olive, a tight twill, an even waxy sheen, a little dust.
+    Round 7 (2026-12-10, Andy: "blotchy"): no large-scale bumps or shiny patches any more, only the weave and a faint
+    tonal drift, so the cloth reads as one piece under any light."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n]
     twill = np.sin((xx + yy) * math.pi / 3) * 0.5 + 0.5
     thread = band(101, 1, 2)
-    mottle = fbm(102, 200)
-    dust = np.clip(fbm(103, 400) - 0.55, 0, 1) * 2
-    col = rgb((0.035, 0.038, 0.030)) * (0.8 + 0.3 * mottle[..., None] + 0.15 * twill[..., None])
-    col = mix(col, rgb((0.13, 0.12, 0.10)), dust * 0.7)
-    height = twill * 0.5 + thread * 0.4 + mottle * 0.4
-    rough = 0.55 + dust * 0.3 - (mottle > 0.6) * 0.18 + thread * 0.1
-    return col, height, 3.0, rough, 0.0
+    drift = fbm(102, 512, 3)
+    dust = np.clip(fbm(103, 600, 3) - 0.6, 0, 1) * 1.5
+    col = rgb((0.035, 0.038, 0.030)) * (0.94 + 0.06 * drift[..., None] + 0.06 * twill[..., None])
+    col = mix(col, rgb((0.09, 0.085, 0.075)), dust * 0.35)
+    height = twill * 0.5 + thread * 0.3
+    rough = 0.7 + thread * 0.06 + dust * 0.08
+    return col, height, 1.2, rough, 0.0
 
 def HideLeather():
-    """Straps, holster and the hood's binding: brown-black leather, grained, cracked and lighter where it bends."""
-    grain = 1 - np.clip(np.abs(band(111, 4, 16) - 0.5) * 8, 0, 1)
-    crack = np.clip(1 - np.abs(band(112, 20, 80) - 0.5) * 30, 0, 1)
-    col = rgb((0.05, 0.03, 0.02)) * (0.8 + 0.4 * fbm(113, 150)[..., None])
-    col = mix(col, rgb((0.14, 0.09, 0.05)), crack * 0.6)
-    height = -grain * 0.4 - crack * 0.6
-    rough = 0.55 + grain * 0.15 + crack * 0.2
-    return col, height, 3.0, rough, 0.0
+    """Straps, holster, gloves and the hood's binding: brown-black leather with a fine even grain, a soft satin.
+    Round 7: the crack network (it read as a reptile print on the gloves) is gone; creases are faint and fine."""
+    grain = band(111, 2, 6)
+    crease = np.clip(1 - np.abs(band(112, 12, 40) - 0.5) * 14, 0, 1)
+    col = rgb((0.05, 0.03, 0.02)) * (0.92 + 0.1 * fbm(113, 400, 3)[..., None] + 0.06 * grain[..., None])
+    col = mix(col, rgb((0.08, 0.05, 0.035)), crease * 0.25)
+    height = grain * 0.35 - crease * 0.15
+    rough = 0.62 + grain * 0.06
+    return col, height, 1.4, rough, 0.0
 
 def CarTrim():
     """Black powder-coated steel for door frames, window posts and fittings: faintly orange-peel, chipped at the edges."""
@@ -286,32 +287,30 @@ def CarLivery():
 # ---- characters (tools/models/figure.py). The fabrics and the plate are pale and neutral on purpose: the game tints
 # them per character (SurfaceAppearance.Color multiplies the colour map), so one texture dresses everybody.
 def Techcloth():
-    """Jackets and coats: a tight synthetic plain weave, rubbed paler on the high spots."""
+    """Jackets and coats: a tight synthetic ripstop weave, matt, with only a faint tonal drift.
+    Round 7: the old mottled bumps caught the sky as pale blotches; the surface is now flat apart from the weave."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n]
     weave = (np.sin(xx * math.pi / 2) * np.sin(yy * math.pi / 2)) * 0.5 + 0.5
-    rip = np.maximum((xx % 16 < 2), (yy % 16 < 2)).astype(float)
-    mottle = fbm(131, 300)
-    rub = np.clip(fbm(132, 180) - 0.58, 0, 1) * 2.2
-    col = rgb((0.42, 0.42, 0.42)) * (0.82 + 0.22 * mottle[..., None] + 0.08 * weave[..., None])
-    col = mix(col, rgb((0.62, 0.62, 0.60)), rub * 0.5)
-    height = weave * 0.4 + mottle * 0.6
-    rough = 0.62 + weave * 0.08 - rub * 0.12
-    return col, height, 2.6, rough, 0.0
+    rip = np.maximum((xx % 32 < 2), (yy % 32 < 2)).astype(float)
+    drift = fbm(131, 512, 3)
+    col = rgb((0.42, 0.42, 0.42)) * (0.95 + 0.05 * drift[..., None] + 0.04 * weave[..., None] + 0.04 * rip[..., None])
+    height = weave * 0.35 + rip * 0.4
+    rough = 0.82 + weave * 0.04
+    return col, height, 1.0, rough, 0.0
 
 def Twill(seed=141):
-    """Trousers and undersleeves: heavy cotton twill, the diagonal rib plain to see, dusty in the folds."""
+    """Trousers and undersleeves: heavy cotton twill, the diagonal rib plain to see, matt.
+    Round 7: dust and mottle are a faint drift now, not patches."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n]
     rib = np.sin((xx + yy) * math.pi / 4) * 0.5 + 0.5
     thread = band(seed, 1, 3)
-    mottle = fbm(seed + 1, 260)
-    dust = np.clip(fbm(seed + 2, 420) - 0.56, 0, 1) * 2
-    col = rgb((0.36, 0.36, 0.37)) * (0.78 + 0.26 * mottle[..., None] + 0.14 * rib[..., None])
-    col = mix(col, rgb((0.55, 0.52, 0.47)), dust * 0.55)
-    height = rib * 0.6 + thread * 0.35 + mottle * 0.4
-    rough = 0.74 + thread * 0.08 + dust * 0.1
-    return col, height, 3.0, rough, 0.0
+    drift = fbm(seed + 1, 512, 3)
+    col = rgb((0.36, 0.36, 0.37)) * (0.92 + 0.06 * drift[..., None] + 0.1 * rib[..., None])
+    height = rib * 0.6 + thread * 0.3
+    rough = 0.86 + thread * 0.05
+    return col, height, 1.4, rough, 0.0
 
 def Gauze():
     """Wrappings round forearms, fists and faces: overlapping bands of loose-woven cloth, stained."""
@@ -330,30 +329,28 @@ def Gauze():
     return col, height, 3.2, rough, 0.0
 
 def PlateSteel():
-    """Armour plate: steel under worn paint, chipped to bright metal along scratches and at knocks."""
+    """Armour plate: steel under worn paint, scuffed along the edges of long use; even, not speckled.
+    Round 7: far fewer and fainter chips; no grime patches."""
     grain = band(161, 2, 6)
-    wear = np.clip(scratches(162, 260, (10, 90), width=1.2) * 0.9 + (spots(163, 160, (2, 9)) > 0.35) * 0.9 + (fbm(164, 200) > 0.7) * 0.5, 0, 1)
-    grime = np.clip(fbm(165, 380) - 0.5, 0, 1) * 2
-    col = rgb((0.40, 0.40, 0.41)) * (0.85 + 0.25 * grain[..., None])
-    col = mix(col, rgb((0.16, 0.14, 0.12)), grime * 0.6)
-    col = mix(col, rgb((0.72, 0.72, 0.74)), wear * 0.85)
-    height = grain * 0.2 - wear * 0.55
-    rough = 0.55 + grime * 0.25 - wear * 0.25
-    return col, height, 2.0, rough, wear * 0.9 + 0.1
+    wear = np.clip(scratches(162, 90, (10, 90), width=1.0) * 0.6 + (spots(163, 40, (2, 6)) > 0.45) * 0.5, 0, 1)
+    drift = fbm(165, 512, 3)
+    col = rgb((0.40, 0.40, 0.41)) * (0.94 + 0.06 * drift[..., None] + 0.05 * grain[..., None])
+    col = mix(col, rgb((0.55, 0.55, 0.57)), wear * 0.5)
+    height = grain * 0.15 - wear * 0.3
+    rough = 0.6 - wear * 0.12
+    return col, height, 1.2, rough, wear * 0.5 + 0.1
 
 def Flesh():
-    """The clone body as it leaves the tank: hairless skin, faintly mottled and veined, fine pores. Neutral: the game
-    tints it."""
-    mottle = fbm(171, 300)
-    blotch = np.clip(fbm(172, 520) - 0.5, 0, 1) * 2
+    """The clone body as it leaves the tank: hairless skin, even, faintly veined, fine pores. Neutral: the game
+    tints it. Round 7: the blotches are gone."""
+    mottle = fbm(171, 512, 3)
     pores = spots(173, 2600, (1, 2))
-    vein = np.clip(scratches(174, 26, (120, 380), width=2.2), 0, 1)
-    col = rgb((0.50, 0.50, 0.50)) * (0.9 + 0.14 * mottle[..., None])
-    col = mix(col, rgb((0.58, 0.46, 0.46)), blotch * 0.35)
-    col = mix(col, rgb((0.40, 0.44, 0.52)), vein * 0.22)
-    height = mottle * 0.25 - pores * 0.5
-    rough = 0.5 + mottle * 0.1 + pores * 0.08
-    return col, height, 1.1, rough, 0.0
+    vein = np.clip(scratches(174, 20, (120, 380), width=2.0), 0, 1)
+    col = rgb((0.50, 0.50, 0.50)) * (0.95 + 0.07 * mottle[..., None])
+    col = mix(col, rgb((0.44, 0.46, 0.52)), vein * 0.12)
+    height = -pores * 0.3
+    rough = 0.55 + pores * 0.06
+    return col, height, 0.8, rough, 0.0
 
 MATERIALS = [Flesh, CarBody, CarLivery, CarPanel, CarFloor, Moquette, SeatShell, Stainless, Underframe, Gunmetal, Polymer, Waxcloth, HideLeather, CarTrim,
              Techcloth, Twill, Gauze, PlateSteel]

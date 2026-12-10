@@ -30,6 +30,11 @@ Config.Tutorial = {
 	KitWeapon = "Whisper",
 	Kit = { Whisper = 1, Round22 = 21 }, -- three magazines of .22: the guards carry none of it (darts and bolts: crafted, or off the guards)
 	Locker = { RebarBlade = 1, ScrapVest = 1, Medkit = 2, Round22 = 28, Round22Emp = 8, Scrap = 4 },
+	-- the station is underground: no sky reaches it, whatever the hour picked (client/Air "Station"). Without this a
+	-- daytime hour lit the car through the sky's ambient and every metal surface mirrored a bright sky.
+	Bounds = { Min = Vector3.new(-100, -120, -220), Max = Vector3.new(400, 160, 220) }, -- from each slot's origin
+	Sky = { Clock = 0, Brightness = 0, Ambient = Color3.fromRGB(10, 11, 14), Outdoor = Color3.fromRGB(8, 9, 12), Fog = Color3.fromRGB(6, 7, 9), FogEnd = 600, Diffuse = 0.15, Specular = 0.12 },
+	Air = { Density = 0.18, Offset = 0, Haze = 0.6, Glare = 0, Color = Color3.fromRGB(40, 42, 48), Decay = Color3.fromRGB(14, 15, 18), Tint = Color3.fromRGB(235, 238, 245), Saturation = -0.12 },
 	Manifest = { Name = "LINE 9 MANIFEST", Text = "INBOUND: 1 . OUTBOUND: 0\nCARGO: STACK HARDWARE, 40 CRATES\nDELIVERY: FREIGHT LIFTS, CITY BAYS 01-12\nCONSIGNEE: WHOEVER SIGNS\nNOTE: NOTHING ON THIS LINE COMES BACK DOWN." },
 }
 -- Stealth (server/Stealth.lua, shared/Stealth.lua): light-level hiding, noise, guard awareness, takedowns.
