@@ -1422,3 +1422,14 @@ boots are slimmer with a low toe, coat skirts fall in soft pleats, and cloth has
 - [ ] Walk and run: the coat skirt shows pleats and swings with the legs.
 - [ ] Swing a melee weapon and aim a gun: the weapon is still in the hand, same as before.
 - [ ] Front: the bare clone body, the battle attire and both kits look slimmer; nothing pokes through clothes.
+
+## Endeavor: melee blows with weight (2026-12-10, gameplay upgrade, melee first)
+A swing now leaves a wide fading smear along the whole blade, the real path it took (it was one thin line at the
+tip). Light blows smear pale and short, heavy blows warm, wider and longer. When a blow lands, the blade holds
+where it bit for longer on a heavy blow, and dark drops spray out in the direction the blade was moving.
+- [ ] Swing a sword, axe or bat (LMB): a ribbon follows the blade from near the hand to the tip, then fades.
+- [ ] A heavy attack leaves a warmer, longer ribbon than a light one.
+- [ ] The ribbon carries a little into the follow-through, then stops; it is not drawn back to rest.
+- [ ] Fists and guns leave no ribbon (fists keep their thin line).
+- [ ] Hit an enemy: the blade stops for a moment where it hit; a heavy attack stops it longer.
+- [ ] Drops spray out along the swing's direction, not as a ball around the body.

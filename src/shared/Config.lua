@@ -335,7 +335,11 @@ Config.Places = { BannerCooldown = 300, BannerSeconds = 4, EnterRadius = 45 }
 -- Impact feel (client, ported from combat-feel's Presentation.Impacts): sparks, rings, shards, after-images,
 -- camera shake (0..1 trauma) and FOV hitstop per event kind.
 Config.Impacts = {
-	Hit = { Hitstop = 0.05, Shake = 0.35, Sparks = { Count = 14, Color = Color3.fromRGB(255, 120, 60), Size = 0.35, Speed = 18, Life = 0.3 }, HeavyAmount = 20 },
+	Hit = { Hitstop = 0.05, Shake = 0.35, Sparks = { Count = 14, Color = Color3.fromRGB(255, 120, 60), Size = 0.35, Speed = 18, Life = 0.3 }, HeavyAmount = 20,
+		-- the swinger's blade holds where it bit (seconds; heavy = a heavy attack or a blow of HeavyAmount or more)
+		Bite = { Light = 0.07, Heavy = 0.13 },
+		-- dark drops thrown along the blow from the contact (count doubles on a heavy blow; Spread in degrees)
+		Spray = { Count = 10, Color = Color3.fromRGB(90, 8, 10), Size = 0.16, Speed = 16, Life = 0.55, Spread = 28 } },
 	HeavyShakeMult = 1.8,
 	HeavyHitstopMult = 2,
 	Block = { Hitstop = 0, Shake = 0.15, Sparks = { Count = 8, Color = Color3.fromRGB(140, 170, 255), Size = 0.25, Speed = 12, Life = 0.25 } },
@@ -346,6 +350,14 @@ Config.Impacts = {
 	Explosion = { Shake = 0.6, Radius = 40 },
 	Camera = { ShakeMagnitude = 0.6, ShakeDecay = 0.25, ShakeFrequency = 28, HitstopFov = -4 },
 	MaxInstances = 60, -- live FX parts in workspace.FX at once
+}
+
+-- The blade's smear (client/SwingTrail): a Trail on the held weapon from Base of the way out to the tip, lit from
+-- the strike's start into the first part of the follow-through. Life = seconds a point of the ribbon lasts.
+Config.SwingTrail = {
+	Base = 0.32,
+	Light = { Life = 0.13, Color = Color3.fromRGB(225, 235, 255), Transparency = 0.35, Light = 0.6 },
+	Heavy = { Life = 0.2, Color = Color3.fromRGB(255, 196, 120), Transparency = 0.2, Light = 0.85 },
 }
 
 Config.City = {

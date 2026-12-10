@@ -1116,7 +1116,7 @@ RunService.Heartbeat:Connect(function()
 end)
 
 end
-local shake, hitstop, impact, neon, fxSpawn, sparks, ring
+local shake, hitstop, impact, neon, fxSpawn, sparks, ring, spray
 local IMP = Config.Impacts
 do
 -- ===== Impact feel (ported from combat-feel): camera shake, FOV hitstop, sparks, rings, shards, ghosts =====
@@ -1196,6 +1196,30 @@ sparks = function(position, spec)
 	emitter.Parent = anchor
 	if fxSpawn(anchor, spec.Life + 0.1) then
 		emitter:Emit(spec.Count)
+	end
+end
+-- a cone of dark drops thrown along the blow's direction from where it landed, falling under gravity
+spray = function(position, dir, heavy)
+	local spec = IMP.Hit.Spray
+	if not spec then
+		return
+	end
+	local anchor = neon(Enum.PartType.Ball, Vector3.new(0.2, 0.2, 0.2), spec.Color, CFrame.lookAt(position, position + dir))
+	anchor.Transparency = 1
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(spec.Color)
+	emitter.LightEmission = 0
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, spec.Size), NumberSequenceKeypoint.new(1, spec.Size * 0.3) })
+	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) })
+	emitter.Lifetime = NumberRange.new(spec.Life * 0.6, spec.Life)
+	emitter.Speed = NumberRange.new(spec.Speed * 0.5, spec.Speed * (if heavy then 1.4 else 1))
+	emitter.EmissionDirection = Enum.NormalId.Front
+	emitter.SpreadAngle = Vector2.new(spec.Spread, spec.Spread)
+	emitter.Acceleration = Vector3.new(0, -workspace.Gravity * 0.35, 0)
+	emitter.Drag, emitter.Rate, emitter.Enabled = 2, 0, false
+	emitter.Parent = anchor
+	if fxSpawn(anchor, spec.Life + 0.1) then
+		emitter:Emit(if heavy then spec.Count * 2 else spec.Count)
 	end
 end
 ring = function(position, spec)
@@ -2355,6 +2379,7 @@ local swingFx, endSwing
 do
 local ArmIK = require(script.Parent:WaitForChild("ArmIK"))
 ArmIK.Start()
+local SwingTrail = require(script.Parent:WaitForChild("SwingTrail")) -- the ribbon along the swept blade
 local DOWN = Vector3.new(0, -1, 0)
 local function armTo(dirTorso)
 	local d = dirTorso.Unit
@@ -2413,6 +2438,7 @@ end
 endSwing = function(char, recoil)
 	local st = swinging[char]
 	swinging[char] = nil
+	SwingTrail.Stop(char)
 	if st and st.track then
 		st.track:Stop(if recoil then 0.06 else 0.2)
 	end
@@ -2587,6 +2613,7 @@ RunService.RenderStepped:Connect(function()
 			if not st.released then
 				st.released = true
 				Sounds.Play(if st.heavy then "SwingHeavy" else "SwingLight", root)
+				st.ribbon = SwingTrail.Start(char, st.heavy) ~= nil
 				if char == player.Character then
 					local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
 					if look.Magnitude > 0.01 then
@@ -2600,13 +2627,17 @@ RunService.RenderStepped:Connect(function()
 			local out = math.clamp(u / 0.55, 0, 1)
 			swingPose(char, y, p, lerpN(sy * 0.4, ey * 0.4, u), lerpN(-6, 10, u), st.body, st, lerpN(st.chamber, 1, out * out * (3 - 2 * out)))
 			local _, tip = Swings.Blade(Swings.Tilt(root.CFrame, st.pitch, st.scale), st.shape, u, st.range * st.scale, st.scale)
-			if st.lastTip then
+			if st.lastTip and not st.ribbon then
 				trailSegment(st.lastTip, tip, st.heavy)
 			end
 			st.lastTip = tip
 		elseif e < st.finish then
 			-- follow-through: carries past the end of the arc, then settles back to rest
 			local r = (e - st.windup - st.active) / math.max(st.finish - st.windup - st.active, 1e-3)
+			if st.ribbon and r > 0.4 then
+				st.ribbon = false
+				SwingTrail.Stop(char) -- the smear carries into the follow-through, not back to rest
+			end
 			local over = math.sin(math.min(r * 2, 1) * math.pi / 2) * (if st.heavy then 0.34 else 0.24)
 			local fy, fp = ey + (ey - my) * over, ep + (ep - mp) * over
 			local back = math.clamp((r - 0.35) / 0.65, 0, 1)
@@ -2837,15 +2868,20 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
 		local contact = if typeof(c) == "Vector3" then c else nil
 		staggerAnim(a, false, contact, b, f)
 		impact("Hit", a, nil, false)
+		local hard = (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
 		if contact then
 			sparks(contact, IMP.Hit.Sparks) -- where the blade bit
+			if typeof(d) == "Vector3" and d.Magnitude > 0.01 then
+				spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
+			end
 		end
-		-- the attacker's swing holds for a beat where it connected
+		-- the attacker's swing holds for a beat where it connected; a heavy blow bites longer
 		local st = typeof(e) == "Instance" and swinging[e]
 		if st and os.clock() >= st.frozenUntil then
+			local bite = if hard or st.heavy then IMP.Hit.Bite.Heavy else IMP.Hit.Bite.Light
 			st.frozenAt = os.clock() - st.t0 - st.frozen
-			st.frozenUntil = os.clock() + 0.07
-			st.frozen += 0.07
+			st.frozenUntil = os.clock() + bite
+			st.frozen += bite
 		end
 		if a == player.Character then
 			local amount = tonumber(b) or 0

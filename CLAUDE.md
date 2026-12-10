@@ -913,6 +913,13 @@ Client tab screenshot, because Andy cannot read logs another way.
   off. Not done: a wider swing trail, a carry pose for a melee weapon at rest, a player's weapon when the right arm
   is lost, players seeing their own stump in first person. Tests: "drag:", "limbs:" in scenario.lua, "guard:",
   "swing:", "arm:" in client.lua.
+  Melee feel (owner, 2026-12-10: "go back through each system and upgrade in this way ... then character models and
+  gameplay"; melee first, Claude's pick): `src/client/SwingTrail.lua` puts a Trail on the HeldWeapon between
+  Attachments TrailNear (Config.SwingTrail.Base of the way from the RightHand) and TrailFar (the weapon point
+  farthest from the hand); Main starts it at the strike's release (Light/Heavy looks), stops it at 0.4 of the
+  follow-through and in endSwing, and draws the old tip segments only when there is no trail (fists; guns and
+  blades under 1 stud get none). A landed "Hit" holds the swinger's blade Config.Impacts.Hit.Bite.Light/Heavy and
+  throws `spray` (Impacts.Hit.Spray) from the contact along ContactDir. Tests: "swingtrail:" in client.lua.
 - First person drawn, swings that follow the mouse (owner, 2026-11-14: "there is no first person drawn in conduit,
   and none of the animations but swinging worked, and even then they looked canned and non interactive"). The
   animations: Roblox's 64-track limit (the crash thread's v124 fix in shared/Anims). Also found: `Animator:
@@ -1044,6 +1051,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v143 (2026-12-10): melee blows with weight, the first gameplay upgrade (block "Gait, weighted swings,
+  the drag, limbs", melee feel). Awaits Andy: docs/TESTING.md "Endeavor: melee blows with weight".
 - Endeavor v142 + Front v55 (2026-12-10): every body reshaped on the same skeleton (block "Round 6" / "Body
   upgrade"). Awaits Andy: docs/TESTING.md "Endeavor and Front: the bodies reshaped". Stills realistic-pass/round9.
 - Endeavor v141 + Front v54 (2026-12-10): the gun models reworked (block "Guns from components" / realistic pass round

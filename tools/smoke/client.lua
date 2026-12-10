@@ -171,6 +171,22 @@ do
 	check("swing: coiled in the wind-up, thrown out in the strike", coil > angle(re.Transform) + 0.15)
 	for _ = 1, 40 do M.step(1/30) end
 	check("swing: after it the arm is handed back", not ArmIK.Active(char, "Right"))
+	-- the blade's smear: a Trail on the held weapon, lit through the strike, off once the swing settles
+	do
+		local hadHand = char:FindFirstChild("RightHand")
+		local hand = hadHand or M.newInstance("Part")
+		hand.Name = "RightHand"; hand.Size = M.V3.new(0.3, 0.3, 0.3); hand.CFrame = root.CFrame * M.CF.new(0.9, 0, -0.5); hand.Parent = char
+		local blade = M.newInstance("Part"); blade.Name = "Blade_Steel"; blade.Size = M.V3.new(0.1, 0.2, 3.2)
+		blade.CFrame = hand.CFrame * M.CF.new(0, 0, -1.7); blade.Parent = held; held.PrimaryPart = blade
+		CE.OnClientEvent:Fire("Swing", char, "Heavy", "SlashR", 0.3, 0.2, 0.8, 6)
+		for _ = 1, 11 do M.step(1/30) end
+		local trail = held:FindFirstChild("SwingTrail", true)
+		check("swingtrail: the strike lights a ribbon along the blade", trail ~= nil and trail.Enabled == true and trail.Attachment0 ~= nil and trail.Attachment1 ~= nil)
+		for _ = 1, 40 do M.step(1/30) end
+		check("swingtrail: it goes out after the swing", trail ~= nil and trail.Enabled == false)
+		blade.Parent = nil; held.PrimaryPart = nil
+		if not hadHand then hand.Parent = nil end
+	end
 	local S0, G0 = M.V3.new(0, 0, 0), M.V3.new(0, -1, -1)
 	local E0 = ArmIK.Solve(S0, G0, 1, 0.9, M.V3.new(0.5, -0.7, 0.4))
 	check("arm: the solved elbow keeps both bone lengths", math.abs((E0 - S0).Magnitude - 1) < 1e-3 and math.abs((G0 - E0).Magnitude - 0.9) < 1e-3)
