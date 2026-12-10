@@ -35,7 +35,9 @@ function Kit.MountFor(data, weaponId)
 			return mount
 		end
 	end
-	return nil
+	-- no holster: tucked in at the hip all the same (owner, 2026-12-10: "there also needs to be a quick way to
+	-- switch between two weapons"), so key 1 always has somewhere to put the one in your hand
+	return "Hip"
 end
 
 -- Where each mount puts the weapon, in the carrying limb's space (the proxy limbs of a skinned body are the real

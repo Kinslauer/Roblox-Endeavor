@@ -1048,8 +1048,9 @@ Config.ViewModel = {
 	Enabled = true,
 	-- Grip = the firing hand this far ahead of the eye when aimed; Hip = the move from there at the hip (camera
 	-- space: +X right, +Y up, +Z back toward the eye); HipRoll = degrees the gun leans at the hip
-	Rifle = { Grip = 0.95, Hip = Vector3.new(0.3, -0.36, 0.05), HipRoll = -6 },
-	Pistol = { Grip = 1.5, Hip = Vector3.new(0.22, -0.3, 0.3), HipRoll = -4 },
+	-- HipYaw = degrees the muzzle turns in toward the middle at the hip, HipPitch = degrees it tips up
+	Rifle = { Grip = 0.6, Hip = Vector3.new(0.25, -0.08, 0.05), HipRoll = -8, HipYaw = 6, HipPitch = 6 },
+	Pistol = { Grip = 1.5, Hip = Vector3.new(0.3, -0.26, 0.55), HipRoll = -6, HipYaw = 5, HipPitch = 3 },
 	OpticEye = 0.64, -- the eye line through a sight on the rail: this share of its height up from its base
 	IronAbove = 0.01, -- with no sight: this far above the top of the gun
 	Reach = 1.35, -- the off hand at most this far ahead of the firing hand along a rifle
@@ -1065,10 +1066,12 @@ Config.ViewModel = {
 	Sprint = { Offset = Vector3.new(0.05, -0.12, 0.05), Pitch = -18, Yaw = 28 },
 	Reload = { Offset = Vector3.new(-0.05, -0.12, 0.05), Pitch = -8, Roll = 28, Hand = Vector3.new(0.05, -0.75, -0.4) },
 	Shoulder = { Right = Vector3.new(0.55, -0.95, 0.35), Left = Vector3.new(-0.55, -1.0, 0.25) }, -- out of the frame
+	Pole = { Right = Vector3.new(0.7, -1, 0.2), Left = Vector3.new(-0.7, -1, 0.2) }, -- the elbows bend down and out
 	GloveMaterial = "HideLeather", Glove = Color3.fromRGB(44, 44, 46),
 	Sleeve = Color3.fromRGB(86, 88, 92), -- grey knit
-	CuffLength = 0.12, CuffWidth = 0.15, Forearm = 0.95, SleeveWidth = 0.21,
+	CuffLength = 0.12, CuffWidth = 0.15, Forearm = 0.95, UpperArm = 1.05, SleeveWidth = 0.21,
 	Reticle = Color3.fromRGB(255, 40, 40), ReticleSize = 0.012,
+	LensTransparency = 0.82, -- a sight's glass in the view copy
 }
 
 Config.Hands = {

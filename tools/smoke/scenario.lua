@@ -2446,7 +2446,7 @@ do
 	run(0.5)
 	for _, id in { "Carbine", "Whisper", "DutyBelt", "PlateCarrier", "RebarBlade", "PipeClub", "Bandage" } do InvK.Add(player, id, 1, true) end
 	InvK.Add(player, "Round556", 30, true)
-	check("kit: with no belt a short weapon has nowhere to ride", KitS.MountFor(data, "Whisper") == nil and KitS.MountFor(data, "Carbine") == "Back")
+	check("kit: with no belt a short weapon is tucked at the hip, a long one slung", KitS.MountFor(data, "Whisper") == "Hip" and KitS.MountFor(data, "Carbine") == "Back")
 	Remotes.EquipItem:FireServer("DutyBelt"); run(0.3)
 	check("kit: a belt gives a hip holster", KitS.MountFor(data, "Whisper") == "Hip" and c:FindFirstChild("KitWorn") ~= nil)
 	Remotes.EquipItem:FireServer("Carbine"); run(0.3)

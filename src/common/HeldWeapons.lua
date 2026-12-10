@@ -236,6 +236,7 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 		or GRIPS[gripName]
 		or GRIPS.Melee
 	grip.C1 = origin:ToObjectSpace(primary.CFrame)
+	model:SetAttribute("GripC1", grip.C1) -- as built (client/GunFeel rewrites C1 to move the gun; client/ViewModel needs the rest)
 	if gripName == "Handgun" or gripName == "Pistol" then
 		model:SetAttribute("BarrelY", true) -- authored barrel +Y, top +Z (client/GunFeel turns its frame by this)
 	end

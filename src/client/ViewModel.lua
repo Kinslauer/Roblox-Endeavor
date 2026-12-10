@@ -62,7 +62,11 @@ end
 local function realFrame(held)
 	local w = gripWeld(held)
 	if not w then return nil end
-	local f = w.Part0.CFrame * w.C0
+	-- the weld puts the primary at hand * C0 * C1^-1 and C1 is the primary in the model's own frame, so the model's
+	-- frame is hand * C0 * C1^-2 (with C1 as built: GunFeel moves the whole gun by rewriting it)
+	local c1 = held:GetAttribute("GripC1")
+	if typeof(c1) ~= "CFrame" then c1 = w.C1 end
+	local f = w.Part0.CFrame * w.C0 * c1:Inverse() * c1:Inverse()
 	return if held:GetAttribute("BarrelY") then f * PISTOL_TURN else f
 end
 
@@ -114,12 +118,10 @@ local function buildHand(model, source)
 	return if parts.Palm then parts else nil
 end
 
-local function build(char, held)
+local function build(char, held, def)
 	clear()
 	local A = realFrame(held)
 	if not A then return nil end
-	local id = held:GetAttribute("WeaponId")
-	local def = Weapons.Defs[id or ""]
 	local long = def ~= nil and def.Family == "Rifle"
 	local model = Instance.new("Model")
 	model.Name = "ViewGun"
@@ -135,6 +137,9 @@ local function build(char, held)
 			end
 			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow = true, false, false, false, false
 			c.LocalTransparencyModifier = 0
+			if string.split(c.Name, "_")[1] == "AccLens" then
+				c.Transparency = C.LensTransparency -- clear enough to see through when the sight is at the eye
+			end
 			c.Parent = model
 			map[d] = c
 			table.insert(list, d)
@@ -250,8 +255,10 @@ end
 local function gunOut(char)
 	local held = char:FindFirstChild("HeldWeapon")
 	if not (held and held:IsA("Model")) then return nil end
-	local def = Weapons.Defs[held:GetAttribute("WeaponId") or ""]
-	return if def and Weapons.IsGun(def) then held else nil
+	-- the weapon's id is the character's "Weapon"; the model's WeaponId is the gun model's (the Carbine is an "M4A1")
+	local def = Weapons.Defs[char:GetAttribute("Weapon") or ""] or Weapons.Defs[held:GetAttribute("WeaponId") or ""]
+	if def and Weapons.IsGun(def) then return held, def end
+	return nil
 end
 
 -- ===== every frame =====
@@ -263,12 +270,27 @@ local function place(hand, wrist, side, pose)
 	end
 end
 
-local function arm(s, wrist, shoulder)
+-- A sleeve from the glove to a shoulder below the screen: the cuff along the back of the hand, then a two-bone arm
+-- (forearm, upper arm) whose elbow bends toward `pole` (down and out); too far apart, the arm runs straight.
+local function arm(s, wrist, shoulder, pole)
 	local up = wrist.UpVector -- the forearm leaves the wrist along the hand's +Y
 	local cuffEnd = wrist.Position + up * C.CuffLength
-	local elbow = wrist.Position + up * C.Forearm
-	-- the upper arm bends from the elbow to a shoulder low and out of the frame
 	span(s.Cuff, wrist.Position + up * 0.01, cuffEnd, C.CuffWidth)
+	local d = shoulder - cuffEnd
+	local dist = d.Magnitude
+	if dist < 1e-3 then return end
+	local dir = d / dist
+	local lf, lu = C.Forearm, C.UpperArm
+	local elbow
+	if dist >= lf + lu then
+		elbow = cuffEnd + dir * (dist * lf / (lf + lu))
+	else
+		local x = (lf * lf - lu * lu + dist * dist) / (2 * dist)
+		local h = math.sqrt(math.max(0, lf * lf - x * x))
+		local side = pole - dir * pole:Dot(dir)
+		if side.Magnitude < 1e-4 then side = Vector3.new(0, -1, 0) end
+		elbow = cuffEnd + dir * x + side.Unit * h
+	end
 	span(s.Fore, cuffEnd - up * 0.02, elbow, C.SleeveWidth)
 	s.Elbow.Size = Vector3.new(1, 1, 1) * C.SleeveWidth * 1.05
 	s.Elbow.CFrame = CFrame.new(elbow)
@@ -279,7 +301,10 @@ function ViewModel.Step(dt)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local held = char and gunOut(char)
+	local held, heldDef
+	if char then
+		held, heldDef = gunOut(char)
+	end
 	local want = C.Enabled
 		and opts.FirstPerson()
 		and hum ~= nil
@@ -295,7 +320,7 @@ function ViewModel.Step(dt)
 		return
 	end
 	if not view or view.Held ~= held or view.Key ~= keyOf(held) or not view.Model.Parent then
-		if not build(char, held) then
+		if not build(char, held, heldDef) then
 			active = false
 			return
 		end
@@ -324,6 +349,8 @@ function ViewModel.Step(dt)
 	sprintBlend += ((if sprinting then 1 else 0) - sprintBlend) * math.min(1, dt * C.SprintRate)
 
 	-- the gun trails a turn of the view and comes back on a spring
+	camera = workspace.CurrentCamera or camera -- the camera can be replaced (cutscenes)
+	if view.Model.Parent ~= camera then view.Model.Parent = camera end
 	local cam = camera.CFrame
 	local look = cam.LookVector
 	if lastLook then
@@ -350,12 +377,13 @@ function ViewModel.Step(dt)
 	local pose = view.Pose
 	local hip = pose.Hip * (1 - aimBlend)
 	local low = C.Sprint.Offset * sprintBlend + C.Reload.Offset * reloadBlend
+	local hipShare = 1 - aimBlend
 	local base = cam
 		* CFrame.new(hip + low + bob + breath + kickPos.p)
 		* CFrame.Angles(
-			math.rad(lag.p.X + kickRot.p.X + C.Sprint.Pitch * sprintBlend + C.Reload.Pitch * reloadBlend),
-			math.rad(lag.p.Y + kickRot.p.Y + C.Sprint.Yaw * sprintBlend),
-			math.rad(kickRot.p.Z + pose.HipRoll * (1 - aimBlend) + C.Reload.Roll * reloadBlend)
+			math.rad(lag.p.X + kickRot.p.X + (pose.HipPitch or 0) * hipShare + C.Sprint.Pitch * sprintBlend + C.Reload.Pitch * reloadBlend),
+			math.rad(lag.p.Y + kickRot.p.Y + (pose.HipYaw or 0) * hipShare + C.Sprint.Yaw * sprintBlend),
+			math.rad(kickRot.p.Z + pose.HipRoll * hipShare + C.Reload.Roll * reloadBlend)
 		)
 	local V = base * TURN * CFrame.new(-view.Eye)
 	view.Frame = V
@@ -392,8 +420,8 @@ function ViewModel.Step(dt)
 		place(view.Hands.Right, rightWrist, 1, right)
 		place(view.Hands.Left, leftWrist, -1, left)
 	end
-	arm(view.Sleeves.Right, rightWrist, (cam * CFrame.new(C.Shoulder.Right)).Position)
-	arm(view.Sleeves.Left, leftWrist, (cam * CFrame.new(C.Shoulder.Left)).Position)
+	arm(view.Sleeves.Right, rightWrist, (cam * CFrame.new(C.Shoulder.Right)).Position, cam:VectorToWorldSpace(C.Pole.Right))
+	arm(view.Sleeves.Left, leftWrist, (cam * CFrame.new(C.Shoulder.Left)).Position, cam:VectorToWorldSpace(C.Pole.Left))
 end
 
 -- ===== what the rest of the client asks =====

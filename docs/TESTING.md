@@ -1373,3 +1373,13 @@ terrain) now wears a photo-scanned texture set, the same kind Unreal projects us
 - [ ] The frontier's ash ground and rocks show scanned detail too.
 - [ ] Front: the battlefield casts sun shadows from soldiers, sandbags and buildings.
 - [ ] Tell me your frame rate (Shift+F5) in the busiest part of the city, before and after if you remember it.
+## Endeavor: the gun and hands fit together, and key 1 swaps weapons (2026-12-10, Endeavor v137)
+Your clip showed the gun parts and hands out of place in first person. The view copied the gun from the wrong point of
+the hand weld, so every piece sat off by the grip's own offset. That is fixed, and the arms now bend at the elbow to
+reach the gun. Key 1 now swaps two weapons even with no belt or holster: a short gun is tucked at the hip, a long one
+slung on the back. Quick test: F2, Go to, Street (it hands you the street carbine; you keep the Whisper).
+- [ ] Street carbine in first person: the box sight sits right of the middle of the screen, the gun runs down to the bottom right, and the left glove holds the handguard under the barrel.
+- [ ] Hold right mouse: the gun comes up to the middle and the red dot shows through clear glass in the box sight. Both gloves stay on the gun.
+- [ ] Press 1: the carbine goes onto your back and the Whisper comes out (no belt needed). Press 1 again: the carbine comes back.
+- [ ] Whisper in first person: held in both hands low on the right; right mouse brings it to the middle with the sights lined up.
+- [ ] The sleeves bend at the elbow and run off the bottom of the screen. No floating hands, no gap between glove and gun.

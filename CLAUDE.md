@@ -970,6 +970,13 @@ Client tab screenshot, because Andy cannot read logs another way.
   GunParts.Accessories.Holo (Optic). Weapons Model `Finish` (Color3) tints a gun's Gunmetal/Polymer pieces
   (HeldWeapons.Attach; not the optic or magazine); CarbineSD = M4A1, short barrel, suppressor, Holo, dusty rose.
   Tests: "view gun:" in client.lua. Unseen in game: all of it; the sizes and hip place are first guesses.
+  Fit pass (owner, 2026-12-10: "go through the models and make them connect ... nothing is in their correct space";
+  "a quick way to switch between two weapons"): the view gun's frame is hand * Grip.C0 * C1^-2 (Attach's weld origin),
+  and GunFeel rewrites Grip.C1, so HeldWeapons.Attach saves the built C1 as model attribute `GripC1` (read it, never
+  the live C1). The gun's def comes from the character attribute `Weapon` (HeldWeapon's `WeaponId` is the model id:
+  CarbineSD = "M4A1"). Sleeves are a two-bone arm (Forearm, UpperArm, elbow toward `Pole`). Hip places were chosen
+  from Blender renders of real-server probe numbers (/mnt/project-files/street-mission/view-*.png). Kit.MountFor gives
+  "Hip" when no holster is worn, so key 1 always swaps two weapons.
 - The arrival smoothed out (owner, 2026-12-10: "the intro scene is still disjointed and textures and blotchy and
   disconnected"). Cause found in his clips: the station sits in the sky at Y 2600 and took the city's rolled hour, so a
   day sky lit the underground car through Ambient/OutdoorAmbient and every metal and normal-mapped surface mirrored
@@ -1018,6 +1025,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   overrides, all 56 maps load. Awaits Andy: docs/TESTING.md "Endeavor and Front: real lighting and scanned materials".
 - Endeavor v136 (2026-12-10): the rider on the bench under the cloak (block "The arrival smoothed out"). Awaits
   Andy: docs/TESTING.md "Endeavor: the rider on the bench, under the cloak".
+- Endeavor v137 (2026-12-10): the first-person gun and hands fit, key 1 swaps without a holster (block "First person
+  and the gun in view", fit pass). Awaits Andy: docs/TESTING.md "Endeavor: the gun and hands fit together".
 - Endeavor v134 (2026-12-10): the arrival smoothed out (block above). Awaits Andy: docs/TESTING.md "Endeavor: the
   train ride smoothed out".
 - Endeavor v133 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block
