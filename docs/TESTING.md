@@ -1345,3 +1345,16 @@ remade without blotches, and the shots of the ride flow into each other. Quick t
 - [ ] When the ride ends, walk to the doors and turn: the camera stays inside the car (it never shows the car's outside or a white wall).
 - [ ] In the station no "Raiders have found you" message and no raiders from the city; no white flash from the city's reset.
 - [ ] Leave the station by the lift: the city has its normal sky and light again.
+
+## Endeavor: the rider on the bench, under the cloak (2026-12-10, Endeavor v136)
+Your clips showed no cloak, the rider floating over the bench, the pistol already in the hand, the vest and the back
+weapon in plain view, and speckled clothes. The car you saw sat 3.4 studs below the floor you stand on; the body was
+built before its textures loaded; the cloak was not loaded yet when the ride started in a Studio test. All three are
+fixed. Quick test: F2, Train intro, Replay (also try a fresh Studio play, where the ride starts with the server).
+- [ ] Seated: the rider sits on the bench cushion with the boots on the car floor. Standing in the aisle, the boots touch the floor.
+- [ ] The rider wears the cloak from the first shot, over the shoulders and the lap.
+- [ ] Under the cloak nothing shows: no pistol in the hand, no vest, pouches or belt, no weapon over the shoulder.
+- [ ] The cloak is thrown off: the vest, belt and the weapon on the back appear, and the pistol is in its holster on the right thigh.
+- [ ] The hand goes to the holster and only then is the pistol in the hand; the slide is racked.
+- [ ] The coat, hood and trousers are smooth dark cloth in this life's colour, not brown speckles with white dots (the same everywhere, not only in the station).
+- [ ] The car doors fit their openings, and the seats, poles and windows sit where the car's walls are.

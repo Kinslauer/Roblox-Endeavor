@@ -986,7 +986,18 @@ Client tab screenshot, because Andy cannot read logs another way.
   Events skip players with Stealth or WorldPhase.Busy; Main skips Flicker/Dematerialize fx in the station. The smoke
   mock runs BindToRenderStep functions in priority order now (a hash walk's order changed with any new binding).
   Tests: "station:" in scenario.lua.
+  The rider (owner, 2026-12-10: "the character has no cloak, is still floating, and the weapon should start
+  holstered, not clearly visible"): the car shell sat 3.4 studs under the collision floor (ModelAssets.Spawn's
+  bottom comes from the bounding box, and the shell's rails and underframe meshes reach far below), so Subway now
+  puts the shell's own Floor_CarFloor top on y 0. The player's body never had its textures: Body.Init ran before
+  SurfaceLibrary.Init, so Assets.Dress had no SurfaceFor; SurfaceLibrary.Init is now first in Main. client/Intro
+  waits up to 8 s for ReplicatedStorage.IntroKit under the title card, uses the body's own StowedWeapon instead of
+  the kit's back piece when it has one, and a render step "IntroKeep" (priority 2100, after Roblox's camera,
+  GunFeel, first person and ViewModel) keeps HeldWeapon hidden until the draw and StowedWeapon/KitWorn/Worn_* hidden
+  until the cloak goes.
 ## State (2026-11-13)
+- Endeavor v136 (2026-12-10): the rider on the bench under the cloak (block "The arrival smoothed out"). Awaits
+  Andy: docs/TESTING.md "Endeavor: the rider on the bench, under the cloak".
 - Endeavor v134 (2026-12-10): the arrival smoothed out (block above). Awaits Andy: docs/TESTING.md "Endeavor: the
   train ride smoothed out".
 - Endeavor v133 (2026-12-10): first person works from the mouse wheel and draws a big gun with gloved hands (block

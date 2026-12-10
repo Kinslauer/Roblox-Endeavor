@@ -256,7 +256,19 @@ local function play(car, seatCF, carCF)
 	local headSeated = Vector3.new(sx - 1.2, 3.9, sz)
 	local chest = Vector3.new(sx, 3.6, sz)
 
-	-- props
+	-- props. The server loads them a moment after it starts, and in a Studio test the ride starts at the same time
+	-- (Andy, 2026-12-10: "the character has no cloak"), so wait for them under the title card.
+	local deadline = os.clock() + 8
+	local kitFolder = ReplicatedStorage:WaitForChild("IntroKit", 8)
+	while kitFolder and os.clock() < deadline do
+		if kitFolder:FindFirstChild("Cloak") and kitFolder:FindFirstChild("Sidearm") and kitFolder:FindFirstChild("Back") then
+			break
+		end
+		task.wait(0.1)
+	end
+	if mine ~= token then
+		return
+	end
 	local cloak = kitPiece("Cloak")
 	local torso = char:FindFirstChild("UpperTorso")
 	local cloakHold
@@ -266,6 +278,9 @@ local function play(car, seatCF, carCF)
 	-- what the cloak covers stays unseen until it leaves the shoulders (local copies, so plain Transparency)
 	local hidden = {}
 	local function conceal(model)
+		if not cloakHold then
+			return -- no cloak: the holstered pistol shows from the start
+		end
 		for _, p in model:GetDescendants() do
 			if p:IsA("BasePart") then
 				hidden[p] = p.Transparency
@@ -279,7 +294,8 @@ local function play(car, seatCF, carCF)
 		end
 		table.clear(hidden)
 	end
-	local back = kitPiece("Back")
+	-- the weapon across the back: the body's own stowed weapon when it has one, else the kit's
+	local back = if char:FindFirstChild("StowedWeapon") then nil else kitPiece("Back")
 	if back and torso then
 		conceal(back)
 		weldTo(back, torso, CFrame.new(0, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-28)) * CFrame.Angles(math.rad(90), 0, 0))
@@ -290,6 +306,42 @@ local function play(car, seatCF, carCF)
 		conceal(holster)
 		weldTo(holster, thigh, CFrame.new(0.55, 0.1, 0) * CFrame.Angles(math.rad(180), 0, 0))
 	end
+	-- Until the draw the pistol in the hand is not seen, and the real kit (vest, belt, stowed weapon, worn gear)
+	-- is under the cloak until it goes. Several systems write LocalTransparencyModifier every frame (Roblox's own
+	-- camera, GunFeel, first person), so this is written last in each frame while the ride runs.
+	local keep = { Held = false, Kit = cloakHold == nil, List = {}, At = 0 }
+	pcall(function()
+		RunService:BindToRenderStep("IntroKeep", 2100, function()
+			if not char.Parent then
+				return
+			end
+			local now = os.clock()
+			if now - keep.At > 0.5 then
+				keep.At = now
+				table.clear(keep.List)
+				for _, child in char:GetChildren() do
+					local name = child.Name
+					local kind = if name == "HeldWeapon" then "Held"
+						elseif name == "StowedWeapon" or name == "KitWorn" or name:match("^Worn_") then "Kit"
+						elseif child == cloak or child == holster or child == back then "Prop"
+						else nil
+					if kind then
+						for _, d in child:GetDescendants() do
+							if d:IsA("BasePart") then
+								table.insert(keep.List, { d, kind })
+							end
+						end
+					end
+				end
+			end
+			for _, e in keep.List do
+				local part, kind = e[1], e[2]
+				if part.Parent then
+					part.LocalTransparencyModifier = if kind == "Prop" or keep[kind] then 0 else 1
+				end
+			end
+		end)
+	end)
 	-- the cloak is live cloth: it lies over the body, the pistol on the thigh and the weapon on the back, and
 	-- trails when it is thrown (it stops when the cloak is destroyed)
 	if cloakHold then
@@ -327,6 +379,14 @@ local function play(car, seatCF, carCF)
 			rumble.Volume = 0
 		end
 		carLights(car, true)
+		pcall(function()
+			RunService:UnbindFromRenderStep("IntroKeep")
+		end)
+		for _, e in keep.List do
+			if e[1].Parent then
+				e[1].LocalTransparencyModifier = 0
+			end
+		end
 		for _, name in { "Intro_Seated", "Intro_Stand", "Intro_CloakToss", "Intro_Draw", "Intro_Rack" } do
 			Anims.Stop(char, name, 0.2)
 		end
@@ -411,6 +471,7 @@ local function play(car, seatCF, carCF)
 		once("let", T.CloakLet, function()
 			Sounds.Play("CloakWhoosh", nil, { Volume = 0.6 })
 			reveal()
+			keep.Kit = true
 			if cloakHold and cloak then
 				-- it leaves the shoulders: up, back along the car, turning
 				local primary = cloakHold.Part1
@@ -440,6 +501,7 @@ local function play(car, seatCF, carCF)
 					holster:Destroy()
 					holster = nil
 				end
+				keep.Held = true
 				setHeldVisible(char, true)
 			end)
 		end)

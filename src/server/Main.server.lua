@@ -34,13 +34,15 @@ local ok, err = pcall(function()
 	local ImplantLibrary = require(Server.ImplantLibrary)
 
 	workspace.Gravity = require(game:GetService("ReplicatedStorage").Shared.Config).Movement.Gravity -- the template's weight (client/Movement.lua)
+	-- before anything spawns models, the player's body included: Assets.Dress puts the library surfaces on them
+	-- (the body was built first until 2026-12-10, so the player wore plain Roblox materials, not its textures)
+	require(Server.Common.SurfaceLibrary).Init()
 	-- the Conduit body: players spawn as it (before anyone loads a character)
 	local bodyOk, bodyErr = pcall(require(Server.Body).Init)
 	if not bodyOk then
 		warn("[Body] failed:", bodyErr)
 	end
 	Gore.Init()
-	require(Server.Common.SurfaceLibrary).Init() -- before anything spawns models: Assets.Dress puts the library surfaces on them
 	Destruction.Init() -- before City, which places props and breach points
 	City.Init()
 	-- Must run before WorldPhase.Init so its CitySpawn pads are found. A bug in the test arena

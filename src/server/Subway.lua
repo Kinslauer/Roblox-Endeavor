@@ -146,6 +146,22 @@ function Subway.Build(origin)
 		return p
 	end
 	if shell then
+		-- Spawn's bottom pivot comes from a bounding box turned with the FBX node, so it does not find the shell's
+		-- real bottom: the visible car sat 3.4 studs under the floor everyone stands on (Andy, 2026-12-10: "is
+		-- still floating"). Put the shell's own floor on y 0 instead.
+		local floor = shell:FindFirstChild("Floor_CarFloor", true)
+		if floor and floor:IsA("BasePart") then
+			local top = -math.huge
+			local cf, half = floor.CFrame, floor.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						top = math.max(top, cf:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)).Y)
+					end
+				end
+			end
+			shell:PivotTo(shell:GetPivot() + Vector3.new(0, at(0, 0, 0).Y - top, 0))
+		end
 		for _, p in shell:GetDescendants() do
 			if p:IsA("BasePart") then
 				p.CanCollide, p.CanQuery = false, false
