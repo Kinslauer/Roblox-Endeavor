@@ -1077,6 +1077,17 @@ Client tab screenshot, because Andy cannot read logs another way.
   until the cloak goes. The cloak is now draped on the real Conduit skin (train.py `rider_skin`: out/Skin_Conduit.blend from
   `figure.py -- Conduit --blend`, one voxel-remeshed shell as the cloth collider; `oldbody` drapes on the old proxy);
   Assets.Intro.Cloak 85056141806844. Rebuild it whenever the Conduit body changes.
+  Round 4 (Andy's cards, 2026-12-10: the draw and the rack felt most disconnected; car cleaner and newer; tunnel,
+  then the platform slides in; same length; keep the poncho). The holster: `tools/models/holster.py` (leather shell
+  cut around the held Whisper, in the gun's pivot frame) -> Assets.Intro.Holster, hung on the RightUpperLeg below the
+  belt, outside the coat. Measured: an FBX imports as Roblox (x, y, z) = Blender (-x, z, y) (a turn: the first upload
+  put the buckle on the wrong side). The holstered gun is a clone of the body's own HeldWeapon placed where the
+  draw's grab key (`DRAW.Grab`, solved by tools/anims/pistol_ik/holster.py) holds it, so the swap at DRAW.GrabAt is
+  invisible; Intro_Draw re-keyed (grab, lift clear, turn, ready). The rack calls GunFeel.Rack on the real gun (the old
+  rackSlide tween fought GunFeel's weld rewrites). Car textures in gen.py made new (no grime, light laminate).
+  The tunnel: the walls' trailing end is placed from the distance still to travel (`TUNNEL.Remaining`) and stops at
+  TUNNEL.StopZ behind the car, so Subway's real platform slides into the windows; lamps past the end go dark.
+  Stills /mnt/project-files/realistic-pass/intro-round4/. preview.py now makes its own camera and light.
 - Real lighting and scanned materials (realistic pass round 8; owner, 2026-12-10, of an Unreal 5.8 build made from
   the same street prompt: "start that", i.e. Unreal-quality textures, models, animation and Roblox lighting pushed as
   far as it goes). Found: neither project file set Lighting, so the live places ran Roblox's class defaults
@@ -1112,6 +1123,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor vNEXT (2026-12-10): intro round 4, the draw from a hip holster, the rack on the gun's own slide, a cleaner
+  car, the platform slides in (block "The arrival smoothed out", round 4). Awaits Andy: docs/TESTING.md "Endeavor:
+  the draw from the hip holster, a cleaner car, the platform slides in".
 - Endeavor v152 (2026-12-10): melee round 5, skilled enemies guard, parry and feint; groups strike together when
   you are open. Awaits Andy: docs/TESTING.md "Endeavor: enemies that fight back".
 - Endeavor v151 (2026-12-10): the street carbine's holo sight and layered suppressed sound, very deadly sentries,

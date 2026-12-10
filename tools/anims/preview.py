@@ -197,7 +197,16 @@ sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 1
 sc.render.resolution_x, sc.render.resolution_y = int(os.environ.get("W", 300)), int(os.environ.get("H", 400))
 sc.render.film_transparent = False
-cam = next(o for o in bpy.data.objects if o.type == "CAMERA")
+cam = next((o for o in bpy.data.objects if o.type == "CAMERA"), None)
+if cam is None:  # a --blend export (figure.py) has no camera or light of its own
+    cam = bpy.data.objects.new("PreviewCam", bpy.data.cameras.new("PreviewCam"))
+    bpy.context.collection.objects.link(cam)
+    sun = bpy.data.objects.new("PreviewSun", bpy.data.lights.new("PreviewSun", "SUN"))
+    sun.data.energy = 3
+    sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    bpy.context.collection.objects.link(sun)
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("PreviewWorld")
 sc.camera = cam
 cam.data.type = "ORTHO"
 cam.data.ortho_scale = float(os.environ.get("SCALE", 9.5))

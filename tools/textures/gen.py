@@ -125,33 +125,27 @@ def save(name, col, height, strength, rough, metal):
 
 # ---------- the materials (colours are linear) ----------
 def CarBody():
-    """Painted steel, the train's skin: a dull warm grey with grime settling in streaks, chips down to bare metal."""
-    grime = fbm(11, 512) * 0.6 + stretched(12, 8, 400, 1, 10) * 0.4
-    chips = (spots(13, 90, (1.5, 6)) > 0.35) * (band(14, 40, 200) > 0.55)
-    scr = scratches(15, 260, (10, 90))
-    paint = rgb((0.30, 0.31, 0.30)) * (0.85 + 0.25 * fbm(16, 128)[..., None])
-    col = mix(paint, rgb((0.10, 0.09, 0.08)), np.clip(grime - 0.45, 0, 1) * 1.4)
-    bare = rgb((0.42, 0.42, 0.43))
-    wear = np.clip(chips + scr * 0.8, 0, 1)
-    col = mix(col, bare, wear)
-    height = fbm(17, 64, 3) * 0.4 - wear * 0.8
-    rough = 0.48 + grime * 0.25 - wear * 0.2
-    return col, height, 2.0, rough, wear * 0.9
+    """Painted steel, the train's skin. Intro round 4 (Andy, 2026-12-10: the car "cleaner and newer", a contrast with
+    the ruined city): fresh even paint with a faint orange peel and only a few small chips; no grime streaks."""
+    peel = band(16, 2, 8)
+    chips = (spots(13, 14, (1.0, 3)) > 0.45).astype(float)
+    paint = rgb((0.30, 0.31, 0.30)) * (0.97 + 0.06 * peel[..., None])
+    col = mix(paint, rgb((0.42, 0.42, 0.43)), chips * 0.8)
+    height = peel * 0.15 - chips * 0.6
+    rough = 0.36 + peel * 0.05 - chips * 0.1
+    return col, height, 1.5, rough, chips * 0.8
 
 def CarPanel():
-    """The cabin's laminate wall panels: a pale grey-green with fine fleck and a few light scuffs.
-    Round 7: no dark smudge patches or tape marks."""
+    """The cabin's laminate wall panels. Intro round 4 (the car cleaner and newer): a light, clean grey-green with a
+    fine fleck, no scuffs."""
     fleck = band(21, 1, 3)
-    drift = fbm(22, 512, 3)
-    base = rgb((0.30, 0.32, 0.29)) * (0.95 + 0.05 * fleck[..., None] + 0.05 * drift[..., None])
-    scr = scratches(24, 60, (8, 50))
-    col = mix(base, rgb((0.36, 0.37, 0.34)), scr * 0.3)
-    height = fleck * 0.1 - scr * 0.2
-    rough = 0.6 + fleck * 0.05
-    return col, height, 1.0, rough, 0.0
+    base = rgb((0.44, 0.46, 0.43)) * (0.96 + 0.06 * fleck[..., None])
+    height = fleck * 0.08
+    rough = 0.5 + fleck * 0.04
+    return base, height, 1.0, rough, 0.0
 
 def CarFloor():
-    """Studded rubber flooring, worn smooth and dusty along the walkway."""
+    """Studded rubber flooring. Intro round 4 (the car cleaner and newer): new rubber, sharp studs, no dust."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n]
     cell = 64
@@ -159,17 +153,13 @@ def CarFloor():
     cy = (yy % cell) - cell / 2
     d = np.sqrt(cx * cx + cy * cy)
     stud = np.clip((20 - d) / 3, 0, 1)
-    wear = fbm(31, 400)
-    dust = np.clip(fbm(32, 200) - 0.4, 0, 1)
-    col = rgb((0.035, 0.037, 0.04)) * (0.8 + 0.4 * band(33, 2, 8)[..., None]) * (1 + 0.5 * stud[..., None])
-    col = mix(col, rgb((0.11, 0.10, 0.09)), dust * 1.2 * (1 - stud))
-    col = mix(col, rgb((0.07, 0.07, 0.07)), stud * wear * 0.6)
-    height = stud * (1 - wear * 0.4) + band(34, 1, 4) * 0.05
-    rough = 0.75 - stud * wear * 0.3 + dust * 0.2
+    col = rgb((0.05, 0.052, 0.056)) * (0.92 + 0.12 * band(33, 2, 8)[..., None]) * (1 + 0.25 * stud[..., None])
+    height = stud + band(34, 1, 4) * 0.05
+    rough = 0.7 - stud * 0.12
     return col, height, 6.0, rough, 0.0
 
 def Moquette():
-    """Transit seat fabric: a dense wool weave in deep blue with a stepped amber-and-teal pattern, faded and pilled."""
+    """Transit seat fabric: a dense wool weave in deep blue with a stepped amber-and-teal pattern."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n]
     weave = (np.sin(xx * math.pi / 2) * np.sin(yy * math.pi / 2)) * 0.5 + 0.5
@@ -181,31 +171,29 @@ def Moquette():
     pat = np.where(line & (ring % 3 == 0), 2, np.where(line | dots, 1, 0))
     c0, c1, c2 = np.array((0.018, 0.024, 0.06)), np.array((0.02, 0.07, 0.075)), np.array((0.16, 0.09, 0.025))
     col = np.select([pat[..., None] == 0, pat[..., None] == 1], [rgb(c0), rgb(c1)], rgb(c2))
-    fade = fbm(41, 300)
-    col = mix(col, rgb((0.10, 0.10, 0.11)), np.clip(fade - 0.5, 0, 1) * 0.9)
+    # intro round 4 (the car cleaner and newer): no faded patches, hardly any pilling
     pill = band(42, 1, 3)
-    col *= (0.75 + 0.45 * weave * (0.7 + 0.3 * pill))[..., None]
-    height = weave * 0.6 + pill * 0.3
+    col *= (0.8 + 0.4 * weave * (0.9 + 0.1 * pill))[..., None]
+    height = weave * 0.6 + pill * 0.1
     return col, height, 3.0, 0.92, 0.0
 
 def SeatShell():
-    """The moulded seat shells: glass-fibre in a dark slate, glossy where it is untouched, scuffed matt on the edges."""
-    scuff = np.clip(fbm(51, 200) - 0.5, 0, 1) * 2
-    scr = scratches(52, 400, (6, 40))
-    col = rgb((0.05, 0.06, 0.07)) * (0.9 + 0.2 * band(53, 2, 6)[..., None])
-    col = mix(col, rgb((0.13, 0.13, 0.13)), np.clip(scuff * 0.5 + scr * 0.6, 0, 1))
-    height = band(54, 30, 200) * 0.2 - scr * 0.5
-    rough = 0.28 + scuff * 0.35 + scr * 0.3
+    """The moulded seat shells: glass-fibre in a dark slate, glossy. Intro round 4 (cleaner and newer): a few fine
+    scratches only, no scuffed patches."""
+    scr = scratches(52, 60, (6, 30))
+    col = rgb((0.05, 0.06, 0.07)) * (0.95 + 0.1 * band(53, 2, 6)[..., None])
+    col = mix(col, rgb((0.10, 0.10, 0.11)), scr * 0.4)
+    height = -scr * 0.3
+    rough = 0.24 + scr * 0.2
     return col, height, 2.0, rough, 0.0
 
 def Stainless():
-    """Brushed stainless for the grab poles and handrails: streaks along the tube, hand-polished in places."""
+    """Brushed stainless for the grab poles and handrails: streaks along the tube. Intro round 4 (cleaner and newer):
+    evenly bright, no dull hand marks."""
     brush = stretched(61, 1, 30, 1, 30)
-    polish = fbm(62, 300)
-    col = rgb((0.55, 0.56, 0.57)) * (0.85 + 0.25 * brush[..., None])
-    col = mix(col, rgb((0.32, 0.31, 0.30)), np.clip(0.45 - polish, 0, 1) * 1.2)
+    col = rgb((0.56, 0.57, 0.58)) * (0.9 + 0.15 * brush[..., None])
     height = brush * 0.3
-    rough = 0.32 + (1 - polish) * 0.18 - brush * 0.08
+    rough = 0.26 - brush * 0.06
     return col, height, 1.0, rough, 1.0
 
 def Underframe():
@@ -270,7 +258,7 @@ def HideLeather():
 def CarTrim():
     """Black powder-coated steel for door frames, window posts and fittings: faintly orange-peel, chipped at the edges."""
     peel = band(121, 3, 12)
-    chips = (spots(122, 70, (1, 4)) > 0.4).astype(float)
+    chips = (spots(122, 12, (1, 2.5)) > 0.45).astype(float)   # intro round 4: hardly chipped
     col = rgb((0.022, 0.024, 0.026)) * (0.9 + 0.2 * peel[..., None])
     col = mix(col, rgb((0.35, 0.35, 0.36)), chips)
     height = peel * 0.2 - chips

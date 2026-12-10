@@ -4,8 +4,11 @@
 -- draws and racks the slide, steps into the aisle. The camera comes round behind to where the game is played
 -- from, then pushes in to first person, and the doors open.
 --
--- Everything here is local: the cloak, the holstered pistol and the weapon on the back are client-side copies
--- from ReplicatedStorage.IntroKit (server/IntroKit.lua), the tunnel outside the windows is a few moving lights.
+-- Everything here is local: the cloak, the hip holster and the weapon on the back are client-side copies from
+-- ReplicatedStorage.IntroKit (server/IntroKit.lua); the pistol in the holster is a copy of the body's own HeldWeapon,
+-- placed where the hand will be when it takes it (the hand's place comes from tools/anims/pistol_ik/holster.py), so
+-- at the grab the copy goes and the real gun is in the same place. The tunnel outside the windows is a few moving
+-- lights and two long walls whose end runs past the windows as the train stops, so the platform slides into view.
 -- Hold Space to skip.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -21,6 +24,7 @@ local Anims = require(Shared:WaitForChild("Anims"))
 local Megacity = require(Shared:WaitForChild("Megacity"))
 local Kit = require(script.Parent:WaitForChild("UI"))
 local Cloth = require(script.Parent:WaitForChild("Cloth"))
+local GunFeel = require(script.Parent:WaitForChild("GunFeel"))
 
 local UI = Kit.Theme
 local player = Players.LocalPlayer
@@ -49,6 +53,16 @@ local T = {
 	Step = 22.2, Behind = 23.6, Push = 26.4, End = 26.8,
 }
 Intro.Timeline = T
+
+-- The draw (anims.py INTRO_DRAW): the right hand's frame at the grab, in the LowerTorso's frame, and when in the
+-- animation it is there (0.30-0.40; the swap is in the middle). The right thigh in the LowerTorso's frame while
+-- standing (the hip joint, Intro_Stand's leg angle (-2, 0, 5), the knee half), for the seated part of the ride.
+local DRAW = {
+	Grab = CFrame.new(1.016, -0.681, 0.062),
+	GrabAt = 0.35,
+	Thigh = CFrame.new(0.3408, -0.3267, 0) * CFrame.Angles(math.rad(-2), 0, math.rad(5)) * CFrame.new(0, -0.6237, 0),
+	Rack = 0.97, -- seconds of GunFeel's rack: the slide is back at 0.62 of it, home at 0.72 (Intro_Rack lets go at 0.66)
+}
 
 local function ease(u)
 	u = math.clamp(u, 0, 1)
@@ -158,6 +172,25 @@ local function rackSlide(char)
 end
 
 -- The tunnel outside the windows: dark walls close to the glass and lamps going by.
+-- The walls end where the station begins. That end is placed from the distance the train still has to travel, so it
+-- stops StopZ behind the car (z -28..28) the moment the train does, and the real platform fills the windows.
+local TUNNEL = { StopZ = -31, Far = 400 }
+function TUNNEL.Remaining(t, speed)
+	-- distance still to travel at time t: speed until the brakes, then speed * (1 - ease(brake)) down to zero
+	local d, steps = 0, 48
+	local a = math.max(t, T.Brake)
+	if a < T.Stand then
+		local h = (T.Stand - a) / steps
+		for i = 0, steps - 1 do
+			local b = span(a + (i + 0.5) * h, T.Brake, T.Stand)
+			d += speed * (1 - ease(b)) * h
+		end
+	end
+	if t < T.Brake then
+		d += speed * (T.Brake - t)
+	end
+	return d
+end
 local function buildTunnel(carCF)
 	local folder = Instance.new("Folder")
 	folder.Name = "IntroTunnel"
@@ -169,6 +202,7 @@ local function buildTunnel(carCF)
 		wall.Size = Vector3.new(0.4, 16, 110)
 		wall.CFrame = carCF * CFrame.new(side * 7.2, 4, 0) -- clear of the car's sides (12.6 wide)
 		wall.Color, wall.Material = Color3.fromRGB(8, 8, 10), Enum.Material.SmoothPlastic
+		wall:SetAttribute("Side", side)
 		wall.Parent = folder
 		table.insert(walls, wall)
 		for i = 1, 4 do
@@ -261,7 +295,8 @@ local function play(car, seatCF, carCF)
 	local deadline = os.clock() + 8
 	local kitFolder = ReplicatedStorage:WaitForChild("IntroKit", 8)
 	while kitFolder and os.clock() < deadline do
-		if kitFolder:FindFirstChild("Cloak") and kitFolder:FindFirstChild("Sidearm") and kitFolder:FindFirstChild("Back") then
+		if kitFolder:FindFirstChild("Cloak") and kitFolder:FindFirstChild("Holster") and kitFolder:FindFirstChild("Back")
+			and char:FindFirstChild("HeldWeapon") then
 			break
 		end
 		task.wait(0.1)
@@ -300,11 +335,48 @@ local function play(car, seatCF, carCF)
 		conceal(back)
 		weldTo(back, torso, CFrame.new(0, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-28)) * CFrame.Angles(math.rad(90), 0, 0))
 	end
-	local holster = kitPiece("Sidearm")
+	-- the hip holster with a copy of the real pistol in it (see DRAW). While seated it rides the thigh; once up it
+	-- hangs from the hips, where the hand finds it.
+	local holster = kitPiece("Holster")
+	local gunCopy
+	local held, hand, lower = char:FindFirstChild("HeldWeapon"), char:FindFirstChild("RightHand"), char:FindFirstChild("LowerTorso")
 	local thigh = char:FindFirstChild("RightUpperLeg")
-	if holster and thigh then
-		conceal(holster)
-		weldTo(holster, thigh, CFrame.new(0.55, 0.1, 0) * CFrame.Angles(math.rad(180), 0, 0))
+	local gunAt -- the pistol's pivot in the LowerTorso's frame while holstered
+	if held and hand and lower and thigh then
+		gunAt = DRAW.Grab * hand.CFrame:ToObjectSpace(held:GetPivot())
+		gunCopy = held:Clone()
+		gunCopy.Name = "IntroHolstered" -- not "HeldWeapon": GunFeel, Hands and first person look for that name
+		for _, d in gunCopy:GetDescendants() do
+			if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Script") or d:IsA("LocalScript") then
+				d:Destroy()
+			end
+		end
+		gunCopy.Parent = char
+		conceal(gunCopy)
+		weldTo(gunCopy, thigh, DRAW.Thigh:Inverse() * gunAt)
+		if holster then
+			local ref = holster:FindFirstChild("Ref_Gunmetal", true)
+			if ref then
+				holster.PrimaryPart = nil
+				holster.WorldPivot = ref.CFrame -- the speck sits on the pistol's pivot in the holster's frame
+				ref:Destroy()
+			end
+			conceal(holster)
+			weldTo(holster, thigh, DRAW.Thigh:Inverse() * gunAt)
+		end
+	elseif holster then
+		holster:Destroy()
+		holster = nil
+	end
+	local function toHips(model)
+		if not (model and model.Parent and lower and gunAt) then
+			return
+		end
+		for _, d in model:GetDescendants() do
+			if d:IsA("Weld") and d.Name == "Hold" then
+				d.Part0, d.C0 = lower, gunAt
+			end
+		end
 	end
 	-- Until the draw the pistol in the hand is not seen, and the real kit (vest, belt, stowed weapon, worn gear)
 	-- is under the cloak until it goes. Several systems write LocalTransparencyModifier every frame (Roblox's own
@@ -323,7 +395,7 @@ local function play(car, seatCF, carCF)
 					local name = child.Name
 					local kind = if name == "HeldWeapon" then "Held"
 						elseif name == "StowedWeapon" or name == "KitWorn" or name:match("^Worn_") then "Kit"
-						elseif child == cloak or child == holster or child == back then "Prop"
+						elseif child == cloak or child == holster or child == back or child == gunCopy then "Prop"
 						else nil
 					if kind then
 						for _, d in child:GetDescendants() do
@@ -345,7 +417,7 @@ local function play(car, seatCF, carCF)
 	-- the cloak is live cloth: it lies over the body, the pistol on the thigh and the weapon on the back, and
 	-- trails when it is thrown (it stops when the cloak is destroyed)
 	if cloakHold then
-		Cloth.Attach(cloak, char, { Extra = { holster, back } })
+		Cloth.Attach(cloak, char, { Extra = { holster, gunCopy, back } })
 	end
 	setHeldVisible(char, false)
 	local tunnel, walls, streaks = buildTunnel(carCF)
@@ -393,8 +465,9 @@ local function play(car, seatCF, carCF)
 		if cloak then
 			cloak:Destroy()
 		end
-		if holster then
-			holster:Destroy()
+		if gunCopy then
+			gunCopy:Destroy() -- the holster stays on the hips, empty
+			gunCopy = nil
 		end
 		setHeldVisible(char, true)
 		task.delay(6, function()
@@ -428,17 +501,24 @@ local function play(car, seatCF, carCF)
 		-- the tunnel: slows to a stop with the brakes
 		local brake = span(t, T.Brake, T.Stand)
 		local v = speed * (1 - ease(brake))
+		local tail = TUNNEL.StopZ + TUNNEL.Remaining(t, speed)
 		for _, s in streaks do
 			s.z -= v * dt
 			if s.z < -70 then
 				s.z += 140
 			end
 			s.part.CFrame = carCF * CFrame.new(s.side * 6.85, 5.6, s.z)
-			s.part.Transparency = brake
-			s.part:FindFirstChildOfClass("PointLight").Brightness = 2.2 * (1 - brake)
+			local past = s.z > tail -- beyond the tunnel's end: out in the station
+			s.part.Transparency = if past then 1 else 0.6 * brake
+			s.part:FindFirstChildOfClass("PointLight").Brightness = if past then 0 else 2.2 * (1 - 0.6 * brake)
 		end
+		-- the walls' trailing end runs past the windows and stops behind the car: the platform slides in
 		for _, w in walls do
-			w.Transparency = ease(span(t, T.Brake + 1.2, T.Stand + 0.6))
+			local hi = math.min(tail, TUNNEL.Far)
+			w.Transparency = if hi <= -TUNNEL.Far + 1 then 1 else 0
+			local len = math.max(hi + TUNNEL.Far, 1)
+			w.Size = Vector3.new(0.4, 16, len)
+			w.CFrame = carCF * CFrame.new(w:GetAttribute("Side") * 7.2, 4, -TUNNEL.Far + len / 2)
 		end
 		if rumble then
 			rumble.Volume = 0.5 * span(t, 0.5, 3) * (1 - ease(brake))
@@ -464,6 +544,11 @@ local function play(car, seatCF, carCF)
 		once("stand", T.Stand, function()
 			Anims.Stop(char, "Intro_Seated", 0.25)
 			Anims.Play(char, "Intro_Stand", { fade = 0.2 })
+		end)
+		once("hips", T.Stand + 1.6, function()
+			-- up and still (Intro_Stand's pose): the holster leaves the thigh for the hips, where the hand will find it
+			toHips(holster)
+			toHips(gunCopy)
 		end)
 		once("cloak", T.Cloak, function()
 			Anims.Play(char, "Intro_CloakToss", { fade = 0.12 })
@@ -496,10 +581,11 @@ local function play(car, seatCF, carCF)
 		once("draw", T.Draw, function()
 			Anims.Stop(char, "Intro_CloakToss", 0.15)
 			Anims.Play(char, "Intro_Draw", { fade = 0.1 })
-			task.delay(0.42, function()
-				if holster then
-					holster:Destroy()
-					holster = nil
+			-- the hand is on the grip: the copy goes and the real pistol, in the same place, comes up with the hand
+			task.delay(DRAW.GrabAt, function()
+				if gunCopy then
+					gunCopy:Destroy()
+					gunCopy = nil
 				end
 				keep.Held = true
 				setHeldVisible(char, true)
@@ -507,10 +593,16 @@ local function play(car, seatCF, carCF)
 		end)
 		once("rack", T.Rack, function()
 			Anims.Play(char, "Intro_Rack", { fade = 0.1 })
+			-- the slide goes back under the hand and slams home with its own sounds (client/GunFeel, the same work
+			-- the T key does in play); the old tween and click only when GunFeel does not follow this gun
+			local ok, shown = pcall(GunFeel.Rack, char, DRAW.Rack)
+			keep.Racked = ok and shown
 		end)
 		once("click", T.RackClick, function()
-			Sounds.Play("Rack", nil, { Volume = 0.9 })
-			rackSlide(char)
+			if not keep.Racked then
+				Sounds.Play("Rack", nil, { Volume = 0.9 })
+				rackSlide(char)
+			end
 		end)
 		once("step", T.Step, function()
 			Anims.Stop(char, "Intro_Stand", 0.25)

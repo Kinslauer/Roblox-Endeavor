@@ -115,7 +115,7 @@ Assets.Anims = {
 	Intro_Seated = 104569615886615,
 	Intro_Stand = 124836718930474,
 	Intro_CloakToss = 130150410671633,
-	Intro_Draw = 128112239674852,
+	Intro_Draw = 125438221633314, -- from the hip holster (2026-12-10, intro round 4)
 	Intro_Rack = 104303564446122,
 	-- Metal Gear handling (2026-11-11): prone, the pistol, hands up, CQC, the wall
 	Prone_Idle = 99254683617405,
@@ -200,7 +200,7 @@ Assets.Skins = {
 
 -- The arrival (tools/models/station.py): the rider's cloak (origin = UpperTorso centre) and the train car shell.
 -- the poncho as one skinned mesh with a grid of bones that client/Cloth.lua simulates (tools/models/train.py build_cloak)
-Assets.Intro = { Cloak = 85056141806844 } -- draped on the current Conduit body (2026-12-10); was 131482831788974
+Assets.Intro = { Cloak = 85056141806844, Holster = 100807318969284 } -- draped on the current Conduit body (2026-12-10); was 131482831788974
 -- The gun parts library (tools/models/gunparts.py + gun_<platform>.py): every part of a hammer-fired pistol, a
 -- striker-fired pistol, a revolver and an AR-pattern rifle, combined into these guns. Each model is one MeshPart per
 -- moving group and material: Slide/Barrel/Frame/Hammer/Trigger/Grips/Magazine (+ Suppressor, Light, LightLens) for
@@ -519,19 +519,19 @@ Assets.Materials = {
 -- on the server). Tile = studs per repeat; tools/models/lib.py TILE uses the same numbers for the models' UVs.
 -- Material/Color below only matter for footsteps, physics and the distant flat look.
 Assets.Surfaces = {
-	CarBody = { Id = 98254339854841, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 152, 150) },
-	CarLivery = { Id = 112736865012669, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 40, 30) },
-	CarPanel = { Id = 117456492188319, Tile = 6, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(175, 178, 170) },
-	CarFloor = { Id = 130930165945884, Tile = 4, Material = Enum.Material.Rubber, Color = Color3.fromRGB(50, 52, 55) },
-	Moquette = { Id = 128011240005037, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(30, 40, 70) },
-	SeatShell = { Id = 93140818164219, Tile = 4, Material = Enum.Material.Plastic, Color = Color3.fromRGB(55, 62, 70) },
-	Stainless = { Id = 110057387975935, Tile = 3, Material = Enum.Material.Metal, Color = Color3.fromRGB(190, 192, 195) },
+	CarBody = { Id = 75702910031173, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 152, 150) },
+	CarLivery = { Id = 116620802787548, Tile = 8, Material = Enum.Material.Metal, Color = Color3.fromRGB(150, 40, 30) },
+	CarPanel = { Id = 121399130546874, Tile = 6, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(175, 178, 170) },
+	CarFloor = { Id = 88553596592079, Tile = 4, Material = Enum.Material.Rubber, Color = Color3.fromRGB(50, 52, 55) },
+	Moquette = { Id = 109459531229513, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(30, 40, 70) },
+	SeatShell = { Id = 130611573346001, Tile = 4, Material = Enum.Material.Plastic, Color = Color3.fromRGB(55, 62, 70) },
+	Stainless = { Id = 126723016442124, Tile = 3, Material = Enum.Material.Metal, Color = Color3.fromRGB(190, 192, 195) },
 	Underframe = { Id = 104170739046483, Tile = 6, Material = Enum.Material.CorrodedMetal, Color = Color3.fromRGB(40, 38, 36) },
 	Gunmetal = { Id = 133151523706642, Tile = 1.5, Material = Enum.Material.Metal, Color = Color3.fromRGB(45, 46, 48) },
 	Polymer = { Id = 87067715821488, Tile = 1, Material = Enum.Material.Plastic, Color = Color3.fromRGB(30, 30, 32) },
 	Waxcloth = { Id = 73801931702571, Tile = 2.5, Material = Enum.Material.Fabric, Color = Color3.fromRGB(45, 47, 40) },
 	HideLeather = { Id = 112453876881112, Tile = 1.5, Material = Enum.Material.Leather, Color = Color3.fromRGB(50, 36, 28) },
-	CarTrim = { Id = 113939627951069, Tile = 4, Material = Enum.Material.Metal, Color = Color3.fromRGB(30, 32, 34) },
+	CarTrim = { Id = 103176090278211, Tile = 4, Material = Enum.Material.Metal, Color = Color3.fromRGB(30, 32, 34) },
 	-- characters (tools/models/figure.py). Base = the texture's mean brightness (linear): these are pale, neutral
 	-- textures made to be tinted per character (Assets.Tint), so one cloth dresses everybody.
 	Techcloth = { Id = 84831289466326, Tile = 2, Material = Enum.Material.Fabric, Color = Color3.fromRGB(120, 120, 120), Base = 0.42 },

@@ -507,11 +507,18 @@ INTRO_CLOAK = dict(length=1.9, loop=False, priority="Action2", keys=[
 # The pistol is held by its grip (common/HeldWeapons.HandgunGrip); the arm angles from here down to Cover_Idle were
 # solved by inverse kinematics on the real Conduit body for that grip (2026-11-13): change them together.
 _READY = {"RightUpperArm": (39, 16, 0), "RightLowerArm": (72, -8, 0), "RightHand": (-36, -9, 21), "UpperTorso": (-4, 8, 0), "Head": (2, -8, 0)}
+# The draw from the hip holster (2026-12-10, intro round 4; Andy: the draw is the beat that needs the most work).
+# Solved by tools/anims/pistol_ik/holster.py on the real body: at 0.30-0.40 the hand hangs at the holster with the
+# pistol exactly where client/Intro shows it holstered (the swap at 0.35 cannot be seen), 0.56 straight up out of the
+# holster, 0.70 the muzzle comes round by the ribs, 0.88 the ready in front of the chest.
+_GRAB = {"UpperTorso": (-4, -8, -3), "Head": (-12, -14, 0), "RightUpperArm": (-22, 49, 24), "RightLowerArm": (26, -40, 0), "RightHand": (-10, -6, 6)}
 INTRO_DRAW = dict(length=6.0, loop=False, priority="Action2", keys=[
-    (0.0, {"RightUpperArm": (4, 0, 6), "RightLowerArm": (12, 0, 0)}, "CubicV2", "InOut"),
-    (0.36, {"RightUpperArm": (-24, 0, 12), "RightLowerArm": (38, 0, 0), "UpperTorso": (-4, -10, -3), "Head": (-10, -16, 0)}, "Cubic", "In"),  # to the holster
-    (0.5, {"RightUpperArm": (-30, 0, 14), "RightLowerArm": (80, 0, 0), "UpperTorso": (-2, -8, -2), "Head": (-6, -12, 0)}, "CubicV2", "InOut"),  # clears it
-    (0.85, _READY, "CubicV2", "InOut"),                                                                                                  # up in front of the chest
+    (0.0, {"RightUpperArm": (4, 0, 6), "RightLowerArm": (12, 0, 0), "RightHand": (0, 0, 0)}, "CubicV2", "InOut"),
+    (0.30, _GRAB, "Cubic", "In"),                                                                                        # hand on the grip
+    (0.40, _GRAB, "Linear", "InOut"),                                                                                    # takes it
+    (0.56, {"UpperTorso": (-3, -4, -2), "Head": (-6, -8, 0), "RightUpperArm": (-67, 25, 51), "RightLowerArm": (110, -44, 0), "RightHand": (-31, -17, 36)}, "Cubic", "Out"),   # up out of the holster
+    (0.70, {"UpperTorso": (-4, 2, -1), "Head": (-2, -2, 0), "RightUpperArm": (-39, 11, 16), "RightLowerArm": (120, -8, 0), "RightHand": (-15, -4, 19)}, "CubicV2", "InOut"),  # muzzle round
+    (0.88, _READY, "CubicV2", "InOut"),                                                                                  # up in front of the chest
     (6.0, _READY, "Linear", "InOut"),
 ])
 _OVER = {"LeftUpperArm": (105, -29, 40), "LeftLowerArm": (1, -36, 0), "LeftHand": (61, 2, 18), "Head": (-10, -8, 0)}
