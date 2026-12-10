@@ -1372,7 +1372,7 @@ remade without blotches, and the shots of the ride flow into each other. Quick t
 - [ ] In the station no "Raiders have found you" message and no raiders from the city; no white flash from the city's reset.
 - [ ] Leave the station by the lift: the city has its normal sky and light again.
 
-## Endeavor: the draw from the hip holster, a cleaner car, the platform slides in (2026-12-10, intro round 4)
+## Endeavor: the draw from the hip holster, a cleaner car, the platform slides in (2026-12-10, intro round 4, Endeavor v153)
 Your answers: the draw and the slide rack felt the most disconnected, the car should be cleaner and newer, and the
 platform should slide into the windows as the train stops. Quick test: F2, Train intro, Replay.
 - [ ] When the cloak comes off, a leather holster hangs on the right hip below the belt, outside the coat, with the pistol in it.

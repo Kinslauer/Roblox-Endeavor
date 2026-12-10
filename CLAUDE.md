@@ -1123,7 +1123,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
-- Endeavor vNEXT (2026-12-10): intro round 4, the draw from a hip holster, the rack on the gun's own slide, a cleaner
+- Endeavor v153 (2026-12-10): intro round 4, the draw from a hip holster, the rack on the gun's own slide, a cleaner
   car, the platform slides in (block "The arrival smoothed out", round 4). Awaits Andy: docs/TESTING.md "Endeavor:
   the draw from the hip holster, a cleaner car, the platform slides in".
 - Endeavor v152 (2026-12-10): melee round 5, skilled enemies guard, parry and feint; groups strike together when
