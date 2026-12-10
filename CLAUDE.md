@@ -1022,11 +1022,15 @@ Client tab screenshot, because Andy cannot read logs another way.
   Round 9: `scans.py surfaces` rebuilds library surfaces from scans: Techcloth (caban), Twill (denim_fabric_05),
   Gauze (rough_linen), HideLeather (brown_leather): old mean linear colour and roughness kept (Base sums hold), the
   scan's luminance high-passed (24 px periodic blur divided out) for detail only, its normal map; then swatches.py
-  + upload.py -> new Assets.Surfaces Ids. Gun materials (Gunmetal, Polymer, PlateSteel) stay procedural (no fine
-  gun-steel scan on Poly Haven; ambientCG downloads come from acg-download.struffelproductions.com, not allowed).
+  + upload.py -> new Assets.Surfaces Ids. Round 10: Gunmetal (ambientCG Metal046B), Polymer (Plastic006) and
+  PlateSteel (Metal038) the same way; SURFACES rows with `Acg = true` read 1K-JPG sets from <SCANS_DL>/acg/<id>/
+  (download https://ambientcg.com/get?file=<id>_1K-JPG.zip; the files come from acg-download.struffelproductions.com,
+  allowed on the environment), `Metal` = the old mean metalness plus `MetalDetail` of the scan's high-passed metal map.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor vNEXT + Front vNEXTF (2026-12-10): scanned gun metal, gun plastic and armour plate (block "Real lighting
+  and scanned materials", round 10). Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned gun metal and plate".
 - Endeavor v139 + Front v52 (2026-12-10): scanned cloth and leather on every body (block "Real lighting and
   scanned materials", round 9). Real servers: Endeavor start 7.4s, Front 4.9s, 0 warnings; the live game loads all
   four new swatches. Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned cloth and leather on the bodies".

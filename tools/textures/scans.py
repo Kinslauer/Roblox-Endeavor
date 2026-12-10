@@ -59,15 +59,28 @@ SURFACES = {
 	"Twill": dict(Src="denim_fabric_05", Mean=(0.36, 0.36, 0.37), Rough=0.88, Detail=0.9),
 	"Gauze": dict(Src="rough_linen", Mean=(0.455, 0.416, 0.343), Rough=0.85, Detail=0.9),
 	"HideLeather": dict(Src="brown_leather", Mean=(0.052, 0.031, 0.021), Rough=0.62, Detail=0.8),
+	# Round 10, guns and plate, from ambientCG (CC0; 1K-JPG sets in <DL>/acg/<id>/). Metal = the old mean metalness,
+	# the scan's metal map adds its detail around it.
+	"Gunmetal": dict(Src="Metal046B", Acg=True, Mean=(0.04, 0.042, 0.045), Rough=0.545, Detail=0.7, Metal=0.75, MetalDetail=0.3),
+	"Polymer": dict(Src="Plastic006", Acg=True, Mean=(0.021, 0.021, 0.023), Rough=0.697, Detail=0.5, Metal=0.0, KeepNormal=True),  # gen.py's stipple stays
+	"PlateSteel": dict(Src="Metal038", Acg=True, Mean=(0.399, 0.399, 0.409), Rough=0.6, Detail=0.9, Metal=0.103, MetalDetail=0.4),
 }
+
+def surface_files(s):
+	if s.get("Acg"):
+		d = os.path.join(DL, "acg", s["Src"])
+		f = lambda m: os.path.join(d, f"{s['Src']}_1K-JPG_{m}.jpg")
+		return f("Color"), f("Roughness"), f("NormalGL"), f("Metalness")
+	d = os.path.join(DL, s["Src"])
+	return os.path.join(d, "diff.png"), os.path.join(d, "rough.png"), os.path.join(d, "nor.png"), None
 
 def build_surfaces(only=None):
 	lib = os.path.join(HERE, "out")
 	for name, s in SURFACES.items():
 		if only and name not in only:
 			continue
-		d = os.path.join(DL, s["Src"])
-		raw = load(os.path.join(d, "diff.png"), "RGB")
+		fcol, frgh, fnrm, fmtl = surface_files(s)
+		raw = load(fcol, "RGB")
 		lin = np.where(raw <= 0.04045, raw / 12.92, ((raw + 0.055) / 1.055) ** 2.4)
 		lum = (lin * np.array([0.2126, 0.7152, 0.0722])).sum(-1)
 		# high-pass: divide by a wide periodic blur, so only the weave / grain is left, evenly bright everywhere
@@ -76,22 +89,29 @@ def build_surfaces(only=None):
 		g = np.exp(-(fx * fx + fy * fy) * (2 * np.pi * 24) ** 2 / 2)
 		low = np.real(np.fft.ifft2(np.fft.fft2(lum) * g))
 		detail = lum / np.maximum(low, 1e-4)
-		detail = 1 + (detail - detail.mean()) * s["Detail"]
+		detail = np.clip(1 + (np.clip(detail, 0, 3) - detail.mean()) * s["Detail"], 0.3, 2.2)
 		col = np.clip(np.array(s["Mean"])[None, None, :] * detail[..., None], 0, 1)
 		srgb = np.where(col <= 0.0031308, col * 12.92, 1.055 * np.power(col, 1 / 2.4) - 0.055)
-		rgh = load(os.path.join(d, "rough.png"), "L")
+		rgh = load(frgh, "L")
 		rlow = np.real(np.fft.ifft2(np.fft.fft2(rgh) * g))
 		rgh = np.clip(s["Rough"] + (rgh - rlow) * 0.8, 0, 1)
-		nrm = load(os.path.join(d, "nor.png"), "RGB")
+		nrm = load(fnrm, "RGB")
+		mtl = np.full((N, N), s.get("Metal", 0.0))
+		if fmtl and os.path.exists(fmtl) and s.get("MetalDetail"):
+			m = load(fmtl, "L")
+			mtl = mtl + (m - np.real(np.fft.ifft2(np.fft.fft2(m) * g))) * s["MetalDetail"]
 		out = lambda a, suffix, mode: Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), mode).save(os.path.join(lib, f"{name}_{suffix}.png"))
 		out(srgb, "col", "RGB")
-		out(nrm, "nrm", "RGB")
+		if not s.get("KeepNormal"):  # else the normal map gen.py wrote stays
+			out(nrm, "nrm", "RGB")
 		out(rgh, "rgh", "L")
-		out(np.zeros((N, N)), "mtl", "L")
-		print("SURFACE", name, "linear mean", col.reshape(-1, 3).mean(0).round(3), "rough", round(rgh.mean(), 2))
+		out(mtl, "mtl", "L")
+		print("SURFACE", name, "linear mean", col.reshape(-1, 3).mean(0).round(3), "rough", round(rgh.mean(), 2), "metal", round(float(np.clip(mtl, 0, 1).mean()), 2))
 
 def fetch():
 	for name, s in list(SCANS.items()) + list(SURFACES.items()):
+		if s.get("Acg"):  # ambientCG: https://ambientcg.com/get?file=<id>_1K-JPG.zip, unzipped into <DL>/acg/<id>/
+			continue
 		d = os.path.join(DL, s["Src"])
 		os.makedirs(d, exist_ok=True)
 		req = urllib.request.Request(f"https://api.polyhaven.com/files/{s['Src']}", headers={"User-Agent": "endeavor-texture-fetch"})
@@ -126,7 +146,7 @@ def build(only=None):
 		# a calm, even brightness: the mean goes to Bright, the contrast is kept (no large blotches added)
 		col = np.clip(col * (s["Bright"] / max(col.mean(), 1e-3)), 0, 1)
 		nrm = load(os.path.join(d, "nor.png"), "RGB")
-		rgh = load(os.path.join(d, "rough.png"), "L")
+		rgh = load(frgh, "L")
 		m = s.get("Metal")
 		if m == "map" and os.path.exists(os.path.join(d, "metal.png")):
 			mtl = load(os.path.join(d, "metal.png"), "L") * 0.85  # painted and grimy: never a clean mirror

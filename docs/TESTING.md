@@ -1391,3 +1391,11 @@ use photo-scanned textures with the same colours as before. Look up close in thi
 - [ ] Gloves, boots and belts show a pebbled leather grain that catches the light.
 - [ ] Colours of each life's coat and trim are the same as before.
 - [ ] On the Front, soldiers' clothes and webbing look the same way.
+
+## Endeavor and Front: scanned gun metal and plate (2026-12-10, Endeavor vNEXT + Front vNEXTF)
+Every gun's steel and plastic, and the armour plates on bodies, now use photo-scanned textures with the same colours
+and shine as before. Look at your gun in first person (mouse wheel in) and at an enemy's plates up close.
+- [ ] Gun steel shows a fine worn, speckled finish; it is not a flat black or grey.
+- [ ] The pistol frame and grip show faint rub marks; no large grey patches.
+- [ ] Armour plates show a faint scuffed steel grain and a few scratches; no blotches.
+- [ ] Guns and plates keep their colours (the street carbine stays plain gunmetal).
