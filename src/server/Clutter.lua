@@ -197,7 +197,7 @@ function Clutter.Wires(rng, parent)
 			local hi = math.min(C.Cables.Height[2], math.min(sa.Y, sb.Y) - 2)
 			if hi < C.Cables.Height[1] then continue end
 			local dir = flat.Unit
-			for _ = 1, rng:NextInteger(1, C.Cables.PerPair) do
+			for _ = 1, rng:NextInteger(2, C.Cables.PerPair) do
 				local h = ground + rng:NextNumber(C.Cables.Height[1], hi)
 				local side = dir:Cross(Vector3.yAxis) * rng:NextNumber(-6, 6)
 				local mid = Vector3.new(ca.Position.X, 0, ca.Position.Z):Lerp(Vector3.new(cb.Position.X, 0, cb.Position.Z), 0.5) + side

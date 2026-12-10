@@ -1140,7 +1140,7 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
-- Endeavor v154 (2026-12-10): the street detail pass (block "Real lighting and scanned materials", round 12).
+- Endeavor v156 (2026-12-10; v154-v155 the same with fewer cables): the street detail pass (block "Real lighting and scanned materials", round 12).
   Awaits Andy: docs/TESTING.md "Endeavor: streets full of detail". Next kits in his order: collapsed buildings,
   industry, hideout and loot, frontier, then the Front.
 - Endeavor v153 (2026-12-10): intro round 4, the draw from a hip holster, the rack on the gun's own slide, a cleaner

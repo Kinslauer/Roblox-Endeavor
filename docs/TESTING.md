@@ -1527,7 +1527,7 @@ but when you are open (just after your swing, or staggered) up to three of them 
 - [ ] Fight three raiders: they take turns, but swing and miss, and more than one comes in at once.
 
 
-## Endeavor: streets full of detail (2026-12-10, detail pass round 12, Endeavor v154)
+## Endeavor: streets full of detail (2026-12-10, detail pass round 12, Endeavor v156)
 Every street prop was rebuilt, and the walls and pavements of the city are now cluttered. Walk any district at night.
 - [ ] Car wrecks come in six kinds: a blue sedan on flat tyres, a burnt one on its rims, one on its roof, a van, a
       taxi with a smashed windscreen, and a low wedge-shaped coupe. Rust starts at the sills, not in blotches.

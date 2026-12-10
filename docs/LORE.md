@@ -333,7 +333,7 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
-- 2026-12-10: the street detail pass (Endeavor v154): posters, graffiti and shop signs on the city's walls (Hinted
+- 2026-12-10: the street detail pass (Endeavor v156): posters, graffiti and shop signs on the city's walls (Hinted
   line under "Hinted" in The world). They repeat what the game already hints (the upload, Line 9 going up, the
   Broker, NO CARRIER) and name no corporation; nothing here touches an open question.
 - 2026-12-10: the lift street (Endeavor v130), from Andy's street mission prompt: the sentries' street off the Transit
