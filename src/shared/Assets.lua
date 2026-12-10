@@ -206,14 +206,14 @@ Assets.Intro = { Cloak = 131482831788974 }
 -- moving group and material: Slide/Barrel/Frame/Hammer/Trigger/Grips/Magazine (+ Suppressor, Light, LightLens) for
 -- handguns (Pistol grip), Upper/Lower/Barrel/Charging/Carrier/Stock/Magazine/Muzzle for rifles (Rifle grip).
 Assets.GunKit = {
-	Hammer1911 = 134129735068524, -- hammer-fired, 5 in barrel, spur hammer
+	Hammer1911 = 117104896026103, -- hammer-fired, 5 in barrel, spur hammer
 	HammerCommander = 103160933605924, -- hammer-fired, 4.25 in, ring hammer
-	Whisper = 113109859891091, -- hammer-fired, railed frame, threaded barrel, suppressor, light (the arrival's pistol)
+	Whisper = 78553695499847, -- hammer-fired, railed frame, threaded barrel, suppressor, light (the arrival's pistol)
 	HammerRail = 115146323108250, -- hammer-fired, railed frame, light
 	Striker19 = 102992385285716, -- striker-fired, compact
-	Striker17 = 72220435844363, -- striker-fired, full size
+	Striker17 = 128431323519714, -- striker-fired, full size
 	StrikerWhisper = 135877201521289, -- striker-fired, threaded, suppressor, light
-	Revolver4 = 120759454158266, -- double-action six-shot, 4 in barrel, half lug
+	Revolver4 = 127938622170149, -- double-action six-shot, 4 in barrel, half lug
 	Revolver2 = 129931511458686, -- 2 in snub
 	Revolver6 = 129254275557472, -- 6 in, full lug
 	Rifle16 = 126895041429166, -- AR-pattern carbine, 16 in barrel
@@ -231,8 +231,8 @@ Assets.Weapons = {
 	ScrapSpear = { Id = 103214457247078 },
 	Sledge = { Id = 140412858794705 },
 	ArcPistol = { Id = 137041276570028, Grip = "Pistol" },
-	DutyPistol = { Id = 72220435844363, Grip = "Pistol" }, -- Assets.GunKit.Striker17
-	Whisper = { Id = 113109859891091, Grip = "Pistol" }, -- Assets.GunKit.Whisper; the part named Slide moves when it is racked
+	DutyPistol = { Id = 128431323519714, Grip = "Pistol" }, -- Assets.GunKit.Striker17
+	Whisper = { Id = 78553695499847, Grip = "Pistol" }, -- Assets.GunKit.Whisper; the part named Slide moves when it is racked
 	-- the Front's firearms (tools/models/firearms.py): grip at the origin, barrel along Roblox +Z
 	AKM = { Id = 92592283500275, Grip = "Rifle" },
 	M16A1 = { Id = 75033829373197, Grip = "Rifle" },
@@ -240,9 +240,9 @@ Assets.Weapons = {
 	M14 = { Id = 95671280962993, Grip = "Rifle" },
 	Mosin = { Id = 75786990315304, Grip = "Rifle" },
 	Makarov = { Id = 132304088878022, Grip = "Rifle" },
-	M1911 = { Id = 134129735068524, Grip = "Pistol" }, -- Assets.GunKit.Hammer1911 (2026-11-12: the Front's guns come from the parts library)
-	Glock17 = { Id = 72220435844363, Grip = "Pistol" }, -- GunKit.Striker17
-	Revolver = { Id = 120759454158266, Grip = "Pistol" }, -- GunKit.Revolver4
+	M1911 = { Id = 117104896026103, Grip = "Pistol" }, -- Assets.GunKit.Hammer1911 (2026-11-12: the Front's guns come from the parts library)
+	Glock17 = { Id = 128431323519714, Grip = "Pistol" }, -- GunKit.Striker17
+	Revolver = { Id = 127938622170149, Grip = "Pistol" }, -- GunKit.Revolver4
 	-- AKM, AK47, M16A1, M14 and M1Garand are put together from components (shared/GunParts); the ids above them
 	-- here are the old one-piece models, used only if a component fails to load
 }

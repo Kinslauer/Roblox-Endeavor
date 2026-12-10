@@ -1399,3 +1399,16 @@ and shine as before. Look at your gun in first person (mouse wheel in) and at an
 - [ ] The pistol frame and grip show faint rub marks; no large grey patches.
 - [ ] Armour plates show a faint scuffed steel grain and a few scratches; no blotches.
 - [ ] Guns and plates keep their colours (the street carbine stays plain gunmetal).
+
+## Endeavor and Front: the gun models reworked (2026-12-10, Endeavor v141 + Front v54)
+Every gun built from the parts charts you sent was rebuilt with better shapes. All guns now have smooth shading on
+their rounded parts and crisp edges on their flats, instead of every face showing as a flat facet. The AR family
+(street carbine, M4A1, M16A1) got a real curved magazine that sits inside a flared magazine well, a shaped stock with
+a sling slot and cheek line, a dust cover with a hinge and rib, a brass deflector, and a charging handle latch. The
+Whisper got front slide serrations, a roomier trigger guard and a rounded weapon light. Quick test: F2, Go to,
+Street (street carbine + Whisper); the Front's locker for the others.
+- [ ] Street carbine: the magazine comes out of a well in the lower receiver (not stuck on the outside), and it curves forward.
+- [ ] Street carbine: the stock is rounded and deeper at the butt; there is no spike or gap where it meets the tube.
+- [ ] Whisper: grooves at the front of the slide as well as the back; the light under the barrel is rounded, with a ring round the lens.
+- [ ] Duty Pistol, AK-47, M1 Garand and the Front's rifles: same guns as before, but round parts (barrels, tubes, grips) look smooth, not faceted.
+- [ ] Every gun still sits in the hands as before (first person and third person), and reloads still move the magazine in and out of the well.

@@ -5,7 +5,7 @@
 # Options: barrel (inches), rail (handguard length), can (suppressor length), light.
 import math
 from mathutils import Vector, Matrix
-from gunparts import Part, platform, suppressor, weapon_light, T, RX, RY, RZ, I4
+from gunparts import Part, platform, suppressor, weapon_light, rounded, T, RX, RY, RZ, I4
 
 TH = math.radians(25)
 OY, OZ = -1.75, -2.05
@@ -72,7 +72,12 @@ def build(o):
     u.span((0.2, -1.0, -0.38), (0.7, 1.7, 0.25), cut=True)                 # ejection port
     u.side([(-2.6, 0.0), (-1.8, 0.0), (-1.9, 0.35), (-2.5, 0.35)], 0.5, x=0.5, bev=0.06)    # forward assist housing
     u.span((-0.06, Y0 - 0.1, 0.35), (0.06, Y0 + 0.6, 0.6), cut=True)       # charging handle slot
-    U(4, "Gunmetal", "Upper", None).span((0.47, -1.05, -0.4), (0.53, 1.75, 0.28), bev=0.02)
+    dc = U(4, "Gunmetal", "Upper", None)                                     # dust cover: a curved door on a hinge rod
+    dc.span((0.47, -1.05, -0.4), (0.53, 1.75, 0.28), bev=0.02)
+    dc.span((0.52, -0.95, -0.12), (0.57, 1.65, 0.02), bev=0.015)            # its stiffening rib
+    dc.span((0.52, 1.45, 0.1), (0.58, 1.65, 0.24), bev=0.015)               # the latch lug
+    dc.rod(0.045, (0.5, -1.2, -0.44), (0.5, 1.9, -0.44), seg=8)             # hinge rod along the bottom
+    u.side([(-1.55, 0.05), (-1.0, 0.05), (-1.12, 0.42), (-1.45, 0.42)], 0.22, x=0.56, bev=0.04)   # brass deflector
     U(2, "Gunmetal", "Upper", None, hidden=True).spring(0.04, 0.008, 2.6, 18, (0.45, 0.35, -0.42))
     fa = U(6, "Gunmetal", "Upper", None)
     fa.cyl(0.2, 0.7, (0.72, -2.55, 0.18), seg=16).cyl(0.26, 0.12, (0.72, -2.9, 0.18), seg=18)
@@ -81,6 +86,8 @@ def build(o):
     ch = U(7, "Gunmetal", "Charging", (0, -4, 10.5))
     ch.span((-0.1, Y0 - 0.3, 0.38), (0.1, Y0 + 6.8, 0.52))
     ch.side([(Y0 - 0.65, 0.35), (Y0 - 0.25, 0.35), (Y0 - 0.25, 0.6), (Y0 - 0.65, 0.6)], 1.3, bev=0.06)
+    ch.plan([(-0.65, Y0 - 0.62), (-0.25, Y0 - 0.62), (-0.18, Y0 - 0.28), (-0.6, Y0 - 0.32)], 0.18, z=0.47, bev=0.03)  # the latch
+    ch.span((-0.66, Y0 - 0.66, 0.36), (-0.4, Y0 - 0.6, 0.58), cut=True)    # finger notch in the latch
     U(3, "Gunmetal", "Barrel", (0, 6, 4.2), hidden=True).rod(0.08, (0, Y1 - 0.5, 0.55), (0, Y1 + RL * 0.75, 0.55), seg=8)
 
     # ---------------------------------------------------------------- barrel group
@@ -127,12 +134,19 @@ def build(o):
     lo.side([(Y1 - 0.15, -0.62), (Y0 + 0.15, -0.62), (Y0 - 0.25, -0.2), (Y0 - 0.25, -1.3), (-2.2, -1.85), g(-0.6, 0.15),
              g(0.55, 0.15), (-0.2, -1.95), (0.25, -1.85), (0.3, -3.2), (0.25, -3.45), (3.2, -3.45), (3.25, -2.6),
              (3.6, -1.7), (Y1 + 0.2, -1.2), (Y1 + 0.35, -0.85)], 0.9, bev=0.05)
-    lo.span((-0.5, 0.35, -3.6), (0.5, 3.05, -0.8), cut=True)               # magazine well
+    # the magazine well (2026-12-10 upgrade): wider than the receiver walls, flared at the mouth, so the magazine sits
+    # inside it instead of showing its whole side (the old cut was wider than the receiver and took the walls away)
+    lo.span((-0.53, 0.25, -3.35), (0.53, 3.25, -1.15), bev=0.06)
+    lo.loft([[(x, y, -3.5) for x, y in rounded(1.2, 3.25, 0.16)], [(x, y, -3.3) for x, y in rounded(1.2, 3.25, 0.16)],
+             [(x, y, -3.05) for x, y in rounded(1.06, 3.0, 0.12)]], M=T(0, 1.75, 0))
+    lo.span((-0.44, 0.38, -3.8), (0.44, 3.08, -0.8), cut=True)             # magazine well
     lo.span((-0.25, -1.55, -2.0), (0.25, 0.2, -0.8), cut=True)              # fire control pocket under the trigger
     lo.cyl(0.58, 1.0, (0, Y0 - 0.4, -0.05), cut=True)                       # buffer tube thread
-    for z in (-3.0, -2.6):                                                  # the magwell flare's grip ridges
-        lo.span((0.43, 0.6, z), (0.47, 2.9, z + 0.06), cut=True)
-        lo.span((-0.47, 0.6, z), (-0.43, 2.9, z + 0.06), cut=True)
+    for z in (-2.95, -2.65, -2.35):                                         # the magwell's grip ridges
+        lo.span((0.5, 0.7, z), (0.56, 2.9, z + 0.07), cut=True)
+        lo.span((-0.56, 0.7, z), (-0.5, 2.9, z + 0.07), cut=True)
+    lo.span((0.49, 0.7, -2.1), (0.56, 2.6, -1.45), cut=True)               # the shallow side pocket (roll marks sit here)
+    lo.span((-0.56, 0.7, -2.1), (-0.49, 2.6, -1.45), cut=True)
     L(25, "Gunmetal", "Lower", None).span((-0.22, -1.5, -2.25), (0.22, 0.25, -2.12), bev=0.03).span(
         (-0.22, 0.1, -2.25), (0.22, 0.25, -1.85), bev=0.03)
     L(26, "Gunmetal", "Lower", None, hidden=True).rod(0.03, (-0.45, 0.17, -1.9), (0.45, 0.17, -1.9), seg=6)
@@ -191,29 +205,36 @@ def build(o):
     if o.get("a1"):                                                         # the long fixed stock
         st.side([(Y0 - 0.5, 0.62), (Y0 - 10.2, 0.5), (Y0 - 10.2, -3.4), (Y0 - 9.4, -3.4), (Y0 - 0.5, -0.95)], 1.3, bev=0.15)
     else:
-        st.side([(s0, 0.65), (s0 - 4.6, 0.75), (s0 - 5.4, 0.85), (s0 - 5.6, -2.9), (s0 - 5.0, -2.95), (s0 - 4.4, -1.4),
-                 (s0 - 1.6, -0.95), (s0, -0.9)], 1.25, bev=0.15)
+        # a collapsible carbine stock lofted through sections (2026-12-10 upgrade; it was one flat slab): a rounded
+        # sleeve over the tube that deepens into the butt, with a cheek line and a toe
+        rings = []
+        # (wider than the 1.2 bore cut: a narrower sleeve let the cut break through its sides as a spike)
+        for d, top, bot, w in ((0.0, 0.72, -0.9, 1.42), (1.4, 0.78, -0.98, 1.46), (2.8, 0.82, -1.2, 1.48),
+                               (4.0, 0.86, -1.75, 1.5), (4.9, 0.88, -2.6, 1.5), (5.55, 0.9, -2.95, 1.5)):
+            h = top - bot
+            rings.append([(x, s0 - d, bot + h / 2 + z) for x, z in rounded(w, h, 0.28, 5)])
+        st.loft(rings)
+        st.span((-0.18, s0 - 4.6, -2.3), (0.18, s0 - 1.4, -1.0), cut=True)   # the sling slot through the web
+        for k in range(5):                                                   # the adjustment lever's ribs underneath
+            st.span((-0.3, s0 - 0.9 - k * 0.12, -1.03), (0.3, s0 - 0.86 - k * 0.12, -0.89))
     st.cyl(0.6, 12, (0, s0 - 3, -0.05), seg=24, cut=True)                   # the bore for the buffer tube
     if o.get("a1"):
         st.span((-0.7, Y0 - 10.45, -3.4), (0.7, Y0 - 10.15, 0.55), bev=0.05)
     else:
-        st.span((-0.7, s0 - 5.7, -2.95), (0.7, s0 - 5.35, 0.9), bev=0.05)   # rubber butt pad
+        st.span((-0.78, s0 - 5.7, -3.0), (0.78, s0 - 5.35, 0.95), bev=0.05)   # rubber butt pad
 
     # ---------------------------------------------------------------- magazine
     mg = B(8, "Gunmetal", "Magazine", (0, 1.0, -4.0))
-    front, back = [], []
-    for k in range(9):
-        t = k / 8
-        a = math.radians(14 * t)
-        drop = 6.2 * t
-        front.append((3.0 + drop * math.sin(a) * 0.9, -1.0 - drop * math.cos(a * 0.5)))
-        back.append((0.4 + drop * math.sin(a) * 1.25, -1.0 - drop * math.cos(a * 0.5) - 0.05 * t))
-    mg.side(front + back[::-1], 0.84, bev=0.06)
-    for k in range(4):
-        mg.span((0.4, 0.9 + k * 0.6 + 0.2 * k * k * 0.0, -3.0 - k * 0.2), (0.46, 2.4 + k * 0.6, -2.85 - k * 0.2), cut=True)
-    mg.side([(back[-1][0] - 0.1, back[-1][1] - 0.02), (front[-1][0] + 0.1, front[-1][1] + 0.05),
-             (front[-1][0] + 0.12, front[-1][1] - 0.15), (back[-1][0] - 0.12, back[-1][1] - 0.2)], 0.95, bev=0.04)
-
+    # a curved thirty-round box lofted down its curve (2026-12-10 upgrade): stamped side panels, a wider floorplate
+    def magring(t, w, ln, r=0.1):
+        z = -1.0 - 6.2 * t
+        y = 1.72 + 1.2 * t * t
+        a = math.radians(16 * t)
+        return [(x, y + v * math.cos(a), z + v * math.sin(a)) for x, v in rounded(w, ln, r, 3)]
+    mg.loft([magring(k / 10, 0.86, 2.58 - 0.08 * k / 10) for k in range(11)])
+    mg.loft([magring(0.1 + 0.8 * k / 8, 0.92, 1.72 - 0.05 * k / 8, 0.05) for k in range(9)])   # the raised side panels
+    mg.loft([magring(1.0, 0.98, 2.78, 0.08), magring(1.035, 0.98, 2.82, 0.12)])                # floorplate
+    mg.span((-0.3, 0.6, -1.05), (0.3, 2.9, -0.8), cut=True)
     if o.get("can"):
         P.append(suppressor("S1", Y1 + BL + 2.0, 0, length=o["can"], r=0.78))
     if o.get("light"):

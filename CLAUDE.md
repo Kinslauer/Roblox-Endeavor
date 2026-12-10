@@ -453,6 +453,15 @@ Client tab screenshot, because Andy cannot read logs another way.
   `suppressor`, `weapon_light`. Variants -> `Assets.GunKit` (13 guns); Assets.Weapons.Whisper = GunKit.Whisper.
   Run `blender -b --python tools/models/gunparts.py -- <platform|all> [variant] --stills --export`; a full run takes
   ~7 min a variant (the Exact booleans), so run platforms in parallel processes.
+  Model upgrade (owner, 2026-12-10: "go back through each system and upgrade in this way, lets start with the original
+  weapon models i sent you"): `to_game` runs `soften` on every merged mesh (smooth shading split at SHARP 38 degrees +
+  a face-area WEIGHTED_NORMAL modifier, applied on export; GUN_FLAT=1 turns it off). New shape tools: `rounded(w, h,
+  r)` sections and `Part.loft(rings)` (rings of equal point count, capped). gun_rifle: lofted curved magazine in a
+  flared well (a cut must stay narrower than the wall it cuts, or it removes the wall), lofted stock wider than its
+  1.2 tube bore, dust cover rib/hinge, brass deflector, charging handle latch; gun_hammer front serrations, wider
+  trigger guard; `weapon_light` lofted. Anchors did not move. Ids: `out/gun_uploads.txt` is not kept between
+  sessions: rebuild it from the ids in GunParts.lua, append the new uploads (later lines win), run gunparts_lua.py.
+  Review stills of the game meshes: a scratch Cycles script (build_parts -> to_game -> plain materials).
   Round 4, one-piece bodies (Andy, 2026-11-12: "use moon animator and blender to create better character models?
   the ones right now look too blocky and disjointed"; Moon Animator is a Studio plugin and cannot run here, so
   animations stay code-keyframed). `tools/models/figure.py` (library) + `figures.py` (Conduit, Raider, Brute, Shocker,
@@ -1029,6 +1038,10 @@ Client tab screenshot, because Andy cannot read logs another way.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
 ## State (2026-11-13)
+- Endeavor v141 + Front v54 (2026-12-10): the gun models reworked (block "Guns from components" / realistic pass round
+  3, "Model upgrade"). Real servers: Endeavor start 6.5s, Front 3.8s, 0 warnings; all 31 new models load with the old
+  part names, pistols with identical bounds. Awaits Andy: docs/TESTING.md "Endeavor and Front: the gun models
+  reworked". Stills /mnt/project-files/realistic-pass/round9. Next in Andy's order: character models, then gameplay.
 - Endeavor v140 + Front v53 (2026-12-10): scanned gun metal, gun plastic and armour plate (block "Real lighting
   and scanned materials", round 10). Real servers: Endeavor 9.6s, Front 4.8s, 0 warnings; live Assets loads all three.
   Awaits Andy: docs/TESTING.md "Endeavor and Front: scanned gun metal and plate".

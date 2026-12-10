@@ -43,6 +43,10 @@ def build(o):
     for k in range(10):                                                     # rear cocking serrations
         for sx in (-1, 1):
             s.span((sx * 0.46 - 0.04, -2.12 + k * 0.085, -0.28), (sx * 0.46 + 0.04, -2.08 + k * 0.085, 0.36), cut=True)
+    for k in range(7):                                                      # front cocking serrations (2026-12-10)
+        for sx in (-1, 1):
+            s.span((sx * 0.46 - 0.04, front - 1.55 + k * 0.085, -0.2), (sx * 0.46 + 0.04, front - 1.51 + k * 0.085, 0.36),
+                   cut=True)
     s.span((-0.5, 0.15, -0.4), (-0.4, 0.5, -0.22), cut=True)                # slide stop notch (left)
     add(Part(12, "Front sight", "Gunmetal", "Slide", explode=(0, 0.72, 9.4))).side(
         [(front - 0.45, 0.58), (front - 0.12, 0.58), (front - 0.18, 0.78), (front - 0.38, 0.78)], 0.12, bev=0.015)
@@ -98,8 +102,8 @@ def build(o):
     f.side(outline, 0.86, bev=0.04)
     f.side([(-0.25, -1.0), (1.62, -1.0), (1.74, -1.2), (1.72, -1.7), (1.55, -1.81), (-0.12, -1.81), (-0.32, -1.62)], 2,
            cut=True)                                                        # trigger guard opening
-    f.span((0.2, -0.3, -2.1), (0.6, 2.1, -1.0), cut=True)                  # the guard is a narrow loop
-    f.span((-0.6, -0.3, -2.1), (-0.2, 2.1, -1.0), cut=True)
+    f.span((0.27, -0.3, -2.1), (0.6, 2.1, -1.0), cut=True)                 # the guard is a loop, a little
+    f.span((-0.6, -0.3, -2.1), (-0.27, 2.1, -1.0), cut=True)               # wider than before (2026-12-10)
     f.box((0.62, 1.32, 3.4), (0, -0.02, -1.95), M=GM, cut=True)             # magazine well
     f.cyl(0.25, dust + 0.5, (0, (dust + 0.5) / 2 + 0.3, -0.62), cut=True)  # recoil spring tunnel in the dust cover
     f.span((-0.12, -2.4, -0.9), (0.12, -1.9, -0.3), cut=True)               # hammer slot

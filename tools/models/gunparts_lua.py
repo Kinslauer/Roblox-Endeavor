@@ -25,7 +25,7 @@ for gun, (recv, muz, barrels) in GUNS.items():
         out.append(f'\t\t\t{opt} = {{ Asset = {ids[f"Gun_{var}_Barrel"]}, Muzzle = {V(a["Muzzle"])}, Under = {V(a["Under"])}, End = {V(a["MuzzleEnd"])} }},')
     out.append("\t\t} },")
 acc = {"Suppressor": ("Suppressor", "Muzzle"), "Compensator": ("Compensator", "Muzzle"), "PSO": ("ScopePSO", "Optic"),
-       "Colt3x": ("ScopeColt", "Optic"), "Foregrip": ("Foregrip", "Under"), "Holo": ("HoloBox", "Optic")}
+       "Colt3x": ("ScopeColt", "Optic"), "Foregrip": ("Foregrip", "Under"), "Holo": ("HoloBox", "Optic")}  # (GunParts.lua carries a comment on Holo; keep it when regenerating)
 al = [f'\t{k} = {{ Asset = {ids["Gun_" + v]}, At = "{at}" }},' for k, (v, at) in acc.items()]
 src = open(os.path.join(S, "gunparts_template.lua")).read().replace("--GUNS--", "\n".join(out)).replace("--ACCESSORIES--", "\n".join(al))
 open(os.path.join(S, "..", "..", "src", "shared", "GunParts.lua"), "w").write(src)

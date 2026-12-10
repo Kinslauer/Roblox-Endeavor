@@ -35,6 +35,17 @@ def mat(n):
     return bpy.data.materials.get(n) or material(n, PAL[n], metallic=0.8 if n == "Gunmetal" else 0.0,
                                                   roughness=0.08 if n == "GlassDark" else 0.45)
 
+def rounded(w, h, r, n=4):
+    """A rounded-rectangle cross-section (w x h, corner radius r, n points a corner), centred on 0, as [(a, b)]."""
+    pts = []
+    r = min(r, w / 2 - 1e-4, h / 2 - 1e-4)
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180),
+                       (w / 2 - r, -h / 2 + r, 270)):
+        for k in range(n):
+            a = math.radians(a0 + 90 * k / (n - 1))
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
 def _axis_frame(axis):
     """A matrix turning a shape built along local Z onto the given axis."""
     return {"Z": I4, "Y": RX(-90), "X": RY(90)}[axis]
@@ -157,6 +168,22 @@ class Part:
         bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
         return self._take(tmp)
 
+    def loft(self, rings, M=I4, cut=False):
+        """A solid through cross-sections: rings = [[(x, y, z), ...], ...], every ring the same count, in order
+        along the shape (the 2026-12-10 upgrade: stocks, grips and magazines that taper and curve instead of
+        flat extrusions). The ends are capped."""
+        tmp = bmesh.new()
+        vs = [[tmp.verts.new(M @ Vector(p)) for p in ring] for ring in rings]
+        n = len(vs[0])
+        for a, b in zip(vs, vs[1:]):
+            for i in range(n):
+                j = (i + 1) % n
+                tmp.faces.new((a[i], a[j], b[j], b[i]))
+        tmp.faces.new(vs[0][::-1])
+        tmp.faces.new(vs[-1])
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+        return self._take(tmp, cut)
+
     def rod(self, r, a, b, seg=10):
         """A pin or rod from point a to point b."""
         a, b = Vector(a), Vector(b)
@@ -227,8 +254,14 @@ def weapon_light(num, front_y, rail_z, length=2.4, group="Light"):
     """A boxy light module on a rail: housing, paddle switch, lens."""
     y1, y0 = front_y, front_y - length
     h = Part(num, "Light", "Polymer", group, explode=(0, 0.8, -1.2))
-    h.side([(y0, rail_z), (y1, rail_z), (y1, rail_z - 1.25), (y1 - 0.35, rail_z - 1.45), (y0 + 0.3, rail_z - 1.45),
-            (y0, rail_z - 1.1)], 1.35, bev=0.1)
+    # a rounded body (2026-12-10 upgrade: it was a hard-edged slab): lofted sections that swell toward the head
+    ring = lambda y, w, top, bot: [(x, y, (top + bot) / 2 + z) for x, z in rounded(w, top - bot, min(w, top - bot) * 0.3, 5)]
+    h.loft([ring(y0, 1.2, rail_z - 0.05, rail_z - 1.1), ring(y0 + 0.5, 1.3, rail_z - 0.02, rail_z - 1.35),
+            ring(y1 - 0.5, 1.32, rail_z - 0.02, rail_z - 1.4), ring(y1 - 0.12, 1.4, rail_z, rail_z - 1.42),
+            ring(y1, 1.36, rail_z - 0.03, rail_z - 1.38)])
+    for k in range(3):                                                                          # cooling grooves
+        h.span((-0.8, y1 - 0.95 - k * 0.18, rail_z - 1.6), (0.8, y1 - 0.88 - k * 0.18, rail_z - 1.3), cut=True)
+    h.tube(0.55, 0.42, 0.14, (0.15, y1 + 0.03, rail_z - 0.65), seg=28)                         # lens bezel
     h.span((0.55, y0 - 0.45, rail_z - 0.9), (0.75, y0 + 0.2, rail_z - 0.45), bev=0.04)     # paddle switch
     h.span((-0.55, y0 + 0.2, rail_z - 0.25), (0.55, y0 + 0.6, rail_z + 0.05), bev=0.03)     # rail clamp
     lens = Part(f"{num}a", "Lens", "GlassDark", group + "Lens", explode=(0, 0.8, -1.2), label="")
@@ -243,6 +276,19 @@ def build_parts(platform_name, opts):
     parts = P["build"](opts)
     objs = [p.make() for p in parts]
     return objs
+
+SHARP = math.radians(38)    # edges sharper than this keep a crease; the rest shade smooth
+
+def soften(ob):
+    """Hard-surface shading (2026-12-10, the gun upgrade): smooth shading split at sharp edges, then face-weighted
+    normals so the big flats stay flat and the bevels carry the light round the edges. Before this every face was
+    flat-shaded, so bevels read as facets and cylinders as polygons. The export applies the modifier."""
+    me = ob.data
+    for p in me.polygons:
+        p.use_smooth = True
+    me.set_sharp_from_angle(angle=SHARP)
+    m = ob.modifiers.new("wn", "WEIGHTED_NORMAL")
+    m.keep_sharp, m.weight, m.mode = True, 50, "FACE_AREA"
 
 def to_game(objs, kind, origin):
     """Merge the visible parts into one mesh per (group, material); move the origin; turn to the grip convention."""
@@ -266,9 +312,10 @@ def to_game(objs, kind, origin):
         mname = key.rsplit("_", 1)[1]
         ob = obj_from_bmesh(key, bm, mat(mname))
         ob.name = key
-        smooth = any(len(o.data.polygons) and o.data.polygons[0].use_smooth for o in group)
         if mname in TILE:
             uv_box(ob)
+        if not os.environ.get("GUN_FLAT"):
+            soften(ob)
         out.append(ob)
     return out
 
