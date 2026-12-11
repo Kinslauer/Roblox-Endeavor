@@ -1676,3 +1676,15 @@ else comes and goes. Damage numbers, combat words (PARRY, CLASH) and close namep
 - [ ] Press F1: the controls card opens; F1 again closes it. It never opens by itself.
 - [ ] In the station or the lift street: the light gem (bottom right) shows while you crouch or go prone, and for a few seconds after the light on you changes; standing still in steady light it fades out.
 - [ ] The gun's round count still shows bottom right whenever a gun is in hand.
+
+## Endeavor: the city filled and the lift street lit (2026-12-11, Endeavor v176)
+The core's empty ground between the towers is filled, every car is real size, the lift street's signs light it, and
+the lift cabs you wake in have their own lamps.
+- [ ] Walk any core district or the outskirts between them: the open asphalt now holds pulled-down blocks (a floor slab with broken brick or concrete walls and rebar), collapsed buildings, rubble heaps, dead cars alone or piled up, old signs, dead lamps, fence runs, skips and barriers. The streets themselves stay open to walk and fight in.
+- [ ] Stand next to a car wreck: it is about as tall as your chest and long enough that you could sit inside it.
+- [ ] In a corner of each of the four core districts there is a raider camp: a wall of rusty scrap sheets with one gap, two tents, three burn barrels with fire and warm light, bedrolls and seats round the middle fire, a cache by the back wall. Raiders hang about it.
+- [ ] Look out past the city: the far towers have stepped tops, masts and red lamps instead of flat box tops.
+- [ ] In the lift street: each shop sign throws its colour onto the road, the walk under the arcade and up the wall above it. Between signs there are dark stretches where the light gem drops.
+- [ ] Cut the street's fuse box (X): the signs go dark with the lamps.
+- [ ] Die in the lift street: you wake in a lift cab lit by a white strip overhead and an amber lamp over the opening, not in the dark. The lamps stay on when the fuse box is cut.
+

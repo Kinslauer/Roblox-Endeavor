@@ -360,6 +360,32 @@ end
 
 -- Past the wall: the rest of the planet, the same city on and on into the smog. Unreachable, no
 -- collisions, no shadows; a few chimneys smoke.
+-- A skyline tower's top, so the far city is not a row of flat boxes (2026-12-11: Andy's clip read it as a painted
+-- backdrop): stepped setbacks, a plant room, masts with a lamp, a lit band or two. Its own Random, so the rest of the
+-- fixed layout (which shares `rng`) does not move.
+local skyRng = Random.new(9061)
+local function skyCrown(cf, w, h, dpt)
+	local top = cf * CFrame.new(0, h / 2, 0)
+	local cw, cd = w, dpt
+	for _ = 1, skyRng:NextInteger(0, 3) do
+		cw, cd = cw * skyRng:NextNumber(0.5, 0.8), cd * skyRng:NextNumber(0.5, 0.8)
+		local sh = skyRng:NextNumber(18, 70)
+		local off = Vector3.new(skyRng:NextNumber(-0.15, 0.15) * w, 0, skyRng:NextNumber(-0.15, 0.15) * dpt)
+		part({ Name = "SkySetback", Size = Vector3.new(cw, sh, cd), CFrame = top * CFrame.new(off.X, sh / 2, off.Z), Color = PAL.Sky, Material = Enum.Material.Concrete, CanCollide = false, CastShadow = false }, skyFolder)
+		top = top * CFrame.new(off.X, sh, off.Z)
+		if skyRng:NextNumber() < 0.35 then
+			local c = ({ Color3.fromRGB(255, 150, 70), Color3.fromRGB(90, 180, 255), Color3.fromRGB(255, 60, 150) })[skyRng:NextInteger(1, 3)]
+			part({ Name = "SkyWindows", Size = Vector3.new(cw + 0.4, 2, cd + 0.4), CFrame = top * CFrame.new(0, -sh * skyRng:NextNumber(0.3, 0.7), 0), Color = c, Material = Enum.Material.Neon, Transparency = 0.4, CanCollide = false, CastShadow = false }, skyFolder)
+		end
+	end
+	for _ = 1, skyRng:NextInteger(0, 2) do
+		local mh = skyRng:NextNumber(20, 60)
+		local at = top * CFrame.new(skyRng:NextNumber(-0.3, 0.3) * cw, mh / 2, skyRng:NextNumber(-0.3, 0.3) * cd)
+		part({ Name = "SkyMast", Size = Vector3.new(1.5, mh, 1.5), CFrame = at, Color = PAL.Sky, Material = Enum.Material.Metal, CanCollide = false, CastShadow = false }, skyFolder)
+		part({ Name = "SkyBeacon", Size = Vector3.new(3, 3, 3), CFrame = at * CFrame.new(0, mh / 2 + 1.5, 0), Color = PAL.Warning, Material = Enum.Material.Neon, CanCollide = false, CastShadow = false }, skyFolder)
+	end
+end
+
 local function buildSkyline()
 	skyFolder = Instance.new("Folder")
 	skyFolder.Name = "Skyline"
@@ -409,6 +435,7 @@ local function buildSkyline()
 				local cf = CFrame.new(x, h / 2, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0)
 				local tower = part({ Name = "SkyTower", Size = Vector3.new(w, h, dpt), CFrame = cf, Color = PAL.Sky, Material = Enum.Material.Concrete, CanCollide = false, CastShadow = false }, skyFolder)
 				tower:SetAttribute("Skyline", true)
+				skyCrown(cf, w, h, dpt)
 				for _ = 1, rng:NextInteger(0, 2) do
 					local c = ({ Color3.fromRGB(255, 150, 70), Color3.fromRGB(90, 180, 255), Color3.fromRGB(255, 60, 150) })[rng:NextInteger(1, 3)]
 					part({ Name = "SkyWindows", Size = Vector3.new(w + 0.4, 3, dpt + 0.4), CFrame = cf * CFrame.new(0, rng:NextNumber(-h * 0.4, h * 0.45), 0), Color = c, Material = Enum.Material.Neon, Transparency = 0.35, CanCollide = false, CastShadow = false }, skyFolder)

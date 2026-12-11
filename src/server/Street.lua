@@ -182,12 +182,21 @@ local function build()
 		part:SetAttribute("Lit", true)
 		if opts and opts.Unbreakable then part:SetAttribute("Unbreakable", true) end
 		if range and range > 0 then
-			local l = Instance.new(if kind == "Spot" then "SpotLight" else "PointLight")
+			local l = Instance.new(if kind == "Spot" then "SpotLight" elseif kind == "Surface" then "SurfaceLight" else "PointLight")
 			l.Range, l.Brightness, l.Color, l.Shadows = range, brightness or 1, color, shadows == true
-			if kind == "Spot" then
-				l.Face, l.Angle = Enum.NormalId.Bottom, 120
+			if kind == "Spot" or kind == "Surface" then
+				l.Face, l.Angle = (opts and opts.Face) or Enum.NormalId.Bottom, (opts and opts.Angle) or 120
 			end
-			l.Parent = part
+			-- opts.Tilt: the light hangs on an attachment turned by this CFrame (a wash aimed up a wall)
+			if opts and opts.Tilt then
+				local a = Instance.new("Attachment")
+				a.Name = "LightAim"
+				a.CFrame = opts.Tilt
+				a.Parent = part
+				l.Parent = a
+			else
+				l.Parent = part
+			end
 		end
 		CollectionService:AddTag(part, "StealthLight")
 		table.insert(L.Lamps, part)
@@ -295,6 +304,7 @@ local function build()
 		end
 		-- storefronts: shutter or dark glass, a recessed door
 		local z = z0 + 1
+		local lastSigned = false
 		while z < z1 - 6 do
 			local w = math.min(rng:NextNumber(9, 15), z1 - 1 - z)
 			if rng:NextNumber() < 0.5 then
@@ -305,15 +315,30 @@ local function build()
 				glass(block("Shopfront", s * 24.7, s * 24.9, 1.4, 9.4, z, z + w, Enum.Material.Glass, Color3.fromRGB(22, 26, 30), { Transparency = 0.25 }))
 				block("Sill", s * 24.4, s * 25, 0.5, 1.4, z, z + w, Enum.Material.Metal, STEEL)
 			end
-			if rng:NextNumber() < 0.55 and signs < 30 then
+			-- signs light the street (Andy, 2026-12-11): each throws its colour onto the road, the walk under the arcade and
+			-- the wall above; a shop beside a signed one is mostly left dark, so pools of colour alternate with shadow
+			if rng:NextNumber() < (if lastSigned then C.Signs.AfterLit else C.Signs.AfterDark) and signs < C.Signs.Max then
 				signs += 1
 				local neon = pick(NEONS)
 				local sp = block("Sign", s * 14.9, s * 14.5, 10.8, 12.0, z + 1, z + w - 1, Enum.Material.Neon, neon)
-				sign(sp, if s < 0 then Enum.NormalId.Right else Enum.NormalId.Left, pick(GOODS), Color3.fromRGB(16, 16, 20), 40)
-				light(sp, "Point", 13, 0.8, neon, false)
+				local face = if s < 0 then Enum.NormalId.Right else Enum.NormalId.Left
+				sign(sp, face, pick(GOODS), Color3.fromRGB(16, 16, 20), 40)
+				local L2 = C.Signs
+				light(sp, "Surface", L2.Road.Range, L2.Road.Brightness, neon, false, nil, { Face = face, Angle = L2.Road.Angle })
+				light(sp, "Point", L2.Walk.Range, L2.Walk.Brightness, neon, false)
+				-- the wash: up from the sign's top, leaning back onto the block's face (the part's +X is the road side
+				-- on the east, so the lean flips with the side)
+				light(sp, "Spot", L2.Wash.Range, L2.Wash.Brightness, neon, false, nil, {
+					Face = Enum.NormalId.Top,
+					Angle = L2.Wash.Angle,
+					Tilt = CFrame.new(0, 0.6, 0) * CFrame.Angles(0, 0, -s * math.rad(L2.Wash.Lean)),
+				})
+				lastSigned = true
 				-- the sign in the wet road
 				puddle(s * rng:NextNumber(8, 12.5), z + w / 2, 4, w * 0.6)
 				if rng:NextNumber() < 0.12 then table.insert(L.Flicker, sp) end
+			else
+				lastSigned = false
 			end
 			z += w + 1
 		end
@@ -464,20 +489,20 @@ local function build()
 		local dir = along.Unit
 		local t = 0
 		while t < len - 4 do
-			local mid = a + dir * (t + 6.5)
-			if not (gapAt and math.abs(t + 6.5 - gapAt) < 7) then
+			local mid = a + dir * (t + 7.75) -- a hulk is 15.4 long since the cars came to real size (2026-12-11)
+			if not (gapAt and math.abs(t + 7.75 - gapAt) < 8.5) then
 				local cf = CFrame.lookAt(mid, mid + dir) * CFrame.Angles(0, rng:NextNumber(-0.15, 0.15), 0)
 				hulk(cf, "Barricade")
 				box(
 					model,
 					"Plate",
-					CFrame.lookAt(mid + Vector3.new(0, 6.8, 0), mid + dir + Vector3.new(0, 6.8, 0)) * CFrame.Angles(0, 0, rng:NextNumber(-0.08, 0.08)),
+					CFrame.lookAt(mid + Vector3.new(0, 7.6, 0), mid + dir + Vector3.new(0, 7.6, 0)) * CFrame.Angles(0, 0, rng:NextNumber(-0.08, 0.08)),
 					Vector3.new(0.4, 4.5, 12),
 					Enum.Material.CorrodedMetal,
 					pick({ RUST, STEEL, Color3.fromRGB(70, 66, 60) })
 				)
 			end
-			t += 13
+			t += 15.5
 		end
 		-- the barricade cannot be climbed or jumped
 		local wall = box(
@@ -814,6 +839,18 @@ local function build()
 		local glow = Instance.new("PointLight")
 		glow.Color, glow.Range, glow.Brightness, glow.Enabled = RED, 12, 1.2, false
 		glow.Parent = lamp
+		-- the cab's own lamps, on the lift's feed like its beacon (the street's fuse box does not reach them): a strip
+		-- over the floor and a work lamp over the opening, so a new body wakes where it can see (Andy, 2026-12-11)
+		local CL = C.CabLight
+		local strip = rel(0, 11.42, 1.6, Vector3.new(5, 0.2, 0.7), "CabStrip", Enum.Material.Neon, CL.Color, { NoCollide = true })
+		light(strip, "Surface", CL.Range, CL.Brightness, CL.Color, true, "Lift", { Unbreakable = true, Face = Enum.NormalId.Bottom, Angle = 150 })
+		local work = rel(0, 9.2, -3.55, Vector3.new(1.4, 0.5, 0.5), "CabWorkLamp", Enum.Material.Neon, CL.Work, { NoCollide = true })
+		light(work, "Spot", CL.WorkRange, CL.WorkBrightness, CL.Work, false, "Lift", {
+			Unbreakable = true,
+			Face = Enum.NormalId.Front,
+			Angle = 100,
+			Tilt = CFrame.Angles(math.rad(-35), 0, 0),
+		})
 		-- stack hardware crates stacked by the shaft
 		for n = 1, crates do
 			local spot = Vector3.new(-6.5 - ((n - 1) % 2) * 3.2, 1.5 + math.floor((n - 1) / 2) * 3, 1.5 - ((n - 1) % 2) * 0.4)
@@ -1107,12 +1144,12 @@ local function buildEntry()
 	local cf = clearSpot(C.EntrySearch, Vector3.new(30, 10, 8))
 	local m = Instance.new("Model")
 	m.Name = "LiftStreetGap"
-	for _, x in { -9, 9 } do
+	for _, x in { -10.5, 10.5 } do -- the real-size hulks leave the gap between them as wide as before
 		local hulkCF = cf * CFrame.new(x, 0, 0) * CFrame.Angles(0, math.pi / 2 + rng:NextNumber(-0.1, 0.1), 0)
 		if not kit(Assets.Props.CarWreck and Assets.Props.CarWreck.C, hulkCF, "Hulk", m) then
 			box(m, "Hulk", hulkCF * CFrame.new(0, 2, 0), Vector3.new(6, 4, 13), Enum.Material.CorrodedMetal, BURNT)
 		end
-		box(m, "Plate", cf * CFrame.new(x, 6.8, 0), Vector3.new(13, 4.5, 0.4), Enum.Material.CorrodedMetal, pick({ RUST, STEEL }))
+		box(m, "Plate", cf * CFrame.new(x, 7.6, 0), Vector3.new(13, 4.5, 0.4), Enum.Material.CorrodedMetal, pick({ RUST, STEEL }))
 	end
 	box(
 		m,

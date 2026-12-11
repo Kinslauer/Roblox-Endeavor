@@ -68,6 +68,12 @@ local ok, err = pcall(function()
 	Hideouts.Init()
 	Lifecycle.Init()
 	Landmarks.Init()
+	-- the open ground filled: ruins, wrecks, raider camps (after everything that stands in the core, before the packs
+	-- settle: a district's first pack takes its camp). Isolated: dressing must never stop the city.
+	local lotsOk, lotsErr = pcall(require(Server.Lots).Init)
+	if not lotsOk then
+		warn("[Lots] failed:", lotsErr)
+	end
 	Population.Init()
 	-- the way down: the Sumps shaft and the barrens hall (isolated: the underground must not stop the city)
 	local barrensOk, barrensErr = pcall(require(Server.Barrens).Init)

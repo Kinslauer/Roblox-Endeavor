@@ -43,6 +43,9 @@ CARS = {
 }
 
 
+CAR_SCALE = (1.08, 1.28, 1.28)   # x across, y along, z up (applied to the finished car in car())
+
+
 def car_body(k, spec, paint, glass, rust_amt, seed, holes=0.0, boxy=False):
     ys, L, W, Wr, z0, R = spec["ys"], spec["L"], spec["W"], spec["Wr"], spec["z0"], spec["R"]
     zb = lambda y: smooth(ys, spec["zb"], y)
@@ -193,6 +196,11 @@ def car(cond):
     if cond in ("B", "C", "E"):
         for i in range(10):
             k.box("GlassDark", (g.uniform(0.15, 0.4), g.uniform(0.15, 0.4), 0.03), M((g.uniform(-4, 4), g.uniform(-7, 7), 0.02), (0, 0, g.uniform(0, 90))))
+    # real size (Andy, 2026-12-11: "The cars are also way too small in proportion. You couldnt get inside those"): the
+    # bodies were drawn about 3/4 size against the 5.9-stud Conduit. Length and height grow together (so the wheels stay
+    # round), the width a little less: a sedan is now 15.4 x 6.0 x 5.4 studs, 4.7 x 1.8 x 1.6 m at 3.3 studs a metre.
+    sx, sy, sz = CAR_SCALE
+    k.warp(lambda v: Vector((v.x * sx, v.y * sy, v.z * sz)))
     k.export()
 
 

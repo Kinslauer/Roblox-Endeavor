@@ -71,7 +71,28 @@ Config.Street = {
 	SlipHold = 1.2, -- hold X at the gap
 	FadeSeconds = 0.8,
 	Ambient = 0.04, -- exposure with every light out
-	Sky = { Clock = 0.4, Brightness = 0.25, Ambient = Color3.fromRGB(14, 14, 22), Outdoor = Color3.fromRGB(18, 18, 30), Fog = Color3.fromRGB(16, 16, 26), FogEnd = 900 },
+	-- a touch more sky than before (2026-12-11: the block faces read as black between the lights in Andy's clip)
+	Sky = { Clock = 0.4, Brightness = 0.25, Ambient = Color3.fromRGB(22, 22, 32), Outdoor = Color3.fromRGB(28, 28, 42), Fog = Color3.fromRGB(16, 16, 26), FogEnd = 900 },
+	-- the shop signs light the street (Andy, 2026-12-11: "Signs light the street"): Road = a SurfaceLight off the sign's
+	-- face onto the road, Walk = the arcade and shopfront under it, Wash = up the block's face (Lean degrees back onto
+	-- it). A shop after a signed one gets a sign at AfterLit odds, after a dark one AfterDark: shadow between the pools.
+	Signs = {
+		Max = 34,
+		AfterLit = 0.25,
+		AfterDark = 0.8,
+		Road = { Range = 28, Brightness = 2.2, Angle = 110 },
+		Walk = { Range = 17, Brightness = 1.3 },
+		Wash = { Range = 26, Brightness = 1.8, Angle = 70, Lean = 30 },
+	},
+	-- each lift cab's own lamps on the lift's feed (the respawn point): a strip over the floor, a work lamp over the opening
+	CabLight = {
+		Color = Color3.fromRGB(236, 226, 205),
+		Range = 15,
+		Brightness = 1.8,
+		Work = Color3.fromRGB(255, 178, 92),
+		WorkRange = 22,
+		WorkBrightness = 1.5,
+	},
 	Air = { Density = 0.36, Offset = 0.2, Haze = 1.8, Glare = 0, Color = Color3.fromRGB(70, 66, 96), Decay = Color3.fromRGB(30, 28, 48), Tint = Color3.fromRGB(215, 225, 255), Saturation = -0.15, Motes = "Ash" },
 	CheckpointRadius = 11, -- studs from a cab's floor
 	RebootSeconds = 4, -- the flatline before the new body is in the cab
@@ -1283,6 +1304,33 @@ Config.Make = {
 }
 
 -- Street clutter on every standing kit building (server/Clutter.lua; detail pass 2026-12-10, Andy: "Add lots").
+-- The core's open ground filled with ruins, wrecks and raider camps (server/Lots.lua; Andy, 2026-12-11). Distances in
+-- studs. Cell = the grid the module reads the world into; Flat = parts whose top is lower than this over the ground do
+-- not count (roads, pads, kerbs); Margin = kept round everything already standing, Gap = round each new piece; Lane =
+-- the clear road down every street line of the districts' grid. Keep = { X, clear radius as Y, Z }: the Fixer's spots.
+-- District / Outskirts (per quadrant) = how many pieces of each kind it tries to place.
+Config.Lots = {
+	Enabled = true,
+	Seed = 4211,
+	Bounds = 660,
+	Cell = 6,
+	Flat = 0.6,
+	Margin = 3,
+	Gap = 4,
+	Lane = 18,
+	Tries = 40,
+	PromptClear = 12,
+	SpawnClear = 22,
+	SiteClear = 58,
+	EntryClear = 80,
+	CrossroadsClear = 112,
+	Keep = { Vector3.new(-60, 14, 40), Vector3.new(0, 14, -400), Vector3.new(-400, 14, 20) },
+	WrecksInRoad = 0.35,
+	District = { Ruins = 8, Foundations = 16, Heaps = 16, Wrecks = 14, Furniture = 14, Clutter = 24 },
+	Outskirts = { Ruins = 10, Foundations = 16, Heaps = 16, Wrecks = 12, Furniture = 12, Clutter = 18 },
+	Camp = { Sizes = { 40, 32, 26 }, Slack = 60, Gap = 8, Inset = 44, FireColor = Color3.fromRGB(255, 136, 60), FireRange = 26, FireBrightness = 2.4 },
+}
+
 Config.Clutter = {
 	Enabled = true,
 	WallEvery = 14, -- studs of face per wall piece

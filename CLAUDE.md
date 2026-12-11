@@ -1228,7 +1228,31 @@ Client tab screenshot, because Andy cannot read logs another way.
   naming my body as a, c or e, a skill cooling down) shows `Skills` (the hotbar plates' CanvasGroup), `Note("Quest"
   | "Level", text, quiet)`, `Gem(frame)` (client/Stealth's LightMeter is a CanvasGroup now: shown while crouched or
   prone or Gem.Hold after Lit moves). Config.Hud.BarWidth / VitalsHold are gone. Tests: "quiet hud:" in client.lua.
+- The city filled and lit (owner, 2026-12-11, from two clips: "City first", "Both", "Mix of both", "The cars are
+  also way too small in proportion. You couldnt get inside those", "Signs light the street"; the lot reading, ruins and
+  wrecks plus a small raider camp, no crowds, is his agent's and unconfirmed). A real-server height map (raycasts every
+  8 studs) showed most of the core empty asphalt. `src/server/Lots.lua` (Init from Main in a pcall, after Landmarks,
+  before Population; Config.Lots; own Random) reads every part already in the core into a 6-stud grid (TAKEN; loose
+  Destruction props = PROP; Flat parts ignored), keeps clear the spawn pads, prompts, hideout sites (SiteClear), the
+  lift street's EntrySearch, the Fixer's spots and the Crossroads, marks a LANE down every street line of each core
+  district's grid, then places per district / outskirts quadrant: collapsed kits (Assets.PickBuilding collapsed),
+  foundations (slab, brick/concrete wall stubs, rebar, rubble), heaps (outskirts: JunkPile), CarWreck props (some in
+  lanes), StreetSign/Streetlight/FencePanel props, ground clutter. A raider camp in the (-s,-s) or (+s,+s) corner of
+  each core district (the hideout sites hold the other two; a camp may close a side street and wall in loose props):
+  scrap-sheet wall with a gap, Frontier tents, 3 burn barrels (tag CampFire, Fire + shadowed PointLight), seats, a
+  refilling cache; its centre goes into district.Anchors, so Population settles the district's first pack there.
+  `Lots.Camps`, `Lots.Counts`, `Lots.CellAt`. Cars: props.py CAR_SCALE (1.08 across, 1.28 along and up; wheels stay
+  round) -> sedan 15.4 x 6.0 x 5.4; Street.lua's barricade steps 15.5 and the gap hulks sit at +-10.5. Lift street:
+  `light()` takes kind "Surface" and opts Face/Angle/Tilt (a light on an attachment); each shop sign carries Road
+  (SurfaceLight), Walk (PointLight), Wash (SpotLight up the wall), Config.Street.Signs (a shop after a signed one gets a
+  sign at AfterLit odds: dark gaps); each cab has CabStrip + CabWorkLamp on circuit "Lift", Unbreakable
+  (Config.Street.CabLight); Street.Sky ambient raised. Skyline towers get setbacks, masts and beacons from their own
+  Random (`skyCrown`). Tests: "lots:", the new "street:" sign and cab checks in scenario.lua. Not done: the combat
+  notes from the same clips (camera inside the sentry, red flashes, stacked damage numbers, the bat covering the
+  target) and the death screen's "00:00 ALIVE" are the next round.
 ## State (2026-11-13)
+- Endeavor v176 (2026-12-11): the city filled and the lift street lit (block above). Awaits Andy: docs/TESTING.md
+  "Endeavor: the city filled and the lift street lit".
 - Endeavor v172 (2026-12-11): UI round 3, the quiet HUD (block above). Awaits Andy: docs/TESTING.md
   "Endeavor: the quiet HUD".
 - Endeavor v171 (2026-12-11): chip and shard icons in the pack (six skill chips and the data shard). Awaits Andy:

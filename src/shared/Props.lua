@@ -86,8 +86,8 @@ Props.Defs = {
 	CarWreck = {
 		Health = 120, Resist = { Blade = 0.7, Arc = 0.3 }, Salvage = "Car",
 		Parts = {
-			{ Size = Vector3.new(6, 2.5, 12), Offset = Vector3.new(0, 1.5, 0), Color = Color3.fromRGB(70, 65, 60), Material = Enum.Material.CorrodedMetal },
-			{ Size = Vector3.new(5, 1.8, 5), Offset = Vector3.new(0, 3.6, -1), Color = Color3.fromRGB(60, 55, 50), Material = Enum.Material.CorrodedMetal },
+			{ Size = Vector3.new(6.2, 3.2, 15.4), Offset = Vector3.new(0, 1.9, 0), Color = Color3.fromRGB(70, 65, 60), Material = Enum.Material.CorrodedMetal },
+			{ Size = Vector3.new(5.2, 2.2, 6.6), Offset = Vector3.new(0, 4.4, -1.2), Color = Color3.fromRGB(60, 55, 50), Material = Enum.Material.CorrodedMetal },
 		},
 		Chunks = {
 			{ Name = "Car Door", Weight = "Medium", Size = Vector3.new(0.3, 2.5, 4), Color = Color3.fromRGB(70, 65, 60), Material = Enum.Material.CorrodedMetal },

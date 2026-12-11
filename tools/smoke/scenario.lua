@@ -2816,6 +2816,24 @@ do
 	check("street: the street is built: lamps, three lift cabs, twelve sentries, the stash", lv ~= nil and lv.Parts > 1200 and #lv.Lamps > 30 and #lv.Cabs == 3 and #lv.Guards == 12 and lv.Stash ~= nil and gap ~= nil)
 	local d = gap and M.mockEnv.__require(SSS.Server.City).DistrictAt(gap.At)
 	check("street: the way in is a gap in a barricade in the Transit Hub", d ~= nil and d.Name == "Transit Hub")
+	-- the signs light the street (2026-12-11): road, walk and wall lights on the street's circuit; dark shops between
+	local signLights, signs, cabLit = 0, 0, 0
+	local seenSign = {}
+	for _, lamp in lv.Lamps do
+		if lamp.Name == "Sign" and not seenSign[lamp] then
+			seenSign[lamp] = true
+			signs += 1
+			for _, l in lamp:GetDescendants() do
+				if l:IsA("Light") then signLights += 1 end
+			end
+		end
+	end
+	for _, cab in lv.Cabs do
+		local strip = cab.Model:FindFirstChild("CabStrip")
+		if strip and strip:GetAttribute("Circuit") == "Lift" and strip:FindFirstChildWhichIsA("SurfaceLight") then cabLit += 1 end
+	end
+	check("street: every sign throws three lights (road, walk, wall), with dark shops between", signs > 8 and signs <= SC.Signs.Max and signLights == signs * 3)
+	check("street: every lift cab has its own lamps on the lift's feed", cabLit == 3)
 	check("street: the air in the street is its own (night after rain)", MS.AirAt(lv.Arrive.Position) == "Street" and MS.AirAt(gap.At + M.V3.new(0, 3, 0)) ~= "Street")
 	check("street: the Broker has the contract and the Dealer the low-light optic", TerminalS.Board().Street ~= nil and (function()
 		for _, m in TerminalD.Market do if m.Id == "LowLightOptic" then return true end end
@@ -3078,6 +3096,48 @@ do
 	check("gore: the hour washes the blade", held:FindFirstChild("WeaponBlood") == nil)
 	NPCsS.Types.Rival.Cooldown, NPCsS.Types.Raider.Cooldown = cd, 1.4
 	rival:Destroy()
+end
+
+-- ===== The open ground filled (server/Lots.lua, 2026-12-11) =====
+do
+	local LotsS = M.mockEnv.__require(SSS.Server.Lots)
+	local CityS = M.mockEnv.__require(SSS.Server.City)
+	local HideoutsS = M.mockEnv.__require(SSS.Server.Hideouts)
+	local LC = M.mockEnv.__require(RS.Shared.Config).Lots
+	local n = LotsS.Counts or {}
+	check("lots: the core's open ground holds ruins, wrecks and furniture", (n.foundations or 0) > 20 and (n.heaps or 0) > 20 and (n.wrecks or 0) > 20 and (n.props or 0) > 50)
+	local inDistricts = 0
+	for _, a in LotsS.Camps or {} do
+		local d
+		for _, cd in CityS.Districts do
+			for _, an in cd.Anchors or {} do
+				if not cd.Outer and math.abs(an.X - a.X) < 0.01 and math.abs(an.Z - a.Z) < 0.01 then d = cd end
+			end
+		end
+		local hit = false
+		for _, an in (d and d.Anchors) or {} do
+			if math.abs(an.X - a.X) < 0.01 and math.abs(an.Z - a.Z) < 0.01 then hit = true end
+		end
+		if d and not d.Outer and hit then inDistricts += 1 end
+	end
+	check("lots: a raider camp in a corner of each core district, where its first pack settles", #(LotsS.Camps or {}) == 4 and inDistricts == 4)
+	local clearSites = true
+	for _, site in HideoutsS.Sites do
+		if LotsS.CellAt(site.Position.X, site.Position.Z) ~= 1 then clearSites = false end
+	end
+	for _, camp in LotsS.Camps or {} do
+		for _, site in HideoutsS.Sites do
+			if (M.V3.new(camp.X, 0, camp.Z) - M.V3.new(site.Position.X, 0, site.Position.Z)).Magnitude < LC.SiteClear then clearSites = false end
+		end
+	end
+	check("lots: the hideout sites' ground is kept clear", clearSites)
+	local tr = CityS.GetDistrict("Transit Hub")
+	check("lots: the street lines stay lanes", LotsS.CellAt(tr.Center.X - tr.Size / 2 + tr.Size / tr.Blocks, tr.Center.Z + 37) == 2)
+	local fires = 0
+	for _, f in game_:GetService("CollectionService"):GetTagged("CampFire") do
+		if f:FindFirstChildWhichIsA("PointLight") then fires += 1 end
+	end
+	check("lots: the camps' burn barrels give the lots their warm light", fires >= 8)
 end
 
 for _, e in M.errors do print("SCRIPTERR", e) end

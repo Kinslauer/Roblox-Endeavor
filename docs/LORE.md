@@ -52,6 +52,8 @@ How to read it:
 - North of the city wall is a dead valley, reached by the Scarp's switchbacks, with Verdant Reach hidden in it: the
   one living settlement, with a market. [frontier]
 - The world is wrecked but inhabited: raiders, Brutes, Shockers, Wardens, rival conduit crews. [NPCs]
+- Raiders camp in the core's empty lots behind walls of scrap sheet, round burn barrels, with a stash; the lots between
+  the towers are the footings of pulled-down blocks, rubble and dead cars. [Claude 2026-12-11; Lots]
 - Off the Transit Hub, behind a barricade of dead cars, a short core street is held by armed sentries in corporate
   plate. They hold it because a Line 9 freight lift comes up on it: three lift cabs stand along the street and at the
   junction at its end. The armoured carriers at the junction are old wrecks with no markings, and nobody drives them.
@@ -333,6 +335,9 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-11: the core's lots filled (Endeavor round "Fill and light the city"): raider camps behind scrap walls in
+  the empty lots, ruins and dead cars (Claude, from Andy's "Both" / "Mix of both"). The lift cabs' own lamps follow
+  the canon line that the lift's lamps are on another circuit. Nothing here touches an open question.
 - 2026-12-10: the street detail pass (Endeavor v156): posters, graffiti and shop signs on the city's walls (Hinted
   line under "Hinted" in The world). They repeat what the game already hints (the upload, Line 9 going up, the
   Broker, NO CARRIER) and name no corporation; nothing here touches an open question.
