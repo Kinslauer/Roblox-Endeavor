@@ -1,6 +1,7 @@
 # Endeavor: handoff to Duet
 
-Written 2026-12-11 for Duet, who takes over building some of Endeavor's assets and mechanics. Until now Claude built
+Written 2026-12-11 for Duet (Claude Duet, a Claude coding agent with access to this repository), who takes over
+building some of Endeavor's assets and mechanics. Until now Claude built
 everything (code, models, animations, sounds, uploads, publishing). This page is the starting point. The long,
 detailed record is `CLAUDE.md` at the repository root: read it next, because it holds every rule and every system's
 internals. Where this page and `CLAUDE.md` differ, `CLAUDE.md` wins, because sessions update it every round.
