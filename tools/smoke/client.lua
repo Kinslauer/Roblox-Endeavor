@@ -882,5 +882,60 @@ do
 	check("screen: round 2 no errors", #M.errors == 0)
 	check("screen: no errors", #M.errors == 0)
 end
+-- the quiet HUD (owner, 2026-12-11): a thin health line stays; the rest comes and goes (client/Vitals.lua)
+do
+	local V = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Vitals)
+	local UDim2 = M.mockEnv.UDim2
+	local clock = M.mockEnv.os.clock
+	local H = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Config).Hud
+	local t = clock() + 1000
+	V.Step(t)
+	check("quiet hud: at rest only the health line shows", V.Shown.Health and not V.Shown.Stamina and not V.Shown.Posture and not V.Shown.Charge and not V.Shown.Skills and not V.Shown.Quest)
+	local words = 0
+	for _, g in V.Line do
+		for _, d in g:GetDescendants() do
+			if d:IsA("TextLabel") then words += 1 end
+		end
+	end
+	check("quiet hud: the lines carry no words or numbers", words == 0)
+	V.Fill.Stamina.Size = UDim2.fromScale(0.4, 1)
+	local now = clock()
+	V.Step(now)
+	check("quiet hud: stamina slides in above health when it moves", V.Shown.Stamina and V.Stack[1] == "Stamina" and not V.Shown.Posture)
+	V.Fill.Posture.Size = UDim2.fromScale(0.7, 1)
+	V.Step(clock())
+	check("quiet hud: posture joins it, stacked above", V.Shown.Posture and V.Stack[1] == "Stamina" and V.Stack[2] == "Posture")
+	V.Step(clock() + H.Lines.Hold + 0.5)
+	check("quiet hud: both slide away once they stop moving", not V.Shown.Stamina and not V.Shown.Posture and V.Shown.Health and #V.Stack == 0)
+	V.Fight(t)
+	V.Step(t + 0.1)
+	check("quiet hud: the skill slots show in a fight", V.Shown.Skills)
+	V.Step(t + H.Skills.Hold + 0.1)
+	check("quiet hud: and fade a few seconds after", not V.Shown.Skills)
+	local hud = game_:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("ConduitHUD")
+	local plates = 0
+	for _, c in V.Skills:GetChildren() do
+		if c:IsA("Frame") then plates += 1 end
+	end
+	check("quiet hud: the R/Y/V plates live in the fading group", plates == 3)
+	V.Note("Quest", "> A TEST   0/1")
+	V.Step(clock())
+	check("quiet hud: the quest line shows when it changes", V.Shown.Quest)
+	V.Step(clock() + H.Notes.Hold + 0.5)
+	check("quiet hud: and fades after", not V.Shown.Quest)
+	M.step(H.Notes.Hold + 1)
+	V.Note("Quest", "> A TEST   0/1")
+	V.Step(clock())
+	check("quiet hud: the same quest line again stays hidden", not V.Shown.Quest)
+	V.Note("Level", "LV 03", true)
+	V.Step(clock())
+	check("quiet hud: the level line is quiet on its first value", not V.Shown.Level)
+	V.Note("Level", "LV 04")
+	V.Step(clock())
+	check("quiet hud: and shows when the level line changes", V.Shown.Level)
+	local controls = hud and hud:FindFirstChild("Controls")
+	check("quiet hud: the controls card does not show itself", controls ~= nil and controls.Visible == false)
+	check("quiet hud: no errors", #M.errors == 0)
+end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

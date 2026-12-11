@@ -1216,9 +1216,21 @@ Client tab screenshot, because Andy cannot read logs another way.
   cyan. Round 2: `Screen.AddTab(name, key, frame, hidden)` hosts hidePanel (Hideout, O), app (Recruit, N),
   terminalPanel (Computer) and marketPanel (Market); the last two are hidden tabs (`Screen.ShowTab`) shown from the
   World "Terminal"/"Market" push (the first push opens the screen there: `late.atComputer` / `late.atMarket`) to
-  "TerminalClose"/"MarketClose". MENUS = { late.screen.Root, devPanel, deathScreen }. Not yet: the HUD pass.
+  "TerminalClose"/"MarketClose". MENUS = { late.screen.Root, devPanel, deathScreen }. The HUD pass is round 3 ("The quiet HUD").
   Tests: "screen:" in client.lua.
+- The quiet HUD (owner, 2026-12-11, through his own agent and two cards: "Only a thin health line stays on screen when
+  nothing is happening. Everything else comes and goes"; bars bottom centre as plain lines, no words or numbers;
+  stamina and posture slide in above health when they move; R/Y/V in a fight or while cooling down; quest and level
+  lines only when they change; the controls card only on F1; damage numbers and nameplates kept).
+  `src/client/Vitals.lua` (Init(gui) from Main; tuning Config.Hud Lines / Skills / Notes / Gem): `Fill` (Health,
+  Stamina, Posture, Charge; Main sizes them), `Step(now)` polls each fill's share (property signals are not fired by
+  the smoke mock) and stacks moving lines above health (`Stack`), `Fight()` (Main: health dropped, any CombatEvent
+  naming my body as a, c or e, a skill cooling down) shows `Skills` (the hotbar plates' CanvasGroup), `Note("Quest"
+  | "Level", text, quiet)`, `Gem(frame)` (client/Stealth's LightMeter is a CanvasGroup now: shown while crouched or
+  prone or Gem.Hold after Lit moves). Config.Hud.BarWidth / VitalsHold are gone. Tests: "quiet hud:" in client.lua.
 ## State (2026-11-13)
+- Endeavor v172 (2026-12-11): UI round 3, the quiet HUD (block above). Awaits Andy: docs/TESTING.md
+  "Endeavor: the quiet HUD".
 - Endeavor v171 (2026-12-11): chip and shard icons in the pack (six skill chips and the data shard). Awaits Andy:
   docs/TESTING.md "Endeavor: chip and shard icons".
 - Endeavor v170 (2026-12-11): UI round 2, the hideout, recruit app, computer and market as tabs. Real server: start

@@ -121,78 +121,12 @@ local function flash(char, color)
 	end)
 end
 
--- HUD v2 (ported from combat-feel): one composite at the bottom centre - a charge strip above, HEALTH | STAMINA
--- with numbers, a posture strip below, the skill slots under it. A bar's value label is kept in barValue[fill].
+-- The quiet HUD (client/Vitals.lua; owner, 2026-12-11): a thin health line stays; stamina, posture and the flicker
+-- charge slide in above it while they move; the skill slots, the quest line and the level line come and go.
 local HUD = Config.Hud
-local BAR_W = HUD.BarWidth
-local barValue = {}
-local function bar(pos, size, color, name)
-	-- flat track with a hairline edge; the fill has a bright leading edge and leaves a pale trail when it drops
-	local back = make("Frame", { Size = size, Position = pos, BackgroundColor3 = UI.Panel, BackgroundTransparency = 0.25, BorderSizePixel = 0, ClipsDescendants = true })
-	corner(back, 1)
-	stroke(back, UI.Line, 0.4)
-	local trail = make("Frame", { Name = "Trail", Size = UDim2.fromScale(1, 1), BackgroundColor3 = UI.Text, BackgroundTransparency = 0.45, BorderSizePixel = 0 }, back)
-	local fill = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, back)
-	corner(fill, 1)
-	make("Frame", { Name = "Edge", Size = UDim2.new(0, 2, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), BackgroundColor3 = color:Lerp(Color3.new(1, 1, 1), 0.55), BorderSizePixel = 0 }, fill)
-	local shown, token = 1, 0
-	fill:GetPropertyChangedSignal("Size"):Connect(function()
-		local now = fill.Size.X.Scale
-		token += 1
-		local mine = token
-		if now >= shown then
-			trail.Size = UDim2.fromScale(now, 1)
-		else
-			task.delay(0.3, function()
-				if mine == token then
-					Kit.tween(trail, 0.35, { Size = UDim2.fromScale(now, 1) })
-				end
-			end)
-		end
-		shown = now
-	end)
-	if name then
-		for q = 1, 3 do -- quarter notches
-			make("Frame", { Size = UDim2.new(0, 1, 0, 4), Position = UDim2.new(q / 4, 0, 1, -4), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 3 }, back)
-		end
-		label({ Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(6, 0), Text = name, TextSize = 10, Font = UI.Title, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.new(0, 0, 0), TextTransparency = 0.25, ZIndex = 2, Parent = back })
-		barValue[fill] = label({ Size = UDim2.new(0.5, -6, 1, 0), Position = UDim2.new(0.5, 0, 0, 0), Text = "", TextSize = 11, Font = UI.Mono, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = UI.Text, ZIndex = 2, Parent = back })
-		make("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.5, Thickness = 1 }, barValue[fill])
-	end
-	return fill
-end
-local half = BAR_W / 2 - 2
-local chargeFill = bar(UDim2.new(0.5, -BAR_W / 2, 1, -126), UDim2.fromOffset(BAR_W, 3), UI.Accent)
-local healthFill = bar(UDim2.new(0.5, -BAR_W / 2, 1, -120), UDim2.fromOffset(half, 14), UI.Harm, "HEALTH")
-local staminaFill = bar(UDim2.new(0.5, 2, 1, -120), UDim2.fromOffset(half, 14), Color3.fromRGB(206, 212, 222), "STAMINA")
-local postureFill = bar(UDim2.new(0.5, -BAR_W / 2, 1, -104), UDim2.fromOffset(BAR_W, 4), UI.Warn)
-local levelLabel = label({ Size = UDim2.fromOffset(240, 18), Position = UDim2.new(0.5, -BAR_W / 2, 1, -146), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 11, Font = UI.Mono, TextColor3 = UI.Dim, Text = "" })
--- The vitals keep out of the way (owner, 2026-11-11: "the UI is very cluttered"): the whole block fades out
--- unless a bar moved in the last Config.Hud.VitalsHold seconds or health is under Config.Hud.VitalsLow.
-local vitals = { changed = os.clock(), shown = true }
-do
-	local group = make("CanvasGroup", { Name = "Vitals", Size = UDim2.fromOffset(BAR_W + 8, 150), Position = UDim2.new(0.5, -BAR_W / 2 - 4, 1, -150), BackgroundTransparency = 1, BorderSizePixel = 0, GroupTransparency = 0 })
-	vitals.group = group
-	for _, fill in { chargeFill, healthFill, staminaFill, postureFill } do
-		fill.Parent.Parent = group
-		fill:GetPropertyChangedSignal("Size"):Connect(function()
-			vitals.changed = os.clock()
-		end)
-	end
-	levelLabel.Parent = group
-	task.spawn(function()
-		while true do
-			local low = healthFill.Size.X.Scale < (HUD.VitalsLow or 0.6)
-			local show = low or os.clock() - vitals.changed < (HUD.VitalsHold or 4)
-			if show ~= vitals.shown then
-				vitals.shown = show
-				Kit.tween(group, if show then 0.12 else 0.6, { GroupTransparency = if show then 0 else 1 })
-			end
-			task.wait(0.2)
-		end
-	end)
-end
-local flickerLabel = label({ Size = UDim2.fromOffset(240, 18), Position = UDim2.new(0.5, 0, 1, -146), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 11, Font = UI.Title, Text = "", TextColor3 = UI.Harm })
+local Vitals = require(script.Parent:WaitForChild("Vitals")).Init(gui)
+local chargeFill, healthFill, staminaFill, postureFill = Vitals.Fill.Charge, Vitals.Fill.Health, Vitals.Fill.Stamina, Vitals.Fill.Posture
+local flickerLabel = label({ Size = UDim2.fromOffset(240, 18), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -(HUD.Skills.Bottom + 58)), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 11, Font = UI.Title, Text = "", TextColor3 = UI.Harm })
 pcall(function() -- our own health bar replaces Roblox's; no player list (Tab is the inventory)
 	local StarterGui = game:GetService("StarterGui")
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
@@ -202,8 +136,7 @@ local banner = label({ Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffse
 local bannerFx = {}
 bannerFx.stroke = make("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 1, Thickness = 1.5 }, banner)
 bannerFx.rule = make("Frame", { Size = UDim2.fromOffset(0, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 98), BackgroundColor3 = UI.Accent, BackgroundTransparency = 1, BorderSizePixel = 0 })
-local questLabel = label({ Size = UDim2.fromOffset(360, 22), Position = UDim2.new(1, -380, 0, 20), TextXAlignment = Enum.TextXAlignment.Right, Text = "", TextSize = 13, Font = UI.Mono, TextColor3 = UI.Text })
-make("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.45, Thickness = 1 }, questLabel)
+local questLabel = Vitals.Quest
 
 -- ===== Panels =====
 -- A panel is a scrolling list inside a plate: the plate (hairline edge, corner ticks, a title strip) follows the
@@ -393,7 +326,8 @@ Remotes.StatsChanged.OnClientEvent:Connect(function(data)
 	for name, lbl in statLabels do
 		lbl.Text = ("%s: %d"):format(name, data.Stats[name])
 	end
-	levelLabel.Text = ("LV %02d   %d / %d XP%s"):format(data.Level, data.Xp, data.XpNeeded, if (data.CarriedXp or 0) > 0 then ("  +%d"):format(data.CarriedXp) else "")
+	Vitals.Note("Level", ("LV %02d   %d / %d XP%s"):format(data.Level, data.Xp, data.XpNeeded, if (data.CarriedXp or 0) > 0 then ("  +%d"):format(data.CarriedXp) else ""), not Vitals.LevelSeen)
+	Vitals.LevelSeen = true
 end)
 end
 
@@ -803,7 +737,7 @@ local hotbar = {}
 local SLOT_KEYS = { "R", "Y", "V" }
 for i = 1, Skills.SlotCount do
 	-- a slot: the key in a cap, the skill's name, seconds left in mono; dim when it cannot be used
-	local box = Kit.plate({ Size = UDim2.fromOffset(110, 34), Position = UDim2.new(0.5, -170 + (i - 1) * 116, 1, -90), BackgroundTransparency = 0.3 })
+	local box = Kit.plate({ Size = UDim2.fromOffset(110, 34), Position = UDim2.fromOffset((i - 1) * 116, 0), BackgroundTransparency = 0.3 }, Vitals.Skills)
 	local cap = make("TextLabel", { Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(7, 7), BackgroundColor3 = UI.PanelAlt, BorderSizePixel = 0, Text = SLOT_KEYS[i], Font = UI.Bold, TextSize = 12, TextColor3 = UI.Text }, box)
 	corner(cap, 2)
 	local capStroke = make("UIStroke", { Color = UI.Accent, Transparency = 0.3, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, cap)
@@ -825,6 +759,9 @@ local function renderHotbar()
 			local ok = Skills.Unlocked(def, loadout.Stats, loadout.Tags)
 			local remaining = (cooldowns[id] or 0) - os.clock()
 			local ready = ok and remaining <= 0
+			if remaining > 0 then
+				Vitals.Fight() -- a skill cooling down keeps the slots up
+			end
 			slot.name.Text = string.upper(def.Name)
 			slot.time.Text = if not ok then "--" elseif remaining > 0 then ("%.0f"):format(remaining) else ""
 			slot.name.TextColor3 = if ready then UI.Text else UI.Faint
@@ -895,7 +832,7 @@ Remotes.LoadoutChanged.OnClientEvent:Connect(function(data)
 end)
 
 Remotes.QuestChanged.OnClientEvent:Connect(function(title, progress, count)
-	questLabel.Text = if title then ("> %s   %d/%d"):format(string.upper(title), progress, count) else ""
+	Vitals.Note("Quest", if title then ("> %s   %d/%d"):format(string.upper(title), progress, count) else "")
 end)
 
 -- ===== Death screen =====
@@ -2181,7 +2118,7 @@ Remotes.Hideout.OnClientEvent:Connect(function(state, open)
 	renderHideout()
 end)
 
--- ===== Controls card (F1 toggles; shown for the first two minutes) =====
+-- ===== Controls card (F1 toggles) =====
 local controls = Kit.plate({ Name = "Controls", Size = UDim2.fromOffset(336, 252), Position = UDim2.new(1, -356, 1, -282), BackgroundTransparency = 0.2 })
 do
 	label({ Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(12, 2), Text = Kit.spaced("Controls", 1), Font = UI.Title, TextSize = 11, TextColor3 = UI.Accent, TextXAlignment = Enum.TextXAlignment.Left, Parent = controls })
@@ -2201,26 +2138,15 @@ do
 		label({ Size = UDim2.fromOffset(94, 18), Position = UDim2.fromOffset(x + 66, y), Text = pair[2], TextSize = 13, TextColor3 = UI.Dim, TextXAlignment = Enum.TextXAlignment.Left, Parent = controls })
 	end
 end
--- Not in the station (nothing is explained there), and the quest line waits with it.
+-- The card never shows itself (owner, 2026-12-11: the screen stays empty after spawn); F1 opens and closes it.
+-- Not in the station (nothing is explained there): the card and the quest line wait outside it.
 controls.Visible = false
 task.spawn(function()
-	local shownAt
 	while true do
 		local station = player:GetAttribute("Stealth") == true or Intro.Active()
 		questLabel.Visible = not station
 		if station then
-			if shownAt and os.clock() - shownAt < 60 then
-				controls.Visible = false
-			end
-		elseif not shownAt and player.Character then
-			task.wait(4) -- a spawn into the station sets the attribute a moment after the character appears
-			if player:GetAttribute("Stealth") ~= true and not Intro.Active() then
-				shownAt = os.clock()
-				controls.Visible = true
-				task.delay(60, function()
-					controls.Visible = false
-				end)
-			end
+			controls.Visible = false
 		end
 		task.wait(1)
 	end
@@ -2802,6 +2728,12 @@ end -- traced swings
 
 Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	do -- my body in a blow, a guard, a swing: a fight (the skill slots come up)
+		local me = player.Character
+		if me and kind ~= "DodgeMove" and kind ~= "Knockback" and (a == me or c == me or e == me) then
+			Vitals.Fight()
+		end
+	end
 	if kind == "Swing" then
 		swingFx(a, b, c, d, e, f)
 	elseif kind == "Clash" and typeof(b) == "Vector3" then
@@ -3101,9 +3033,6 @@ local function bindBar(fill, char, valueAttr, maxAttr)
 	local function update()
 		local v, m = char:GetAttribute(valueAttr) or 0, char:GetAttribute(maxAttr) or 1
 		fill.Size = UDim2.fromScale(math.clamp(v / m, 0, 1), 1)
-		if barValue[fill] then
-			barValue[fill].Text = ("%d / %d"):format(math.floor(v + 0.5), math.floor(m + 0.5))
-		end
 	end
 	char:GetAttributeChangedSignal(valueAttr):Connect(update)
 	char:GetAttributeChangedSignal(maxAttr):Connect(update)
@@ -3114,9 +3043,13 @@ local function bindHealth(char)
 	if not hum then
 		return
 	end
+	local was = hum.Health
 	local function update()
 		healthFill.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1), 1)
-		barValue[healthFill].Text = ("%d / %d"):format(math.floor(hum.Health + 0.5), math.floor(hum.MaxHealth + 0.5))
+		if hum.Health < was then
+			Vitals.Fight() -- hurt: the skill slots come up
+		end
+		was = hum.Health
 	end
 	hum.HealthChanged:Connect(update)
 	hum:GetPropertyChangedSignal("MaxHealth"):Connect(update)

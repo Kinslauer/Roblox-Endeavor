@@ -337,9 +337,13 @@ Config.Aim = {
 
 -- HUD v2 (client, ported from combat-feel): bottom-centre bars, floating words, reticle, damage vignette, nameplates.
 Config.Hud = {
-	BarWidth = 480,
-	VitalsHold = 4, -- seconds the health/stamina/posture block stays up after any bar moves
-	VitalsLow = 0.6, -- ...and it stays up while health is under this share
+	-- The quiet HUD (client/Vitals.lua; owner, 2026-12-11): a thin health line is all that stays. Stamina, posture
+	-- and the flicker charge slide in above it while they move (Hold seconds after the last change). Pixels.
+	Lines = { Width = 360, Bottom = 28, Health = 3, Thin = 2, Gap = 4, Slide = 2, Track = 0.6, Hold = 2.5, In = 0.15, Out = 0.6 },
+	VitalsLow = 0.6, -- health under this share reads brighter
+	Skills = { Hold = 4, Width = 342, Bottom = 50 }, -- R/Y/V: in a fight or cooling down, fading Hold seconds after
+	Notes = { Hold = 5, Fade = 0.8 }, -- the quest line and the level line, shown when they change
+	Gem = { Hold = 3 }, -- the light gem in a watched place: while crouched or prone, or Hold seconds after the light on you changes
 	DamageNumbers = { Life = 0.9, Rise = 3.5, Spread = 1.2, TextSize = 26, HeavyTextSize = 34, HeavyAmount = 20, MaxLive = 24,
 		Colors = { Taken = Color3.fromRGB(255, 80, 80), Block = Color3.fromRGB(150, 170, 255), Parry = Color3.fromRGB(255, 255, 255),
 			GuardBreak = Color3.fromRGB(255, 160, 0), Dodged = Color3.fromRGB(80, 255, 230) } },

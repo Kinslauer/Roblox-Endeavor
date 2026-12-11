@@ -1661,3 +1661,18 @@ steel collar.
 - [ ] Point at a chip: the item card on the right shows the same card, large.
 - [ ] A Data Shard in the pack shows a glowing blue sliver.
 - [ ] Open a barrens store or an overseer's pockets: chips and shards show their pictures in the container grid too.
+
+## Endeavor: the quiet HUD (2026-12-11, UI rework round 3, Endeavor v172)
+When nothing is happening, the only thing on screen is one thin red health line at the bottom centre. Everything
+else comes and goes. Damage numbers, combat words (PARRY, CLASH) and close nameplates stay as they were.
+- [ ] Spawn and stand still: only the thin health line is on screen. No words or numbers on it, no controls card.
+- [ ] Sprint or dodge (Shift, Q): a thin white stamina line slides in just above health, then slides away about 2 seconds after it refills.
+- [ ] Block a few blows (F): a thin orange posture line slides in above the others, and goes when posture stops moving.
+- [ ] Tap E into a flicker chain: a thin gold charge line shows while the charge moves.
+- [ ] Take damage: the health line drops, a pale trail catches up, and under 60% health the line reads brighter.
+- [ ] Out of a fight, the R / Y / V skill slots are hidden. Get hit, swing at an enemy or block: they show above the lines, and fade about 4 seconds after the fight. A skill cooling down keeps them up until it is ready.
+- [ ] Take or advance a quest: the quest line shows top right for about 5 seconds, then fades.
+- [ ] Gain XP or a level: the "LV .. XP" line shows above the skill slots for about 5 seconds, then fades. It does not flash on joining.
+- [ ] Press F1: the controls card opens; F1 again closes it. It never opens by itself.
+- [ ] In the station or the lift street: the light gem (bottom right) shows while you crouch or go prone, and for a few seconds after the light on you changes; standing still in steady light it fades out.
+- [ ] The gun's round count still shows bottom right whenever a gun is in hand.

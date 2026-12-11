@@ -54,7 +54,9 @@ end
 -- One small diamond, bottom right above the gun's count: dark when you are hidden, bright when you are lit. The
 -- hairline under it is how far your steps carry. (It was a ten-segment bar on the left; owner, 2026-11-11: cluttered.)
 local function buildMeter()
-	meter = Kit.make("Frame", { Name = "LightMeter", Size = UDim2.fromOffset(28, 34), Position = UDim2.new(1, -62, 1, -118), BackgroundTransparency = 1, Visible = false }, gui)
+	-- a CanvasGroup so the quiet HUD (client/Vitals) can fade it: shown while low, or a moment after the light changes
+	meter = Kit.make("CanvasGroup", { Name = "LightMeter", Size = UDim2.fromOffset(28, 34), Position = UDim2.new(1, -62, 1, -118), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false }, gui)
+	require(script.Parent:WaitForChild("Vitals")).Gem(meter)
 	local gem = Kit.make("Frame", { Name = "Gem", Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(7, 5), Rotation = 45, BackgroundColor3 = UI.Text, BackgroundTransparency = 0.9, BorderSizePixel = 0 }, meter)
 	Kit.make("UIStroke", { Name = "Edge", Color = UI.Text, Transparency = 0.45, Thickness = 1 }, gem)
 	local track
