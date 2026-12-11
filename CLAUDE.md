@@ -1214,7 +1214,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   Theme (UI.lua Kit.Theme): olive-black panels, bone text, brass Accent, Oswald titles, Radius 1; LowLight keeps its
   cyan. Not yet: hideout, computer, market and app as tabs; the HUD pass. Tests: "screen:" in client.lua.
 ## State (2026-11-13)
-- Endeavor v160+ UI round 1 (2026-12-11): the field kit screen (block above). Awaits Andy: docs/TESTING.md
+- Endeavor v169 (2026-12-11): UI round 1, the field kit screen (block above). Real server: start 8.3s, 0 warnings, 44
+  item pictures, the four long guns assembled from parts. Awaits Andy: docs/TESTING.md
   "Endeavor: the field kit screen".
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md

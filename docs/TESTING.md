@@ -1627,7 +1627,7 @@ Every hideout module and loot container was rebuilt with detail. Open your hideo
 - [ ] Nothing floats, sinks or sits off its spot, and prompts still work on every module.
 
 
-## Endeavor: the field kit screen (2026-12-11, UI rework round 1)
+## Endeavor: the field kit screen (2026-12-11, UI rework round 1, Endeavor v169)
 The pack, crafting, attributes and loadout are now one full-screen screen with tabs, in a darker military look
 (olive-black panels, brass accent). The world behind it dims and blurs. Item pictures are the real models: guns
 show the same gun you hold, built from its parts with its sight and muzzle.
