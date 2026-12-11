@@ -1626,3 +1626,19 @@ Every hideout module and loot container was rebuilt with detail. Open your hideo
       bezel, with the keyboard under it on the same side.
 - [ ] Nothing floats, sinks or sits off its spot, and prompts still work on every module.
 
+
+## Endeavor: the field kit screen (2026-12-11, UI rework round 1)
+The pack, crafting, attributes and loadout are now one full-screen screen with tabs, in a darker military look
+(olive-black panels, brass accent). The world behind it dims and blurs. Item pictures are the real models: guns
+show the same gun you hold, built from its parts with its sight and muzzle.
+- [ ] Press Tab: the screen fills the view on the PACK tab. Your worn gear is on the left, the pack grid in the middle, and the ground, an open container or the vault on the right, with an item card under it.
+- [ ] Point at an item in the pack: the card on the right shows a large picture, its name and its details.
+- [ ] Right-click an item: a small menu shows what it can do (Use, Equip, Wear, Load next, Drop, Drop one, Store at the vault). Each choice works.
+- [ ] Drag a weapon or armour piece from the pack onto the matching worn slot on the left: you wear it or hold it.
+- [ ] Drag something from a worn slot into the pack: you take it off.
+- [ ] Drag an item onto GROUND on the right: it drops. Letting go anywhere else keeps it in the pack (no more accidental drops).
+- [ ] Open a crate (X): the screen opens and the crate's grid is on the right. Drag or right-click Take to loot it.
+- [ ] At your hideout with a vault: the VAULT tab on the right holds the vault grid; drag between it and the pack.
+- [ ] Press Tab again, or Close: the screen goes and the world is clear.
+- [ ] J or L opens the BODY tab (attributes and the loadout, skills). The CRAFT tab lists every recipe with what you have and what it needs, and Craft works.
+- [ ] The other panels (O hideout, N app, the computer) use the new colours. They become tabs in a later round.

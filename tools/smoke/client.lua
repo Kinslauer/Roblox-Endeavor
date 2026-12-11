@@ -808,5 +808,59 @@ do
 		check("impacts: no errors", #M.errors == 0)
 	end
 end
+-- the field kit screen (owner, 2026-12-11: the inventory, UI and menus reworked; the pack first)
+do
+	local ScreenC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Screen)
+	local RS = game_:GetService("ReplicatedStorage")
+	local Remotes = RS.Remotes
+	local sent = {}
+	local function spy(name)
+		Remotes[name].OnServerEvent:Connect(function(_, ...) table.insert(sent, { name, ... }) end)
+	end
+	for _, n in { "EquipItem", "Unequip", "DropItem", "UseItem", "Craft", "VaultPut", "ContainerTake" } do
+		spy(n)
+	end
+	check("screen: built, closed until asked", ScreenC.Root ~= nil and ScreenC.Root.Visible == false and ScreenC.Elements.Card ~= nil)
+	Remotes.InventoryChanged.OnClientEvent:Fire({ Medkit = 2, Scrap = 3, Cloth = 4 }, "Fists", {}, {}, { W = 6, H = 4, Pack = "", Weight = 2.4, Carry = 15,
+		Items = { { Id = "Medkit", X = 1, Y = 1, Rot = false, Count = 2 }, { Id = "Scrap", X = 2, Y = 1, Rot = false, Count = 3 }, { Id = "Cloth", X = 3, Y = 1, Rot = false, Count = 4 } } })
+	ScreenC.Toggle("Pack")
+	check("screen: Tab opens the pack tab, full screen", ScreenC.IsOpen() and ScreenC.Tab == "Pack" and ScreenC.Root.Size.X.Scale == 1 and ScreenC.Root.Size.Y.Scale == 1)
+	check("screen: the load reads from the pack", ScreenC.Elements.Weight.Text:find("2.4 / 15", 1, true) ~= nil)
+	local choices = ScreenC.Choices({ Id = "Medkit", Count = 2 }, 1, "pack", { vault = true })
+	local names = {}
+	for _, c in choices do names[c.text] = c end
+	check("screen: a medkit's menu offers use, store, drop and drop one", names.Use ~= nil and names.Store ~= nil and names.Drop ~= nil and names["Drop one"] ~= nil)
+	names.Use.fn()
+	names["Drop one"].fn()
+	local gotUse, gotDrop = false, false
+	for _, e in sent do
+		if e[1] == "UseItem" and e[2] == "Medkit" then gotUse = true end
+		if e[1] == "DropItem" and e[2] == 1 and e[3] == 1 then gotDrop = true end
+	end
+	check("screen: menu choices tell the server", gotUse and gotDrop)
+	local take = ScreenC.Choices({ Id = "Scrap", Count = 3 }, 2, "container", { key = "C1" })
+	check("screen: a container's item can only be taken", #take == 1 and take[1].text == "Take")
+	local vault = ScreenC.Choices({ Id = "Scrap", Count = 3 }, 2, "vault", {})
+	check("screen: a vault stack takes one or all", #vault == 2)
+	local weapons = M.mockEnv.__require(RS.Shared.Weapons)
+	local someGun
+	for id, def in weapons.Defs do
+		if weapons.IsGun(def) then someGun = id break end
+	end
+	check("screen: guns fit the hand and the carried mount, not a head slot", someGun ~= nil and ScreenC.Fits("Weapon", someGun) and ScreenC.Fits("Second", someGun) and not ScreenC.Fits("Head", someGun))
+	ScreenC.Show({ Id = "Medkit", Count = 2 })
+	check("screen: the card names the item", ScreenC.Elements.Card.name.Text == "MEDKIT")
+	ScreenC.Toggle("Craft")
+	local rows = 0
+	for _, c in ScreenC.Elements.CraftList:GetChildren() do
+		if c:IsA("Frame") then rows += 1 end
+	end
+	check("screen: J/L and Craft switch tabs; crafting lists the recipes", ScreenC.Tab == "Craft" and ScreenC.IsOpen() and rows > 0)
+	ScreenC.Toggle("Body")
+	check("screen: the body tab holds the attributes and the loadout", ScreenC.Tab == "Body" and #ScreenC.Elements.BodyLeft:GetChildren() > 0 and #ScreenC.Elements.BodyRight:GetChildren() > 0)
+	ScreenC.Toggle("Body")
+	check("screen: the same key closes it", not ScreenC.IsOpen())
+	check("screen: no errors", #M.errors == 0)
+end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

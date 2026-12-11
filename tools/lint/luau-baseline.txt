@@ -14,16 +14,15 @@ src/client/Handling.lua | TypeError: Key 'SetFirstPerson' not found in table 'op
 src/client/Limbs.lua | TypeError: Key 'HumanoidRootPart' not found in external type 'Instance' | local at = if typeof(position) == "Vector3" then position else (model:FindFirstChild("HumanoidRootPart") and model.HumanoidRootPart.Position)
 src/client/Main.client.lua | FunctionUnused: Function 'armTo' is never used; prefix with '_' to silence | local function armTo(dirTorso)
 src/client/Main.client.lua | FunctionUnused: Function 'rotFromTo' is never used; prefix with '_' to silence | local function rotFromTo(a, b)
-src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 1356 | local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 2798 | local root = a:FindFirstChild("Head") or a:FindFirstChild("HumanoidRootPart")
-src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 2798 | local root = a:FindFirstChild("HumanoidRootPart")
+src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 1315 | local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 2786 | local root = a:FindFirstChild("Head") or a:FindFirstChild("HumanoidRootPart")
+src/client/Main.client.lua | LocalShadow: Variable 'root' shadows previous declaration at line 2786 | local root = a:FindFirstChild("HumanoidRootPart")
 src/client/Main.client.lua | LocalUnused: Variable 'FWD' is never used; prefix with '_' to silence | local FWD = Vector3.new(0, 0, -1)
 src/client/Main.client.lua | LocalUnused: Variable 'shoulderL' is never used; prefix with '_' to silence | local shoulderL = Vector3.new(-shoulderR.X, shoulderR.Y, shoulderR.Z)
 src/client/Main.client.lua | TypeError: Cannot add property 'Locker' to table 'Stealth' | Stealth.Locker = function(on)
 src/client/Main.client.lua | TypeError: Cannot add property 'Pack' to table 'Build' | BuildUI.Pack = lastInventory
 src/client/Main.client.lua | TypeError: Key 'apply' not found in table 'savedZoom' | if savedZoom.apply then
 src/client/Main.client.lua | TypeError: Key 'apply' not found in table 'savedZoom' | task.defer(savedZoom.apply) -- back over the shoulder
-src/client/Main.client.lua | TypeError: Key 'hidePanel' not found in table 'late' | elseif source == "pack" and hideout and hideout.VaultGrid and late.hidePanel and late.hidePanel.Visible then
 src/client/Movement.lua | ImplicitReturn: Function 'jump' can implicitly return no values even though there's an explicit return at line 229; add explicit return to silence | self.hum:ChangeState(Enum.HumanoidStateType.Jumping)
 src/client/Movement.lua | TypeError: Type "Jump" | "None" cannot be compared with "Roll" | if self.action == "Roll" then
 src/client/Movement.lua | TypeError: Type "Jump" | "None" cannot be compared with "Step" | if self.action == "Step" then

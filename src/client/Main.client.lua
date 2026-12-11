@@ -224,8 +224,27 @@ local function refreshBackdrop()
 	Kit.tween(backdrop, 0.18, { BackgroundTransparency = if on then 0.5 else 1 })
 	Kit.tween(blur, 0.18, { Size = if on then 10 else 0 })
 end
-panel = function(size, position, title, plain)
+local chromes = {}
+-- The field kit screen takes old panels into its own frame: no chrome of their own, no dimming of their own.
+Kit.Embed = function(frame, parent)
+	dimmed[frame] = nil
+	local chrome = chromes[frame]
+	if chrome then
+		chromes[frame] = nil
+		chrome:Destroy()
+	end
+	frame.Parent = parent
+	frame.Position = UDim2.fromOffset(0, 0)
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.Visible = true
+	refreshBackdrop()
+end
+-- bare: no chrome at all (the field kit screen draws its own), but it still dims the world.
+panel = function(size, position, title, plain, bare)
 	local chrome = Kit.plate({ Name = "Chrome", Visible = false })
+	if bare then
+		chrome.Parent = nil
+	end
 	local head = label({ Size = UDim2.new(1, -24, 0, HEADER), Position = UDim2.fromOffset(12, 0), Text = Kit.spaced(title or "", 1), Font = UI.Title, TextSize = 11,
 		TextColor3 = UI.Accent, TextXAlignment = Enum.TextXAlignment.Left, Parent = chrome })
 	head.Name = "Title"
@@ -238,7 +257,13 @@ panel = function(size, position, title, plain)
 	})
 	make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, frame)
 	make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, frame)
+	if not bare then
+		chromes[frame] = chrome
+	end
 	local function follow()
+		if chromes[frame] ~= chrome then
+			return -- bare, or taken into the field kit screen
+		end
 		local at, extent, origin = frame.AbsolutePosition, frame.AbsoluteSize, gui.AbsolutePosition
 		if typeof(at) == "Vector2" and typeof(extent) == "Vector2" and typeof(origin) == "Vector2" then
 			local k = Kit.Scale() -- real pixels back to the scaled layer's own units
@@ -255,9 +280,11 @@ panel = function(size, position, title, plain)
 		dimmed[frame] = true
 	end
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
-		chrome.Visible = frame.Visible
-		follow()
-		if not plain then
+		if chromes[frame] then
+			chrome.Visible = frame.Visible
+			follow()
+		end
+		if dimmed[frame] then
 			refreshBackdrop()
 		end
 	end)
@@ -375,45 +402,21 @@ local lastInventory, lastEquipped, lastArmor, lastCyber = {}, "Fists", {}, {}
 local lastCondition, lastUpgrades = {}, {}
 
 local lastGrid = { W = 5, H = 3, Items = {}, Pack = "", Weight = 0, Carry = 15 }
-local CELL = 34
+local CELL = 42
 local TYPE_COLORS = {
-	Chip = Color3.fromRGB(28, 80, 92), Data = Color3.fromRGB(40, 70, 110),
-	Material = Color3.fromRGB(46, 52, 62), Consumable = Color3.fromRGB(36, 74, 58), Ammo = Color3.fromRGB(30, 66, 86),
-	Weapon = Color3.fromRGB(92, 58, 40), Armor = Color3.fromRGB(46, 54, 96), Cybernetic = Color3.fromRGB(80, 44, 100), Pack = Color3.fromRGB(78, 66, 40),
+	-- muted field colours (the darker military look): a type reads from a faint tint, the picture does the rest
+	Chip = Color3.fromRGB(38, 50, 48), Data = Color3.fromRGB(40, 46, 52),
+	Material = Color3.fromRGB(40, 41, 36), Consumable = Color3.fromRGB(42, 52, 36), Ammo = Color3.fromRGB(52, 48, 32),
+	Weapon = Color3.fromRGB(54, 44, 34), Armor = Color3.fromRGB(44, 48, 40), Cybernetic = Color3.fromRGB(46, 42, 50), Pack = Color3.fromRGB(56, 50, 36),
 }
 local gridHolder = make("Frame", { Size = UDim2.new(1, -8, 0, 10), BackgroundTransparency = 1, LayoutOrder = 1 }, invPanel)
-local gridFrame = make("Frame", { Position = UDim2.fromOffset(4, 0), BackgroundColor3 = Color3.fromRGB(38, 44, 54), BorderSizePixel = 0 }, gridHolder)
+local gridFrame = make("Frame", { Position = UDim2.fromOffset(4, 0), BackgroundColor3 = Color3.fromRGB(44, 46, 38), BorderSizePixel = 0 }, gridHolder)
 local selected -- index of the stack whose actions are shown
 local drag -- { index, rot, ghost, startPos, moved }
-local iconFolder = ReplicatedStorage:FindFirstChild("Icons")
 -- A 3D icon of the item in a ViewportFrame; stacks show up to three copies fanned out. nil if no model yet.
 local function itemIcon(parent, itemId, count)
-	iconFolder = iconFolder or ReplicatedStorage:FindFirstChild("Icons")
-	local template = iconFolder and iconFolder:FindFirstChild(itemId)
-	if not template then
-		return nil
-	end
-	local view = make("ViewportFrame", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Ambient = Color3.fromRGB(160, 160, 180), LightColor = Color3.fromRGB(255, 245, 230), LightDirection = Vector3.new(-1, -2, -1) }, parent)
-	local world = Instance.new("WorldModel")
-	world.Parent = view
-	local copies = if count >= 10 then 3 elseif count >= 2 then 2 else 1
-	local size
-	for i = 1, copies do
-		local model = template:Clone()
-		model:PivotTo(CFrame.Angles(0, math.rad(-30), 0))
-		local cf, bbox = model:GetBoundingBox()
-		size = size or bbox
-		local offset = Vector3.new((i - 1) * bbox.X * 0.25, (i - 1) * bbox.Y * 0.12, -(i - 1) * bbox.Z * 0.3)
-		model:PivotTo(model:GetPivot() + (offset - cf.Position)) -- bounding-box centre on the offset
-		model.Parent = world
-	end
-	local camera = Instance.new("Camera")
-	local radius = math.max(size.X, size.Y, size.Z) * (0.9 + 0.15 * copies)
-	camera.CFrame = CFrame.lookAt(Vector3.new(radius * 0.9, radius * 0.8, radius * 1.2), Vector3.new(size.X * 0.1 * (copies - 1), size.Y * 0.05, 0))
-	camera.FieldOfView = 45
-	camera.Parent = view
-	view.CurrentCamera = camera
-	return view
+	-- the field kit screen draws the real model side on (Screen.Icon); nil if no model yet
+	return require(script.Parent:WaitForChild("Screen")).Icon(parent, itemId, count)
 end
 local short = function(name)
 	local words = name:split(" ")
@@ -444,7 +447,7 @@ local vaultGridFrame -- the hideout panel's vault grid, when open
 local containerGridFrame -- the open loot container's grid, when open
 local container -- { key, grid, label }
 local lastClick = { index = nil, source = nil, t = 0 }
-local late = {} -- panels built further down that code above them reads (hidePanel); keeps Main under 200 top-level locals
+local late: { [string]: any } = {} -- panels built further down that code above them reads (hidePanel); keeps Main under 200 top-level locals
 local renderContainer -- defined with the container panel below
 local marketPanel, renderMarket -- defined with the market panel below
 local terminalPanel, renderTerminal -- the hideout computer
@@ -544,7 +547,7 @@ local function drawGridInto(gridF, grid, source, holder)
 	for y = 0, H - 1 do
 		reg.cells[y + 1] = {}
 		for x = 0, W - 1 do
-			reg.cells[y + 1][x + 1] = make("Frame", { Size = UDim2.fromOffset(CELL - 2, CELL - 2), Position = UDim2.fromOffset(x * CELL + 1, y * CELL + 1), BackgroundColor3 = if source == "vault" then Color3.fromRGB(20, 18, 26) else Color3.fromRGB(13, 16, 21), BorderSizePixel = 0 }, gridF)
+			reg.cells[y + 1][x + 1] = make("Frame", { Size = UDim2.fromOffset(CELL - 2, CELL - 2), Position = UDim2.fromOffset(x * CELL + 1, y * CELL + 1), BackgroundColor3 = if source == "vault" then Color3.fromRGB(20, 21, 17) else Color3.fromRGB(15, 16, 13), BorderSizePixel = 0 }, gridF)
 		end
 	end
 	for index, item in grid.Items do
@@ -559,7 +562,7 @@ local function drawGridInto(gridF, grid, source, holder)
 		local cond = lastCondition[item.Id]
 		local frame = make("TextButton", {
 			Size = UDim2.fromOffset(w * CELL - 4, h * CELL - 4), Position = UDim2.fromOffset((item.X - 1) * CELL + 2, (item.Y - 1) * CELL + 2),
-			BackgroundColor3 = TYPE_COLORS[def and def.Type] or Color3.fromRGB(90, 90, 90), BorderSizePixel = (source == "pack" and selected == index) and 2 or 0, BorderColor3 = UI.Accent,
+			BackgroundColor3 = TYPE_COLORS[def and def.Type] or Color3.fromRGB(90, 90, 90), BorderSizePixel = (source == "pack" and selected == index) and 1 or 0, BorderColor3 = UI.Accent,
 			Text = "", AutoButtonColor = false,
 		}, gridF)
 		if not itemIcon(frame, item.Id, item.Count) then
@@ -571,7 +574,12 @@ local function drawGridInto(gridF, grid, source, holder)
 			make("Frame", { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Color3.fromRGB(120, 255, 200), BorderSizePixel = 0 }, frame)
 		end
 		frame.MouseEnter:Connect(function()
-			if not drag then
+			if drag then
+				return
+			end
+			if late.screen and late.screen.IsOpen() then
+				late.screen.Show(item) -- the item card beside the grids says it all
+			else
 				tooltip.Text = describe(item)
 				tooltip.Visible = true
 			end
@@ -580,6 +588,11 @@ local function drawGridInto(gridF, grid, source, holder)
 			tooltip.Visible = false
 		end)
 		frame.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton2 and late.screen then
+				tooltip.Visible = false
+				late.screen.Menu(item, index, source, input.Position, { key = container and container.key, vault = hideout ~= nil and hideout.VaultGrid ~= nil })
+				return
+			end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 then
 				-- double-click: quick-move to the obvious other grid
 				if lastClick.index == index and lastClick.source == source and os.clock() - lastClick.t < 0.35 then
@@ -588,7 +601,7 @@ local function drawGridInto(gridF, grid, source, holder)
 						Remotes.ContainerTake:FireServer(container.key, index)
 					elseif source == "vault" then
 						Remotes.VaultTake:FireServer(item.Id, item.Count)
-					elseif source == "pack" and hideout and hideout.VaultGrid and late.hidePanel and late.hidePanel.Visible then
+					elseif source == "pack" and hideout and hideout.VaultGrid and late.screen and late.screen.SideShown == "Vault" then
 						Remotes.VaultPut:FireServer(item.Id, item.Count)
 					end
 					return
@@ -618,6 +631,9 @@ local function endDrag(input)
 			selected = if selected == d.index then nil else d.index
 			renderInventory()
 		end
+		if late.screen then
+			late.screen.Show(d.item)
+		end
 		return
 	end
 	local px, py, inPack = cellAt(gridFrame, input.Position)
@@ -631,8 +647,14 @@ local function endDrag(input)
 			Remotes.MoveItem:FireServer(d.index, px, py, d.rot)
 		elseif inVault then
 			Remotes.VaultPut:FireServer(item.Id, item.Count) -- into the vault: the server places it
-		else
-			Remotes.DropItem:FireServer(d.index)
+		elseif late.screen and late.screen.SlotAt(input.Position) then
+			-- onto a worn slot: wear it, take it in hand, fit it (the server says no if it does not fit)
+			local slot = late.screen.SlotAt(input.Position)
+			if late.screen.Fits(slot, item.Id) then
+				Remotes.EquipItem:FireServer(item.Id)
+			end
+		elseif late.screen == nil or late.screen.GroundAt(input.Position) then
+			Remotes.DropItem:FireServer(d.index) -- only the ground drops it: a miss elsewhere keeps it in the pack
 		end
 	elseif d.source == "container" then
 		if inPack and container then
@@ -705,82 +727,19 @@ renderInventory = function()
 	if lastGrid.Pack ~= "" then
 		table.insert(packButtons, { text = "Take off", color = Color3.fromRGB(120, 70, 70), fn = function() Remotes.Unequip:FireServer("Pack") end })
 	end
-	addRow(invPanel, ("%s  (%dx%d)  %s  -  drag to move, R rotates, drop outside to drop"):format(packName, lastGrid.W, lastGrid.H, wt), packButtons, if (lastGrid.Weight or 0) > (lastGrid.Carry or 0) then Color3.fromRGB(255, 150, 120) else nil)
+	addRow(invPanel, ("%s  (%dx%d)  %s  -  R rotates"):format(string.upper(packName), lastGrid.W, lastGrid.H, wt), packButtons, if (lastGrid.Weight or 0) > (lastGrid.Carry or 0) then Color3.fromRGB(255, 150, 120) else nil)
 	drawGridInto(gridFrame, lastGrid, "pack", gridHolder)
 	gridHolder.Parent = invPanel
-	local item = selected and lastGrid.Items[selected]
-	if item then
-		local id, def, buttons = item.Id, Items.Defs[item.Id], {}
-		if def.Type == "Consumable" then
-			table.insert(buttons, { text = if def.Throwable then "Throw" elseif def.Plantable then "Plant" else "Use", fn = function() Remotes.UseItem:FireServer(id, cameraDirection()) end })
-		elseif def.Type == "Ammo" and def.Caliber then
-			table.insert(buttons, { text = "Load", fn = function() Remotes.UseItem:FireServer(id) end }) -- this load goes in next
-		elseif def.Type == "Weapon" then
-			local held = lastEquipped == id
-			table.insert(buttons, { text = if held then "Unequip" else "Equip", color = if held then Color3.fromRGB(120, 70, 70) else nil, fn = function()
-				if held then Remotes.Unequip:FireServer("Weapon") else Remotes.EquipItem:FireServer(id) end
-			end })
-		elseif def.Type == "Cybernetic" then
-			-- ripped in or out at an Autonet only; arms and legs pick a side
-			if player:GetAttribute("AtAutonet") then
-				local slots = Cybernetics.SlotsFor(Cybernetics.Pieces[id])
-				local paired = #slots > 1
-				for _, slot in slots do
-					local short = if paired then " " .. string.sub(Cybernetics.Label[slot], 1, 1) else ""
-					if lastCyber[slot] == id then
-						table.insert(buttons, { text = "Rip out" .. short, color = Color3.fromRGB(120, 40, 40), fn = function() Remotes.Autonet:FireServer("Out", slot) end })
-					elseif Cybernetics.Fitted(lastCyber, id) < (lastInventory[id] or 0) then
-						table.insert(buttons, { text = "Rip in" .. short, color = Color3.fromRGB(150, 50, 50), fn = function() Remotes.Autonet:FireServer("In", id, slot) end })
-					end
-				end
-			end
-		elseif def.Type == "Armor" then
-			local worn = lastArmor[def.Slot] == id
-			table.insert(buttons, { text = if worn then "Remove" else "Wear", color = if worn then Color3.fromRGB(120, 70, 70) else nil, fn = function()
-				if worn then Remotes.Unequip:FireServer(def.Slot) else Remotes.EquipItem:FireServer(id) end
-			end })
-		elseif def.Type == "Pack" then
-			table.insert(buttons, { text = "Wear", fn = function() Remotes.EquipItem:FireServer(id) end })
-		end
-		table.insert(buttons, { text = "Drop", color = Color3.fromRGB(120, 70, 70), fn = function() Remotes.DropItem:FireServer(selected) end })
-		if item.Count > 1 then
-			table.insert(buttons, { text = "Drop 1", color = Color3.fromRGB(100, 70, 70), fn = function() Remotes.DropItem:FireServer(selected, 1) end })
-		end
-		local shape = Items.Shape(id)
-		local suffix = ("  %dx%d  %.1fkg each"):format(shape.Size[1], shape.Size[2], shape.Weight)
-		if def.Type == "Cybernetic" then
-			local where = {}
-			for _, slot in Cybernetics.Slots do
-				if lastCyber[slot] == id then
-					table.insert(where, string.lower(Cybernetics.Label[slot]))
-				end
-			end
-			suffix ..= if #where > 0 then "  in you (" .. table.concat(where, ", ") .. ")" elseif not player:GetAttribute("AtAutonet") then "  (ripped in at an Autonet)" else ""
-		end
-		if def.Type == "Weapon" or def.Type == "Armor" or def.Type == "Cybernetic" then
-			local cond, up = lastCondition[id] or 100, lastUpgrades[id] or 0
-			suffix ..= (" %d%%%s"):format(cond, if up > 0 then " +" .. up else "")
-			if cond <= 0 then
-				suffix ..= " BROKEN"
-			end
-		end
-		addRow(invPanel, ("%s x%d%s"):format(def.Name, item.Count, suffix), buttons, if (lastCondition[id] or 100) <= 25 then Color3.fromRGB(255, 150, 120) else nil)
-	else
-		addRow(invPanel, "Click an item for actions.", {})
-	end
-	addRow(invPanel, "-- Crafting --", {})
-	for recipeId, recipe in Items.Recipes do
-		local parts = {}
-		for id, n in recipe.Inputs do
-			table.insert(parts, ("%dx %s"):format(n, Items.Defs[id].Name))
-		end
-		addRow(invPanel, Items.Defs[recipe.Output].Name .. ": " .. table.concat(parts, ", "), { { text = "Craft", fn = function() Remotes.Craft:FireServer(recipeId) end } })
+	-- what an item does is on its right-click menu and the card beside the grids (Screen); crafting has its own tab
+	addRow(invPanel, "Right-click an item for what it can do. Drag it onto your body to wear it, onto the ground to drop it.", {}, UI.Dim)
+	if late.screen then
+		late.screen.Update()
 	end
 end
 player:GetAttributeChangedSignal("AtAutonet"):Connect(function()
 	renderInventory() -- the rip buttons appear at the table
-	if player:GetAttribute("AtAutonet") then
-		invPanel.Visible = true
+	if player:GetAttribute("AtAutonet") and late.screen then
+		late.screen.Open("Pack")
 	end
 end)
 Remotes.InventoryChanged.OnClientEvent:Connect(function(inv, equipped, armor, cyber, grid)
@@ -1939,6 +1898,20 @@ late.hidePanel = hidePanel
 
 -- Loot containers: searching a crate, stash or corpse opens its grid here; drag out or Take all.
 local containerPanel = panel(UDim2.fromOffset(280, 300), UDim2.new(0.5, -480, 0.5, -136), "Container")
+-- The field kit screen (client/Screen): one full-screen layer with tabs that takes in the pack, the container, the
+-- attributes and the loadout (owner, 2026-12-11: everything reworked, the pack first, one screen with tabs).
+late.screen = require(script.Parent:WaitForChild("Screen")).Init(panel(UDim2.fromScale(1, 1), UDim2.fromOffset(0, 0), nil, false, true), {
+	describe = describe,
+	cameraDirection = cameraDirection,
+	state = function()
+		return { Inventory = lastInventory, Equipped = lastEquipped, Armor = lastArmor, Cyber = lastCyber, Grid = lastGrid, Condition = lastCondition, Upgrades = lastUpgrades }
+	end,
+})
+late.screen.Host(invPanel, "Pack")
+late.screen.Host(containerPanel, "Side")
+late.screen.Host(statsPanel, "Attributes")
+late.screen.Host(loadoutPanel, "Loadout")
+containerPanel.Visible = false
 
 -- ===== Verdant Market (the Reach's trader; World "Market" / "MarketClose", Remotes.Buy) =====
 marketPanel = panel(UDim2.fromOffset(340, 360), UDim2.new(1, -360, 0.5, -166), "Market")
@@ -2040,7 +2013,10 @@ renderContainer = function()
 	drawGridInto(containerGridFrame, container.grid, "container", holder)
 	addRow(containerPanel, "Drag into your pack (Tab), or double-click.", {})
 	containerPanel.Visible = true
-	invPanel.Visible = true -- you need to see where it goes
+	if late.screen then
+		late.screen.Open("Pack") -- you need to see where it goes
+		late.screen.Side("Nearby")
+	end
 end
 
 -- F2: dev tools (only when Config.Dev.Enabled; the server refuses everything otherwise)
@@ -2084,6 +2060,23 @@ local function costText(cost)
 end
 local function renderHideout()
 	clear(hidePanel)
+	-- the vault grid lives on the field kit screen's Vault side, beside the pack
+	local page = late.screen and late.screen.VaultPage
+	if page then
+		for _, c in page:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		vaultGridFrame = nil
+		local vg = hideout and hideout.Site and hideout.Modules and hideout.Modules.Vault and hideout.VaultGrid
+		late.screen.VaultReady(vg ~= nil and vg ~= false)
+		if vg then
+			local holder = make("Frame", { Size = UDim2.new(1, -8, 0, vg.H * CELL + 4), BackgroundTransparency = 1 }, page)
+			vaultGridFrame = make("Frame", { Position = UDim2.fromOffset(4, 0), BackgroundColor3 = Color3.fromRGB(44, 46, 38), BorderSizePixel = 0 }, holder)
+			drawGridInto(vaultGridFrame, vg, "vault", holder)
+		end
+	end
 	if not hideout then
 		return
 	end
@@ -2136,12 +2129,7 @@ local function renderHideout()
 		end
 	end
 	if h.Modules and h.Modules.Vault then
-		addRow(hidePanel, ("-- VAULT --  %dx%d grid  (drag between your pack and the vault; R rotates)"):format(h.VaultGrid and h.VaultGrid.W or 0, h.VaultGrid and h.VaultGrid.H or 0), {})
-		if h.VaultGrid then
-			local holder = make("Frame", { Size = UDim2.new(1, -8, 0, h.VaultGrid.H * CELL + 4), BackgroundTransparency = 1 }, hidePanel)
-			vaultGridFrame = make("Frame", { Position = UDim2.fromOffset(4, 0), BackgroundColor3 = Color3.fromRGB(28, 22, 34), BorderSizePixel = 0 }, holder)
-			drawGridInto(vaultGridFrame, h.VaultGrid, "vault", holder)
-		end
+		addRow(hidePanel, ("-- VAULT --  %dx%d grid  (open the pack, Tab, and its Vault side to drag between them)"):format(h.VaultGrid and h.VaultGrid.W or 0, h.VaultGrid and h.VaultGrid.H or 0), {})
 		for id, count in h.Vault or {} do
 			local def = Items.Defs[id] or { Name = id }
 			local c, u = (h.VaultCondition or {})[id], (h.VaultUpgrades or {})[id]
@@ -3152,7 +3140,7 @@ if player.Character then
 end
 
 local SKILL_KEYS = { [Enum.KeyCode.R] = 1, [Enum.KeyCode.Y] = 2, [Enum.KeyCode.V] = 3 }
-local TOGGLES = { [Enum.KeyCode.J] = statsPanel, [Enum.KeyCode.Tab] = invPanel, [Enum.KeyCode.L] = loadoutPanel, [Enum.KeyCode.N] = app, [Enum.KeyCode.O] = hidePanel }
+local TOGGLES = { [Enum.KeyCode.J] = "Body", [Enum.KeyCode.Tab] = "Pack", [Enum.KeyCode.L] = "Body", [Enum.KeyCode.N] = app, [Enum.KeyCode.O] = hidePanel } -- strings are tabs of the field kit screen
 
 local AIM, MENUS, menuOpen, aimActive, applyAim, toggleAim
 do
@@ -3163,7 +3151,7 @@ do
 AIM = Config.Aim
 local GameSettings = UserSettings():GetService("UserGameSettings")
 local aimOn = AIM.DefaultOn
-MENUS = { statsPanel, invPanel, loadoutPanel, app, hidePanel, containerPanel, marketPanel, terminalPanel, devPanel, deathScreen }
+MENUS = { late.screen.Root, app, hidePanel, marketPanel, terminalPanel, devPanel, deathScreen }
 menuOpen = function()
 	for _, m in MENUS do
 		if m.Visible then
@@ -3323,8 +3311,8 @@ local function implantArt(itemId)
 	if a then
 		return a, true
 	end
-	iconFolder = iconFolder or ReplicatedStorage:FindFirstChild("Icons")
-	return iconFolder and iconFolder:FindFirstChild(itemId), false
+	local icons = ReplicatedStorage:FindFirstChild("Icons")
+	return icons and icons:FindFirstChild(itemId), false
 end
 -- which limb part (1 upper, 2 lower, 3 hand/foot) a generated model part belongs on, from its name
 local SEGMENTS = { upperarm = 1, forearm = 2, lowerarm = 2, hand = 3, thigh = 1, upperleg = 1, shin = 2, lowerleg = 2, foot = 3 }
@@ -3886,7 +3874,12 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	elseif SKILL_KEYS[key] then
 		Remotes.UseSkill:FireServer(SKILL_KEYS[key])
 	elseif TOGGLES[key] then
-		TOGGLES[key].Visible = not TOGGLES[key].Visible
+		local t = TOGGLES[key]
+		if type(t) == "string" then
+			late.screen.Toggle(t) -- a tab of the field kit screen; its own key again closes it
+		else
+			t.Visible = not t.Visible
+		end
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)

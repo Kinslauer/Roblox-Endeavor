@@ -1198,7 +1198,24 @@ Client tab screenshot, because Andy cannot read logs another way.
   keypad, conduit). Same footprints. Stills front_farmhouse/front_hall/front_base_before/after.png in round12/.
   Waxcloth and Car* belong to the train intro. Split with the street thread (2026-12-10): it reshapes gun
   geometry and keeps "<Group>_<Material>" names; this pass owns materials.
+- The field kit screen (owner, 2026-12-11: "i want the inventory/ UI and menus reworked next"; his card picks:
+  everything with the pack first, one screen with tabs, the pack full screen with gear on the body + pack + container,
+  a darker military look, crafting its own tab, 3D renders of the real models, right-click menu plus drag, dim and blur
+  the world, HUD kept minimal). `src/client/Screen.lua` (Init from Main into a `panel(.., bare)` layer, reached as
+  `late.screen`): tabs PACK (TAB) / CRAFT / BODY (J, L); PACK = Worn column (slots Weapon, Second, Head, Chest, Legs,
+  Rig, Belt, Cloak, Pack; drag a slot to the pack = take off; right-click = Put away / Swap / Take off), the pack
+  column (Main's invPanel hosted), the side (Nearby = Main's containerPanel or the GROUND drop zone; Vault = the vault
+  grid, drawn by renderHideout into `Screen.VaultPage`) and the item card (`Show`). `Screen.Choices(item, index,
+  source, ctx)` = the right-click menu by source pack/container/vault; `Fits(slot, id)`; `SlotAt`/`GroundAt`/
+  `PackAt`; `Host(frame, where)` takes Main's old panels through `Kit.Embed` (no chrome, no own dimming).
+  Main: TOGGLES values that are strings are tabs; MENUS holds `late.screen.Root`; endDrag from the pack drops only on
+  GROUND, a worn slot equips; CELL 42. `Screen.Icon` = the item's model side on (longest axis across, camera along
+  the thinnest, fitted to the frame); server/IconLibrary builds guns with `HeldWeapons.Assemble(Weapons.Held(id))`.
+  Theme (UI.lua Kit.Theme): olive-black panels, bone text, brass Accent, Oswald titles, Radius 1; LowLight keeps its
+  cyan. Not yet: hideout, computer, market and app as tabs; the HUD pass. Tests: "screen:" in client.lua.
 ## State (2026-11-13)
+- Endeavor v160+ UI round 1 (2026-12-11): the field kit screen (block above). Awaits Andy: docs/TESTING.md
+  "Endeavor: the field kit screen".
 - Endeavor v159 (2026-12-10; v158 the same without the collapsed buildings): melee round 6, wounds that show where
   each blow landed and stay on the corpse, blood on the blade until the hour. Awaits Andy: docs/TESTING.md
   "Endeavor: wounds and bloody blades".

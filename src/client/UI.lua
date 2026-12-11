@@ -1,22 +1,27 @@
 -- The interface kit: one look for every screen, shared by the client's modules (Main, Stealth, Intro).
 -- Flat near-black plates with a hairline edge and corner ticks, wide caps for titles, a condensed face for
--- text, mono for machine text and numbers. One accent (the conduit cyan), amber for warnings, red for harm.
+-- text, mono for machine text and numbers. One accent (brass; the darker military look, 2026-12-11), amber for warnings, red for harm.
 -- Nothing here explains anything: it only draws.
 local TweenService = game:GetService("TweenService")
 
 local Kit = {}
 
+-- The darker military look (owner, 2026-12-11, on the UI card: "Darker military"): olive-black plates, a worn
+-- stencil face for titles, bone text, one brass accent; amber warns, oxide red harms. LowLight keeps its own cyan.
 Kit.Theme = {
-	Panel = Color3.fromRGB(9, 11, 15), PanelAlt = Color3.fromRGB(17, 21, 28), Line = Color3.fromRGB(52, 60, 72),
-	Text = Color3.fromRGB(228, 232, 238), Dim = Color3.fromRGB(128, 138, 152), Faint = Color3.fromRGB(72, 80, 92),
-	Accent = Color3.fromRGB(0, 214, 255), Warn = Color3.fromRGB(255, 178, 56), Harm = Color3.fromRGB(235, 64, 58), Good = Color3.fromRGB(96, 226, 150),
-	Button = Color3.fromRGB(26, 32, 42),
-	Title = Enum.Font.Michroma, Body = Enum.Font.TitilliumWeb, Mono = Enum.Font.RobotoMono, Bold = Enum.Font.GothamBold,
-	PanelAlpha = 0.1, Radius = 3,
+	Panel = Color3.fromRGB(14, 15, 12), PanelAlt = Color3.fromRGB(27, 29, 23), Line = Color3.fromRGB(62, 66, 52),
+	Text = Color3.fromRGB(218, 212, 192), Dim = Color3.fromRGB(140, 136, 116), Faint = Color3.fromRGB(86, 86, 72),
+	Accent = Color3.fromRGB(198, 164, 88), Warn = Color3.fromRGB(222, 150, 52), Harm = Color3.fromRGB(190, 64, 48), Good = Color3.fromRGB(124, 162, 92),
+	Button = Color3.fromRGB(34, 36, 29),
+	Title = Enum.Font.Oswald, Body = Enum.Font.TitilliumWeb, Mono = Enum.Font.RobotoMono, Bold = Enum.Font.GothamBold,
+	PanelAlpha = 0.1, Radius = 1,
 }
 local UI = Kit.Theme
 
 local root -- the ScreenGui things parent to by default
+
+-- Set by Main: takes one of its old scrolling panels into the field kit screen (client/Screen) without its chrome.
+Kit.Embed = nil :: ((frame: any, parent: any) -> ())?
 
 -- One scale for the whole screen (owner, 2026-11-12: "either low resolution or too small to read"). Everything is
 -- drawn for a screen Kit.DesignHeight pixels tall and a UIScale grows it to the real one, so text is the same share
