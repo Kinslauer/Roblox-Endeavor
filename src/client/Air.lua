@@ -230,6 +230,10 @@ function Air.Start()
 			if name ~= current then
 				current = name
 				blend(name)
+			elseif name == "Station" or name == "Street" or name == "Clean" then
+				-- the server's Lighting can arrive after the client set its own sky (the train ride ran its first
+				-- seconds in a daylight car): set it again; writing the same values changes nothing
+				holdSky(name)
 			end
 		end)
 		if not ok and not warned then

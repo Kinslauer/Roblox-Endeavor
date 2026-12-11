@@ -17,10 +17,10 @@ local RunService = game:GetService("RunService")
 local Cloth = {}
 
 Cloth.Tuning = {
-	Gravity = 0.45, -- share of workspace.Gravity (160 here is a game-feel gravity, too fast for cloth)
-	Damping = 0.97, -- velocity kept per step
+	Gravity = 0.55, -- share of workspace.Gravity (160 here is a game-feel gravity, too fast for cloth)
+	Damping = 0.92, -- velocity kept per step (heavy wool: it settles, it does not flap)
 	Iterations = 4,
-	Shape = 2.5, -- per second: how fast a particle drifts back toward the draped shape
+	Shape = 7, -- per second: how fast a particle drifts back toward the draped shape (it hangs as it was draped)
 	Margin = 0.14, -- studs of cloth thickness kept off every box
 	Stretch = 1.05, -- round a row the cloth may stretch this much ...
 	Squash = 0.3, -- ... and bunch down to this share of its rest length
@@ -30,13 +30,27 @@ Cloth.Tuning = {
 	WorldEvery = 0.5, -- seconds between those searches
 }
 
+-- A skinned body's mesh pieces are not boxes the cloth can lie on: a MeshPart's box is its whole bounds (the coat's
+-- box takes in the arms and the skirt), so the cloak was pushed out into a tent and swung about (Andy, 2026-12-10:
+-- "the cloak billows unrealistically and clips"). The body is its proxy limbs, which are boxes of the real limbs.
+local function inSkin(p, model)
+	local a = p.Parent
+	while a and a ~= model do
+		if a:IsA("Model") and (a.Name == "Skin" or a.Name:sub(1, 6) == "Layer_") then
+			return true
+		end
+		a = a.Parent
+	end
+	return false
+end
+
 local function boxesOf(model, into, skip)
 	if not model or not model.Parent then
 		return
 	end
 	local list = model:IsA("BasePart") and { model } or model:GetDescendants()
 	for _, p in list do
-		if p:IsA("BasePart") and not skip[p] and p.Name ~= "HumanoidRootPart" then
+		if p:IsA("BasePart") and not skip[p] and p.Name ~= "HumanoidRootPart" and not inSkin(p, model) then
 			table.insert(into, p)
 		end
 	end

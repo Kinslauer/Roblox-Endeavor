@@ -273,6 +273,9 @@ local function play(car, seatCF, carCF)
 		return
 	end
 	local cam = workspace.CurrentCamera
+	if setFirstPerson then
+		setFirstPerson(false) -- the ride is seen from outside the body
+	end
 	if hud then
 		hud.Enabled = false
 	end
@@ -396,7 +399,8 @@ local function play(car, seatCF, carCF)
 					local kind = if name == "HeldWeapon" then "Held"
 						elseif name == "StowedWeapon" or name == "KitWorn" or name:match("^Worn_") then "Kit"
 						elseif child == cloak or child == holster or child == back or child == gunCopy then "Prop"
-						else nil
+						else "Body" -- the body itself: always drawn (a first-person view left on from before the ride,
+						-- or Roblox's own close-camera fade, hid it: Andy, 2026-12-10, "the model is invisible")
 					if kind then
 						for _, d in child:GetDescendants() do
 							if d:IsA("BasePart") then
@@ -409,7 +413,7 @@ local function play(car, seatCF, carCF)
 			for _, e in keep.List do
 				local part, kind = e[1], e[2]
 				if part.Parent then
-					part.LocalTransparencyModifier = if kind == "Prop" or keep[kind] then 0 else 1
+					part.LocalTransparencyModifier = if kind == "Prop" or kind == "Body" or keep[kind] then 0 else 1
 				end
 			end
 		end)
