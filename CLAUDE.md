@@ -1096,6 +1096,15 @@ Client tab screenshot, because Andy cannot read logs another way.
   The tunnel: the walls' trailing end is placed from the distance still to travel (`TUNNEL.Remaining`) and stops at
   TUNNEL.StopZ behind the car, so Subway's real platform slides into the windows; lamps past the end go dark.
   Stills /mnt/project-files/realistic-pass/intro-round4/. preview.py now makes its own camera and light.
+  Round 5 (Andy, 2026-12-11: "the model is invisible ... a rifle and pistol in the same single hand ... the cloak
+  billows unrealistically and clips instead of being like a hood and cloak", with a long dark hooded cloak picture):
+  Intro.play turns first person off (Main's first-person render step hid the whole body but the forearms, so only
+  the stowed Carbine and pistol showed); IntroKeep draws every body part ("Body"). Cloth.lua no longer collides with
+  parts inside the "Skin"/"Layer_*" models (a MeshPart's box is its whole bounds, so the coat's box pushed the cloth
+  out into a tent): only proxy limbs and kit parts; Damping 0.92, Shape 7, Gravity 0.55. train.py `cloak_mesh`
+  (CLOAK = True): shoulder cape into a long tube to the shins, open down the front from ring 10, same rows and bone
+  grid -> Assets.Intro.Cloak 114138415245049. client/Air re-holds the Station/Street/Clean sky every check (the
+  server's Lighting could arrive after it). Stills /mnt/project-files/realistic-pass/intro-round5/.
 - Real lighting and scanned materials (realistic pass round 8; owner, 2026-12-10, of an Unreal 5.8 build made from
   the same street prompt: "start that", i.e. Unreal-quality textures, models, animation and Roblox lighting pushed as
   far as it goes). Found: neither project file set Lighting, so the live places ran Roblox's class defaults

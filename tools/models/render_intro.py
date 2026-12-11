@@ -249,3 +249,13 @@ if __name__ == "__main__":
         bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 9.0, 0))
         studio(None, (-4.5, 1.5, 4.6), (0, 9.0, 3.0), lens=35, energy=(900, 300, 700))
         render("cloak")
+    if "cloak2" in SHOTS:
+        # The other side of the rider.
+        reset()
+        objs = rider_at(False)
+        pbr_swap([o for o in bpy.data.objects if o.type == "MESH"])
+        darken_head(objs)
+        setup((900, 1100))
+        bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 9.0, 0))
+        studio(None, (4.0, 16.5, 4.6), (0, 9.0, 3.0), lens=35, energy=(900, 300, 700))
+        render("cloak2")

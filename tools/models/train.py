@@ -597,6 +597,39 @@ def poncho_mesh(seg=64, rings=26, r_neck=0.6, r_out=3.9):
             bm.faces.new((grid[k][i], grid[k][j], grid[k + 1][j], grid[k + 1][i]))
     return bm, seg
 
+CLOAK = True   # 2026-12-10, Andy (with a picture of a long hooded cloak): "the cloak billows unrealistically and clips
+               # instead of being like a hood and cloak". The wide circular poncho became a long cloak: it falls
+               # from the shoulders to the shins, closed at the chest, open down the front below it.
+
+def cloak_mesh(seg=64, rings=26):
+    """The cloak laid close to how it hangs (neck ring at the origin, -Y = front): a shoulder cape for the first
+    rings, then a long tube that flares a little to the hem. Faces are left out down the front from ring OPEN,
+    so it parts there; every vertex stays (vertex k*seg + i = ring k, segment i)."""
+    OPEN, SHOULDER, DROP = 10, 5, 4.25
+    bm = bmesh.new()
+    grid = []
+    for k in range(rings + 1):
+        if k <= SHOULDER:
+            u = k / SHOULDER
+            rx, ry, z = 0.48 + 0.56 * math.sin(u * math.pi / 2), 0.42 + 0.22 * u, -0.38 * u * u
+        else:
+            u = (k - SHOULDER) / (rings - SHOULDER)
+            rx, ry, z = 1.04 + 0.22 * u, 0.64 + 0.26 * u, -0.38 - (DROP - 0.38) * u
+        row = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            back = 1.0 if math.sin(a) >= 0 else 0.0
+            row.append(bm.verts.new((rx * math.cos(a), ry * math.sin(a), z + 0.08 * back * (k / rings))))
+        grid.append(row)
+    front = {seg * 3 // 4 - 1, seg * 3 // 4}   # the two segments either side of straight ahead
+    for k in range(rings):
+        for i in range(seg):
+            if k >= OPEN and i in front:
+                continue
+            j = (i + 1) % seg
+            bm.faces.new((grid[k][i], grid[k][j], grid[k + 1][j], grid[k + 1][i]))
+    return bm, seg
+
 def drape(seated):
     """Builds the rider and drops the poncho onto it with Blender's cloth solver; returns the cloth object
     expressed in the upper torso's frame (the game welds the cloak there), plus the hood."""
@@ -613,13 +646,16 @@ def drape(seated):
         o.modifiers.new("Collision", "COLLISION")
         o.collision.thickness_outer = 0.06
         o.collision.cloth_friction = 8.0
-    bm, seg = poncho_mesh(r_neck=0.46, r_out=3.6) if REAL else poncho_mesh()
     neck = ut @ Vector((0, 0, 0.78 if REAL else 0.75))
     me = bpy.data.meshes.new("Poncho")
-    # lay it as a cone over the shoulders so it starts close to its rest shape
-    for v in bm.verts:
-        r = math.hypot(v.co.x, v.co.y)
-        v.co.z = -max(0.0, r - 0.6) * 0.9
+    if CLOAK and REAL:
+        bm, seg = cloak_mesh()
+    else:
+        bm, seg = poncho_mesh(r_neck=0.46, r_out=3.6) if REAL else poncho_mesh()
+        # lay it as a cone over the shoulders so it starts close to its rest shape
+        for v in bm.verts:
+            r = math.hypot(v.co.x, v.co.y)
+            v.co.z = -max(0.0, r - 0.6) * 0.9
     bmesh.ops.transform(bm, matrix=Matrix.Translation(neck + Vector((0, 0, 0.12))) @ ut.to_3x3().to_4x4(), verts=bm.verts)
     bm.to_mesh(me)
     bm.free()

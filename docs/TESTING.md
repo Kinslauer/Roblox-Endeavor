@@ -1372,6 +1372,16 @@ remade without blotches, and the shots of the ride flow into each other. Quick t
 - [ ] In the station no "Raiders have found you" message and no raiders from the city; no white flash from the city's reset.
 - [ ] Leave the station by the lift: the city has its normal sky and light again.
 
+## Endeavor: the body after the cloak, the rifle on the back, a long hooded cloak (2026-12-11, intro round 5, Endeavor v168)
+Your clips: the body vanished when the cloak came off (first person was still on from before the ride, so only the
+guns showed and both looked held in one hand), and the cloak billowed and clipped. Quick test: F2, Train intro,
+Replay. Also try it after playing in first person.
+- [ ] The ride is always seen from outside the body, even if you were in first person before it.
+- [ ] When the cloak comes off, the whole body is there: coat, hood, legs. Nothing floats.
+- [ ] The rifle hangs on the back. Only the pistol comes out of the hip holster into the hand.
+- [ ] The cloak is long and dark, to the shins, open down the front, with a deep hood. It hangs and sways a little; it does not balloon out or sink into the body.
+- [ ] Seated on the bench, the cloak lies over the lap and the bench and does not stick through the legs.
+- [ ] The car stays dark and underground for the whole ride; no flash of a day sky at the start.
 ## Endeavor: the draw from the hip holster, a cleaner car, the platform slides in (2026-12-10, intro round 4, Endeavor v153)
 Your answers: the draw and the slide rack felt the most disconnected, the car should be cleaner and newer, and the
 platform should slide into the windows as the train stops. Quick test: F2, Train intro, Replay.
