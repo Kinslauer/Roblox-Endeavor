@@ -860,6 +860,26 @@ do
 	check("screen: the body tab holds the attributes and the loadout", ScreenC.Tab == "Body" and #ScreenC.Elements.BodyLeft:GetChildren() > 0 and #ScreenC.Elements.BodyRight:GetChildren() > 0)
 	ScreenC.Toggle("Body")
 	check("screen: the same key closes it", not ScreenC.IsOpen())
+	-- round 2: the hideout, the recruit app, the computer and the market are tabs of the same screen
+	local World = RS.Remotes.World
+	local tabs = {}
+	for _, t in ScreenC.Tabs do tabs[t] = true end
+	check("screen: the hideout, recruit, computer and market are tabs", tabs.Hideout and tabs.Recruit and tabs.Computer and tabs.Market)
+	local strip = ScreenC.Root:FindFirstChild("Strip")
+	local function tabShown(name)
+		local b = strip and strip:FindFirstChild("Tab" .. name)
+		return b ~= nil and b.Visible == true
+	end
+	check("screen: the computer's tab is hidden away from the computer", not tabShown("Computer") and tabShown("Hideout"))
+	World.OnClientEvent:Fire("Terminal", { Credits = 5, Completed = 0, Apps = {}, Locked = {}, Contracts = {}, House = {}, Market = {}, Archive = {} })
+	check("screen: at the computer the screen opens on its tab", ScreenC.IsOpen() and ScreenC.Tab == "Computer" and tabShown("Computer"))
+	ScreenC.Toggle("Pack")
+	World.OnClientEvent:Fire("Terminal", { Credits = 6, Completed = 0, Apps = {}, Locked = {}, Contracts = {}, House = {}, Market = {}, Archive = {} })
+	check("screen: a later push from the computer does not pull you off the pack", ScreenC.Tab == "Pack")
+	World.OnClientEvent:Fire("TerminalClose")
+	check("screen: logging out hides the computer's tab", not tabShown("Computer"))
+	ScreenC.Close()
+	check("screen: round 2 no errors", #M.errors == 0)
 	check("screen: no errors", #M.errors == 0)
 end
 print("errors:", #M.errors)

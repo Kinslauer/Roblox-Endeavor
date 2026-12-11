@@ -1212,7 +1212,11 @@ Client tab screenshot, because Andy cannot read logs another way.
   GROUND, a worn slot equips; CELL 42. `Screen.Icon` = the item's model side on (longest axis across, camera along
   the thinnest, fitted to the frame); server/IconLibrary builds guns with `HeldWeapons.Assemble(Weapons.Held(id))`.
   Theme (UI.lua Kit.Theme): olive-black panels, bone text, brass Accent, Oswald titles, Radius 1; LowLight keeps its
-  cyan. Not yet: hideout, computer, market and app as tabs; the HUD pass. Tests: "screen:" in client.lua.
+  cyan. Round 2: `Screen.AddTab(name, key, frame, hidden)` hosts hidePanel (Hideout, O), app (Recruit, N),
+  terminalPanel (Computer) and marketPanel (Market); the last two are hidden tabs (`Screen.ShowTab`) shown from the
+  World "Terminal"/"Market" push (the first push opens the screen there: `late.atComputer` / `late.atMarket`) to
+  "TerminalClose"/"MarketClose". MENUS = { late.screen.Root, devPanel, deathScreen }. Not yet: the HUD pass.
+  Tests: "screen:" in client.lua.
 ## State (2026-11-13)
 - Endeavor v169 (2026-12-11): UI round 1, the field kit screen (block above). Real server: start 8.3s, 0 warnings, 44
   item pictures, the four long guns assembled from parts. Awaits Andy: docs/TESTING.md

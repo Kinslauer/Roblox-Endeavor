@@ -1494,14 +1494,24 @@ Remotes.World.OnClientEvent:Connect(function(kind, a, b, c, d, e)
 		renderContainer()
 	elseif kind == "Market" and type(a) == "table" then
 		renderMarket(a)
-		marketPanel.Visible = true
+		late.screen.ShowTab("Market", true)
+		if not late.atMarket then -- the first push opens the screen there; later ones (after a buy) only redraw
+			late.atMarket = true
+			late.screen.Open("Market")
+		end
 	elseif kind == "MarketClose" then
-		marketPanel.Visible = false
+		late.atMarket = nil
+		late.screen.ShowTab("Market", false)
 	elseif kind == "Terminal" and type(a) == "table" then
 		renderTerminal(a)
-		terminalPanel.Visible = true
+		late.screen.ShowTab("Computer", true)
+		if not late.atComputer then
+			late.atComputer = true
+			late.screen.Open("Computer")
+		end
 	elseif kind == "TerminalClose" then
-		terminalPanel.Visible = false
+		late.atComputer = nil
+		late.screen.ShowTab("Computer", false)
 	elseif kind == "Marker" and typeof(a) == "string" then
 		setMarker(a, b, c, d, e)
 	elseif kind == "MarkerClear" and typeof(a) == "string" then
@@ -1887,7 +1897,7 @@ end
 Remotes.RecruitApp.OnClientEvent:Connect(function(snap, open)
 	snapshot = snap
 	if open then
-		app.Visible = true
+		late.screen.Open("Recruit")
 	end
 	renderApp()
 end)
@@ -1926,11 +1936,19 @@ renderMarket = function(m)
 	if (m.Tags or 0) > 0 then
 		addRow(marketPanel, ("Stack tags x%d - %d cr each"):format(m.Tags, m.TagPrice or 0), { { text = "Sell", color = Color3.fromRGB(110, 90, 50), fn = function() Remotes.Buy:FireServer("SellTags") end } })
 	end
-	addRow(marketPanel, "", { { text = "Close", color = Color3.fromRGB(90, 50, 50), fn = function() marketPanel.Visible = false end } })
+	addRow(marketPanel, "", { { text = "Close", color = Color3.fromRGB(90, 50, 50), fn = function()
+		late.atMarket = nil
+		late.screen.ShowTab("Market", false)
+	end } })
 end
 
 -- ===== the hideout computer (World "Terminal" / "TerminalClose", Remotes.Terminal) =====
 terminalPanel = panel(UDim2.fromOffset(560, 470), UDim2.new(0.5, -280, 0.5, -221), "Terminal")
+-- UI round 2: the other menus are tabs of the same screen; the computer and the market only while you stand at them
+late.screen.AddTab("Hideout", "O", hidePanel)
+late.screen.AddTab("Recruit", "N", app)
+late.screen.AddTab("Computer", "", terminalPanel, true)
+late.screen.AddTab("Market", "", marketPanel, true)
 local GREEN = Color3.fromRGB(80, 230, 140)
 local DIM = Color3.fromRGB(150, 150, 160)
 renderTerminal = function(t)
@@ -2158,7 +2176,7 @@ Remotes.Hideout.OnClientEvent:Connect(function(state, open)
 		hideout = state
 	end
 	if open then
-		hidePanel.Visible = true
+		late.screen.Open("Hideout")
 	end
 	renderHideout()
 end)
@@ -3140,7 +3158,7 @@ if player.Character then
 end
 
 local SKILL_KEYS = { [Enum.KeyCode.R] = 1, [Enum.KeyCode.Y] = 2, [Enum.KeyCode.V] = 3 }
-local TOGGLES = { [Enum.KeyCode.J] = "Body", [Enum.KeyCode.Tab] = "Pack", [Enum.KeyCode.L] = "Body", [Enum.KeyCode.N] = app, [Enum.KeyCode.O] = hidePanel } -- strings are tabs of the field kit screen
+local TOGGLES = { [Enum.KeyCode.J] = "Body", [Enum.KeyCode.Tab] = "Pack", [Enum.KeyCode.L] = "Body", [Enum.KeyCode.N] = "Recruit", [Enum.KeyCode.O] = "Hideout" } -- strings are tabs of the field kit screen
 
 local AIM, MENUS, menuOpen, aimActive, applyAim, toggleAim
 do
@@ -3151,7 +3169,7 @@ do
 AIM = Config.Aim
 local GameSettings = UserSettings():GetService("UserGameSettings")
 local aimOn = AIM.DefaultOn
-MENUS = { late.screen.Root, app, hidePanel, marketPanel, terminalPanel, devPanel, deathScreen }
+MENUS = { late.screen.Root, devPanel, deathScreen }
 menuOpen = function()
 	for _, m in MENUS do
 		if m.Visible then

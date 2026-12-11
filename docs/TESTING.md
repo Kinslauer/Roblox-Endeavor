@@ -1642,3 +1642,12 @@ show the same gun you hold, built from its parts with its sight and muzzle.
 - [ ] Press Tab again, or Close: the screen goes and the world is clear.
 - [ ] J or L opens the BODY tab (attributes and the loadout, skills). The CRAFT tab lists every recipe with what you have and what it needs, and Craft works.
 - [ ] The other panels (O hideout, N app, the computer) use the new colours. They become tabs in a later round.
+
+## Endeavor: every menu on the one screen (2026-12-11, UI rework round 2)
+The hideout, the recruit app, the hideout computer and the Reach's market are now tabs of the same full-screen
+screen as the pack, in the same look.
+- [ ] Press O: the screen opens on the HIDEOUT tab. Press O again: it closes.
+- [ ] Press N: the screen opens on the RECRUIT tab (the Neural Net app).
+- [ ] Use the hideout computer: the screen opens on a COMPUTER tab, which is there only while you are logged in. Switch to PACK and back while logged in. Log out: the tab goes.
+- [ ] Walk up to the Reach's trader: a MARKET tab appears and opens. Walk away: it goes.
+- [ ] With any tab open, the world behind is dimmed and blurred, and the mouse is free.

@@ -34,6 +34,7 @@ Screen.SideShown = "Nearby"
 
 local deps -- { describe(item), cameraDirection(), state() -> { Inventory, Equipped, Armor, Cyber, Grid, Condition, Upgrades } }
 local root, pages, tabButtons = nil, {}, {}
+local addTabButton, page -- (below, with the tabs)
 local slotFrames = {} -- [slotKey] = frame
 local card -- the item card: { view holder, name, body }
 local menu -- the open right-click menu frame
@@ -162,17 +163,14 @@ local function openMenu(title, choices, pos)
 	if #choices == 0 then return end
 	local k = Kit.Scale()
 	local w = 168
-	menu = box(
-		{
-			Name = "ItemMenu",
-			Size = UDim2.fromOffset(w, 26 + #choices * 28),
-			Position = UDim2.fromOffset(pos.X / k + 4, pos.Y / k + 4),
-			ZIndex = 80,
-			BackgroundColor3 = UI.PanelAlt,
-			BackgroundTransparency = 0,
-		},
-		root.Parent
-	)
+	menu = box({
+		Name = "ItemMenu",
+		Size = UDim2.fromOffset(w, 26 + #choices * 28),
+		Position = UDim2.fromOffset(pos.X / k + 4, pos.Y / k + 4),
+		ZIndex = 80,
+		BackgroundColor3 = UI.PanelAlt,
+		BackgroundTransparency = 0,
+	}, root.Parent)
 	label({
 		Size = UDim2.new(1, -12, 0, 22),
 		Position = UDim2.fromOffset(8, 2),
@@ -218,13 +216,10 @@ function Screen.Choices(item, index, source, ctx)
 	end
 	local armor, cyber = s.Armor or {}, s.Cyber or {}
 	if def.Type == "Consumable" then
-		table.insert(
-			out,
-			{
-				text = if def.Throwable then "Throw" elseif def.Plantable then "Plant" else "Use",
-				fn = function() Remotes.UseItem:FireServer(id, deps and deps.cameraDirection()) end,
-			}
-		)
+		table.insert(out, {
+			text = if def.Throwable then "Throw" elseif def.Plantable then "Plant" else "Use",
+			fn = function() Remotes.UseItem:FireServer(id, deps and deps.cameraDirection()) end,
+		})
 	elseif def.Type == "Ammo" and def.Caliber then
 		table.insert(out, { text = "Load next", fn = function() Remotes.UseItem:FireServer(id) end })
 	elseif def.Type == "Weapon" then
@@ -477,18 +472,13 @@ local function drawCraft()
 			TextColor3 = UI.Dim,
 			Parent = row,
 		})
-		button(
-			row,
-			"Craft",
-			{
-				Name = "Craft",
-				Size = UDim2.fromOffset(100, 30),
-				Position = UDim2.new(1, -110, 0.5, -15),
-				BackgroundColor3 = if can then Color3.fromRGB(58, 66, 40) else UI.Button,
-				TextColor3 = if can then UI.Text else UI.Faint,
-			},
-			function() Remotes.Craft:FireServer(recipeId) end
-		)
+		button(row, "Craft", {
+			Name = "Craft",
+			Size = UDim2.fromOffset(100, 30),
+			Position = UDim2.new(1, -110, 0.5, -15),
+			BackgroundColor3 = if can then Color3.fromRGB(58, 66, 40) else UI.Button,
+			TextColor3 = if can then UI.Text else UI.Faint,
+		}, function() Remotes.Craft:FireServer(recipeId) end)
 	end
 end
 
@@ -589,6 +579,81 @@ function Screen.VaultReady(on)
 	end
 end
 
+-- ===== tabs =====
+local tabStrip -- the strip the tab buttons sit in
+local hiddenTabs = {} -- tabs that only show while their place is open (the computer, the market)
+local TAB_W = 108
+
+local function layoutTabs()
+	local x = 6
+	for _, tab in Screen.Tabs do
+		local b = tabButtons[tab]
+		if b then
+			b.Visible = not hiddenTabs[tab]
+			if b.Visible then
+				b.Position = UDim2.fromOffset(x, 4)
+				x += TAB_W + 6
+			end
+		end
+	end
+end
+
+addTabButton = function(tab)
+	local b = button(tabStrip, tab, { Name = "Tab" .. tab, Size = UDim2.fromOffset(TAB_W, 30), Font = UI.Title, TextSize = 14 }, function() showTab(tab) end)
+	make(
+		"Frame",
+		{ Name = "Under", Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = UI.Accent, BorderSizePixel = 0, Visible = false },
+		b
+	)
+	local key = Screen.Keys[tab] or ""
+	if key ~= "" then
+		label({
+			Size = UDim2.new(1, -8, 0, 12),
+			Position = UDim2.fromOffset(4, 0),
+			Text = key,
+			Font = UI.Mono,
+			TextSize = 9,
+			TextColor3 = UI.Faint,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Parent = b,
+		})
+	end
+	tabButtons[tab] = b
+	layoutTabs()
+	return b
+end
+
+page = function(name)
+	local p = make(
+		"Frame",
+		{ Name = "Page" .. name, Size = UDim2.new(1, -24, 1, -64), Position = UDim2.fromOffset(12, 54), BackgroundTransparency = 1, Visible = false },
+		root
+	)
+	pages[name] = p
+	return p
+end
+
+-- A tab that holds one of Main's old panels whole (the hideout, the recruit app, the computer, the market). hidden:
+-- the tab only shows while ShowTab(name, true) says its place is open.
+function Screen.AddTab(name, key, frame, hidden)
+	if not root or pages[name] then return end
+	table.insert(Screen.Tabs, name)
+	Screen.Keys[name] = key or ""
+	hiddenTabs[name] = hidden or nil
+	local holder = box({ Name = name, Size = UDim2.fromScale(1, 1), BackgroundColor3 = UI.Panel }, page(name))
+	addTabButton(name)
+	if Kit.Embed then Kit.Embed(frame, holder) end
+end
+
+function Screen.ShowTab(name, on)
+	hiddenTabs[name] = (not on) or nil
+	layoutTabs()
+	if not on and Screen.Tab == name then
+		if root and root.Visible then Screen.Close() end
+		Screen.Tab = "Pack"
+	end
+end
+
 function Screen.Init(layer, dependencies)
 	deps = dependencies
 	root = layer
@@ -607,38 +672,9 @@ function Screen.Init(layer, dependencies)
 
 	-- the tab strip
 	local strip = box({ Name = "Strip", Size = UDim2.new(1, -24, 0, 38), Position = UDim2.fromOffset(12, 10), BackgroundColor3 = UI.Panel }, root)
-	for i, tab in Screen.Tabs do
-		local b = button(
-			strip,
-			tab,
-			{ Name = "Tab" .. tab, Size = UDim2.fromOffset(130, 30), Position = UDim2.fromOffset(6 + (i - 1) * 136, 4), Font = UI.Title, TextSize = 14 },
-			function() showTab(tab) end
-		)
-		make(
-			"Frame",
-			{
-				Name = "Under",
-				Size = UDim2.new(1, 0, 0, 2),
-				Position = UDim2.new(0, 0, 1, -2),
-				BackgroundColor3 = UI.Accent,
-				BorderSizePixel = 0,
-				Visible = false,
-			},
-			b
-		)
-		if Screen.Keys[tab] ~= "" then
-			label({
-				Size = UDim2.new(1, -8, 0, 12),
-				Position = UDim2.fromOffset(4, 0),
-				Text = Screen.Keys[tab],
-				Font = UI.Mono,
-				TextSize = 9,
-				TextColor3 = UI.Faint,
-				TextXAlignment = Enum.TextXAlignment.Right,
-				Parent = b,
-			})
-		end
-		tabButtons[tab] = b
+	tabStrip = strip
+	for _, tab in Screen.Tabs do
+		addTabButton(tab)
 	end
 	Screen.Elements.Weight = label({
 		Name = "Weight",
@@ -652,16 +688,6 @@ function Screen.Init(layer, dependencies)
 		Parent = strip,
 	})
 	button(strip, "Close  [Tab]", { Name = "Close", Size = UDim2.fromOffset(120, 30), Position = UDim2.new(1, -126, 0, 4), TextColor3 = UI.Dim }, Screen.Close)
-
-	local function page(name)
-		local p = make(
-			"Frame",
-			{ Name = "Page" .. name, Size = UDim2.new(1, -24, 1, -64), Position = UDim2.fromOffset(12, 54), BackgroundTransparency = 1, Visible = false },
-			root
-		)
-		pages[name] = p
-		return p
-	end
 
 	-- PACK: worn | pack | side + card
 	local pack = page("Pack")
@@ -707,17 +733,14 @@ function Screen.Init(layer, dependencies)
 				openMenu(Items.Defs[id] and Items.Defs[id].Name or id, slotChoices(slot.Key), input.Position)
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 and slot.Key ~= "Second" then
 				local k = Kit.Scale()
-				local ghost = box(
-					{
-						Name = "SlotGhost",
-						Size = UDim2.fromOffset(90, 40),
-						Position = UDim2.fromOffset(input.Position.X / k - 45, input.Position.Y / k - 20),
-						ZIndex = 70,
-						BackgroundColor3 = UI.PanelAlt,
-						BackgroundTransparency = 0.3,
-					},
-					root.Parent
-				)
+				local ghost = box({
+					Name = "SlotGhost",
+					Size = UDim2.fromOffset(90, 40),
+					Position = UDim2.fromOffset(input.Position.X / k - 45, input.Position.Y / k - 20),
+					ZIndex = 70,
+					BackgroundColor3 = UI.PanelAlt,
+					BackgroundTransparency = 0.3,
+				}, root.Parent)
 				label({
 					Size = UDim2.fromScale(1, 1),
 					Text = string.upper(Items.Defs[id] and Items.Defs[id].Name or id),
@@ -759,22 +782,18 @@ function Screen.Init(layer, dependencies)
 			function() Screen.Side(name) end
 		)
 		sidePages[name] = if name == "Vault"
-			then make(
-				"ScrollingFrame",
-				{
-					Name = name,
-					Size = UDim2.new(1, -8, 1, -40),
-					Position = UDim2.fromOffset(4, 36),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					Visible = false,
-					CanvasSize = UDim2.new(),
-					AutomaticCanvasSize = Enum.AutomaticSize.XY,
-					ScrollBarThickness = 4,
-					ScrollBarImageColor3 = UI.Accent,
-				},
-				side
-			)
+			then make("ScrollingFrame", {
+				Name = name,
+				Size = UDim2.new(1, -8, 1, -40),
+				Position = UDim2.fromOffset(4, 36),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Visible = false,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.XY,
+				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = UI.Accent,
+			}, side)
 			else make(
 				"Frame",
 				{ Name = name, Size = UDim2.new(1, -8, 1, -40), Position = UDim2.fromOffset(4, 36), BackgroundTransparency = 1, Visible = false },
@@ -809,17 +828,13 @@ function Screen.Init(layer, dependencies)
 	Screen.Side("Nearby")
 
 	local cardFrame = box({ Name = "Card", Size = UDim2.new(1, 0, 0.42, 0), Position = UDim2.new(0, 0, 0.58, 0), BackgroundColor3 = UI.Panel }, right)
-	local view = make(
-		"Frame",
-		{
-			Name = "View",
-			Size = UDim2.new(1, -16, 0.5, -10),
-			Position = UDim2.fromOffset(8, 8),
-			BackgroundColor3 = Color3.fromRGB(18, 19, 15),
-			BorderSizePixel = 0,
-		},
-		cardFrame
-	)
+	local view = make("Frame", {
+		Name = "View",
+		Size = UDim2.new(1, -16, 0.5, -10),
+		Position = UDim2.fromOffset(8, 8),
+		BackgroundColor3 = Color3.fromRGB(18, 19, 15),
+		BorderSizePixel = 0,
+	}, cardFrame)
 	local name = label({
 		Name = "Name",
 		Size = UDim2.new(1, -16, 0, 22),
@@ -853,21 +868,17 @@ function Screen.Init(layer, dependencies)
 	local craft = page("Craft")
 	local craftBox = box({ Name = "Recipes", Size = UDim2.fromScale(1, 1), BackgroundColor3 = UI.Panel }, craft)
 	heading(craftBox, "Recipes")
-	craftList = make(
-		"ScrollingFrame",
-		{
-			Name = "List",
-			Size = UDim2.new(1, -16, 1, -40),
-			Position = UDim2.fromOffset(8, 34),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			CanvasSize = UDim2.new(),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			ScrollBarThickness = 4,
-			ScrollBarImageColor3 = UI.Accent,
-		},
-		craftBox
-	)
+	craftList = make("ScrollingFrame", {
+		Name = "List",
+		Size = UDim2.new(1, -16, 1, -40),
+		Position = UDim2.fromOffset(8, 34),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = UI.Accent,
+	}, craftBox)
 	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, craftList)
 	Screen.Elements.CraftList = craftList
 
