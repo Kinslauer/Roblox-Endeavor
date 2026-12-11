@@ -423,6 +423,14 @@ Assets.Icons = {
 	SheetMetal = 136803820316386,
 	SignPlating = 89360434017768,
 	Wire = 125102654490358,
+	-- skill chips and the data shard (round 5's builds)
+	ArcChip = 96512009169159,
+	BreathChip = 136294879286078,
+	DataShard = 134178248095851,
+	FocusChip = 113756703815108,
+	HookChip = 88075906839763,
+	MirrorChip = 77929234287906,
+	TrailChip = 75352436383240,
 }
 -- Endeavor's long guns are built from components in the hand; in the pack they show a whole model
 Assets.Icons.Carbine = Assets.GunKit.Rifle16
@@ -531,6 +539,16 @@ Assets.Materials = {
 	Hazard = { Color = Color3.fromRGB(216, 166, 26), Material = Enum.Material.Metal },
 	Flag = { Color = Color3.fromRGB(220, 220, 220), Material = Enum.Material.Fabric },
 	Copper = { Color = Color3.fromRGB(184, 108, 50), Material = Enum.Material.Metal },
+	-- chip and shard icons: circuit board, die, contacts, and each chip's lit band
+	Board = { Color = Color3.fromRGB(13, 41, 26), Material = Enum.Material.SmoothPlastic },
+	Die = { Color = Color3.fromRGB(15, 15, 18), Material = Enum.Material.SmoothPlastic },
+	Gold = { Color = Color3.fromRGB(199, 153, 56), Material = Enum.Material.Metal },
+	ChipFocus = { Color = Color3.fromRGB(242, 217, 51), Material = Enum.Material.Neon },
+	ChipHook = { Color = Color3.fromRGB(217, 77, 26), Material = Enum.Material.Neon },
+	ChipTrail = { Color = Color3.fromRGB(153, 51, 230), Material = Enum.Material.Neon },
+	ChipBreath = { Color = Color3.fromRGB(77, 217, 128), Material = Enum.Material.Neon },
+	ChipMirror = { Color = Color3.fromRGB(204, 217, 230), Material = Enum.Material.Neon },
+	ChipArc = { Color = Color3.fromRGB(25, 204, 255), Material = Enum.Material.Neon },
 	Powder = { Color = Color3.fromRGB(52, 52, 58), Material = Enum.Material.Fabric },
 	Rubble = { Color = Color3.fromRGB(84, 82, 79), Material = Enum.Material.Concrete },
 	-- round 11 buildings: half-drawn blinds in dark windows, tar roofs

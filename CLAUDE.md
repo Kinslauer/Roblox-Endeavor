@@ -786,7 +786,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   (`Builds.Touch`) raise the basin for Respec.Window; `Builds.Respec` once a life (data.Respecced). Tests set
   Config.Builds.Lineage to zeros at the top of scenario.lua and stress.lua (a random batch would move the stats).
   Tests: "batch:", "empty body:", "load:", "active:", "chips:", "carried:", "vow:", "grade:", "practice:", "stack:",
-  "respec:" in scenario.lua, "builds:" in client.lua. Not done: chip and shard icons, a drawn look for the empty body,
+  "respec:" in scenario.lua, "builds:" in client.lua. Chip and shard icons (2026-12-11): icons.py `chip()` /
+  DataShard -> Assets.Icons (materials Board, Die, Gold, Chip<Skill>). Not done: a drawn look for the empty body,
   Hook/Trail/Mirror/Arc have no sound of their own, NPCs have no Stamina attribute (the open book reads full).
 - World and money (round 6 of docs/Reference-Picks-Plan.md; ideas from Tarkov, nothing copied). Tuning
   `Config.World` (Sky, Party, Runs, Keys, Craft, Fuel, Condenser, Loyalty, Exchange, Drop). `src/server/Sky.lua`:
@@ -1218,6 +1219,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   "TerminalClose"/"MarketClose". MENUS = { late.screen.Root, devPanel, deathScreen }. Not yet: the HUD pass.
   Tests: "screen:" in client.lua.
 ## State (2026-11-13)
+- Endeavor v171 (2026-12-11): chip and shard icons in the pack (six skill chips and the data shard). Awaits Andy:
+  docs/TESTING.md "Endeavor: chip and shard icons".
 - Endeavor v170 (2026-12-11): UI round 2, the hideout, recruit app, computer and market as tabs. Real server: start
   8.2s, 0 warnings. Awaits Andy: docs/TESTING.md "Endeavor: every menu on the one screen".
 - Endeavor v169 (2026-12-11): UI round 1, the field kit screen (block above). Real server: start 8.3s, 0 warnings, 44

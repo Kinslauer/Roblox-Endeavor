@@ -1651,3 +1651,13 @@ screen as the pack, in the same look.
 - [ ] Use the hideout computer: the screen opens on a COMPUTER tab, which is there only while you are logged in. Switch to PACK and back while logged in. Log out: the tab goes.
 - [ ] Walk up to the Reach's trader: a MARKET tab appears and opens. Walk away: it goes.
 - [ ] With any tab open, the world behind is dimmed and blurred, and the mouse is free.
+
+## Endeavor: chip and shard icons (2026-12-11, Endeavor v171)
+Skill chips and data shards now have their own pictures in the pack instead of a plain label. Each chip is a small
+dark circuit card with gold contacts and a lit band in its own colour; the data shard is a glowing blue sliver in a
+steel collar.
+- [ ] Get chips (the Dealer sells them; overseers, rivals and the barrens stores carry them). In the pack (Tab) each chip shows a circuit card, not a word.
+- [ ] Each chip has its own colour: Focus yellow, Hook orange, Trail purple, Breath green, Mirror white, Arc cyan.
+- [ ] Point at a chip: the item card on the right shows the same card, large.
+- [ ] A Data Shard in the pack shows a glowing blue sliver.
+- [ ] Open a barrens store or an overseer's pockets: chips and shards show their pictures in the container grid too.
