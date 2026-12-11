@@ -150,8 +150,8 @@ Everything is made by script in this repository, then uploaded to Roblox through
 - **The key**: the Open Cloud key can publish over the live game. It lives only as a network secret on Andy's cloud
   environment "Roblox-Endeavor", where a proxy adds it to every request to apis.roblox.com (scripts pass the
   placeholder `ROBLOX_API_KEY=proxy-injected`). Never write the key into a file, a log or a commit: the repository
-  is on GitHub. **How Duet uploads and publishes is Andy's call**: run on that environment, use a key of its own
-  that Andy creates, or push only and let a Claude session publish.
+  is on GitHub. **Duet runs on the "Roblox-Endeavor" environment** (Andy, 2026-12-11), so it uploads, runs
+  real-server checks and publishes the same way Claude does, with the placeholder key.
 
 ## 10. What needs Andy's yes
 
@@ -200,4 +200,4 @@ and pushes to the branch, publishing a round whose checks pass.
 4. Run `tools/check.sh` and the smoke tests; add checks for the new work.
 5. Add a block to `docs/TESTING.md`; record new decisions and the state in `CLAUDE.md`; new story facts in LORE.md.
 6. Commit once, fetch and rebase again, push.
-7. Publish (if Andy has set up how), run the real-server start check, and tell Andy the version and what to try.
+7. Publish, run the real-server start check, and tell Andy the version and what to try.
