@@ -1218,6 +1218,8 @@ Client tab screenshot, because Andy cannot read logs another way.
   "TerminalClose"/"MarketClose". MENUS = { late.screen.Root, devPanel, deathScreen }. Not yet: the HUD pass.
   Tests: "screen:" in client.lua.
 ## State (2026-11-13)
+- Endeavor v170 (2026-12-11): UI round 2, the hideout, recruit app, computer and market as tabs. Real server: start
+  8.2s, 0 warnings. Awaits Andy: docs/TESTING.md "Endeavor: every menu on the one screen".
 - Endeavor v169 (2026-12-11): UI round 1, the field kit screen (block above). Real server: start 8.3s, 0 warnings, 44
   item pictures, the four long guns assembled from parts. Awaits Andy: docs/TESTING.md
   "Endeavor: the field kit screen".
