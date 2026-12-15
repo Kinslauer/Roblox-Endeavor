@@ -1266,8 +1266,10 @@ Client tab screenshot, because Andy cannot read logs another way.
   NPC Ranges cut in step (Raider 4.4, Brute 4.8, Shocker 5.8, Rival 4.6, Sentry 4.2, Warden 5.6). Swings SlashR/SlashL
   pass mid-swing at pitch -7 (the chest, below the eye line). Death screen: `Vitals.DeathLine(summary)`; Street.Caught
   sends the real time alive (it sent 0) and the killer's name. Tests: "hits:", "camera clear:", "death screen:" in
-  client.lua. Unseen in game: all of it; the reach change is Claude's reading of "real size".
+  client.lua. Real server (v177): start 15.3s, 0 warnings; on the real body (7 studs tall) the club is 3.1 long, blade 3.5, baton 2.4, spear 5.7, sledge 3.5, each tip within 0.1 of hand + Range. Unseen in game: all of it; the reach change is Claude's reading of "real size".
 ## State (2026-11-13)
+- Endeavor v177 (2026-12-15): fights you can see (block above). Awaits Andy: docs/TESTING.md "Endeavor: fights you
+  can see".
 - Endeavor v176 (2026-12-11): the city filled and the lift street lit (block above). Awaits Andy: docs/TESTING.md
   "Endeavor: the city filled and the lift street lit".
 - Endeavor v172 (2026-12-11): UI round 3, the quiet HUD (block above). Awaits Andy: docs/TESTING.md
