@@ -81,6 +81,7 @@ require(script.Parent:WaitForChild("Limbs")).Start() -- limbs that break and com
 require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the core's active; the open book vow
 require(script.Parent:WaitForChild("LowLight")).Start(gui) -- the lift street: the low-light eye on U, the hit arrow, the kill mark
 require(script.Parent:WaitForChild("Impacts")).Start() -- where rounds land (per surface, holes, near misses), rain on the street
+require(script.Parent:WaitForChild("CameraClear")).Start() -- the shoulder camera never inside a body; the own weapon faint across the view
 
 -- A safety net for everything built outside panel/addRow: buttons get the theme's shape, font and a hover;
 -- opaque boxes get rounded corners. Callers' colours are kept.
@@ -843,8 +844,7 @@ local deathRule = make("Frame", { Size = UDim2.fromOffset(0, 1), AnchorPoint = V
 local deathText = label({ Size = UDim2.new(1, 0, 0, 60), Position = UDim2.new(0, 0, 0.5, -16), TextSize = 14, Font = UI.Mono, TextColor3 = UI.Dim, Text = "", ZIndex = 11, Parent = deathScreen })
 local deathLine = label({ Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0.5, 62), TextSize = 15, Font = UI.Mono, TextColor3 = UI.Accent, Text = "", ZIndex = 11, Parent = deathScreen })
 Remotes.Died.OnClientEvent:Connect(function(summary)
-	local m, s = math.floor(summary.Survived / 60), summary.Survived % 60
-	deathText.Text = ("%02d:%02d ALIVE     LV %d     %d KILLS%s"):format(m, s, summary.Level, summary.Kills, if summary.Killer then "\n\n" .. string.upper(tostring(summary.Killer)) else "")
+	deathText.Text = Vitals.DeathLine(summary)
 	deathLine.Text = (if summary.Uploaded then "> STACK RESIDENT . . . REBOOTING" else "> NO STACK . . . NO RECOVERY")
 		.. (if (summary.LostXp or 0) > 0 or (summary.LostCredits or 0) > 0 then ("\n> CARRIED . . . LOST %d XP . %d CR"):format(summary.LostXp or 0, summary.LostCredits or 0) else "")
 	deathScreen.BackgroundTransparency, deathRule.Size = 1, UDim2.fromOffset(0, 1)
@@ -1110,7 +1110,7 @@ sparks = function(position, spec)
 	anchor.Transparency = 1
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Color = ColorSequence.new(spec.Color)
-	emitter.LightEmission = 1
+	emitter.LightEmission = spec.LightEmission or 1
 	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, spec.Size), NumberSequenceKeypoint.new(1, 0) })
 	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
 	emitter.Lifetime = NumberRange.new(spec.Life * 0.6, spec.Life)
@@ -1228,7 +1228,9 @@ impact = function(kind, victim, attacker, heavy, at)
 	if torso then
 		local front = if typeof(at) == "Vector3" then at else torso.Position + torso.CFrame.LookVector * 1.5
 		if kind == "Hit" then
-			sparks(torso.Position, spec.Sparks)
+			if typeof(at) ~= "Vector3" then -- with a contact point the Hit handler puts sparks or blood there itself
+				sparks(torso.Position, spec.Sparks)
+			end
 		elseif kind == "Block" then
 			sparks(front, spec.Sparks)
 		elseif kind == "Parry" then
@@ -2165,9 +2167,11 @@ end)
 
 -- ===== Combat feedback & movement =====
 
+-- blows, blocks, parries and guard breaks no longer tint the body (owner, 2026-12-15: "just impact, no flash"; a red fill
+-- on several raiders at once read as one red blur): the body flinches and the sparks or blood land where it was struck
 local FLASH = {
-	Hit = Color3.fromRGB(255, 70, 70), Block = Color3.fromRGB(150, 150, 255), Parry = Color3.fromRGB(255, 255, 255), Devour = Color3.fromRGB(120, 0, 160),
-	GuardBreak = Color3.fromRGB(255, 160, 0), Burst = Color3.fromRGB(80, 170, 255), Dodge = Color3.fromRGB(120, 255, 200),
+	Devour = Color3.fromRGB(120, 0, 160),
+	Burst = Color3.fromRGB(80, 170, 255), Dodge = Color3.fromRGB(120, 255, 200),
 	Buff = Color3.fromRGB(255, 220, 120), Flick = Color3.fromRGB(255, 60, 60), Feint = Color3.fromRGB(200, 200, 200),
 }
 
@@ -2237,6 +2241,30 @@ local function relax(char, seconds)
 	for _, name in { "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "RightWrist", "Waist", "Neck" } do
 		pose(char, name, CFrame.identity, seconds or 0.3)
 	end
+end
+-- A struck body gives back along the blow (owner, 2026-12-15: "the hit body flinches back"): the chest tips the way the
+-- blow travelled for a beat, over whatever reaction animation plays, and eases home. Config.Impacts.Hit.Flinch.
+feel.flinch = function(char, dir, hard)
+	local F = IMP.Hit.Flinch
+	local lower = typeof(char) == "Instance" and char:FindFirstChild("LowerTorso")
+	if not (F and lower and typeof(dir) == "Vector3") then
+		return
+	end
+	local flat = lower.CFrame:VectorToObjectSpace(dir) * Vector3.new(1, 0, 1)
+	if flat.Magnitude < 1e-3 then
+		return
+	end
+	-- turning "up" about up x dir carries the top of the body toward dir: back along the blow
+	local angle = math.rad(if hard then F.HeavyDegrees else F.Degrees)
+	feel.flinches = feel.flinches or setmetatable({}, { __mode = "k" })
+	local token = (feel.flinches[char] or 0) + 1
+	feel.flinches[char] = token
+	pose(char, "Waist", CFrame.fromAxisAngle(Vector3.new(0, 1, 0):Cross(flat.Unit), angle), F.In, Enum.EasingStyle.Quart)
+	task.delay(F.In + (if hard then F.HeavyHold else F.Hold), function()
+		if char.Parent and feel.flinches[char] == token then
+			pose(char, "Waist", CFrame.identity, F.Out, Enum.EasingStyle.Quad)
+		end
+	end)
 end
 -- Each weapon family swings its own way. Angles in degrees: shoulder (lift, twist), elbow bend,
 -- waist (bend, turn). Windup is where the arm waits during the telegraph; slash is where it ends.
@@ -2862,17 +2890,10 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 			Sounds.Play("DryClick", root, { Pitch = 0.7, Volume = 0.9 })
 		end
 	elseif kind == "Damage" and typeof(a) == "Instance" and type(b) == "table" then
-		-- our hit landed: float the number off the victim and nudge the camera
+		-- our hit landed: nudge the camera (no number floats off the victim: owner, 2026-12-15, damage numbers removed)
 		local root = a:FindFirstChild("Head") or a:FindFirstChild("HumanoidRootPart")
 		if root then
-			local amount, result, dtype = b[1], b[2], b[3]
-			local billboard = make("BillboardGui", { Size = UDim2.fromOffset(120, 36), StudsOffset = Vector3.new(math.random(-15, 15) / 10, 2.5, 0), AlwaysOnTop = true }, root)
-			local color = if result == "blocked" then Color3.fromRGB(170, 170, 190) elseif dtype == "Arc" then Color3.fromRGB(90, 220, 255) elseif amount >= 30 then Color3.fromRGB(255, 150, 50) else Color3.fromRGB(255, 225, 90)
-			local text = make("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = ("%d"):format(math.round(amount)), TextColor3 = color, Font = Enum.Font.GothamBold, TextScaled = true, TextStrokeTransparency = 0.3 }, billboard)
-			Kit.Board(billboard)
-			Debris:AddItem(billboard, 1.0)
-			TweenService:Create(billboard, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = billboard.StudsOffset + Vector3.new(0, 3, 0) }):Play()
-			TweenService:Create(text, TweenInfo.new(0.9), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			local amount, result = tonumber(b[1]) or 0, b[2]
 			local heavy = amount >= IMP.Hit.HeavyAmount
 			hitMarker()
 			shake((if result == "blocked" then IMP.Block.Shake else IMP.Hit.Shake) * (if heavy then IMP.HeavyShakeMult else 1))
@@ -2897,7 +2918,8 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 		local contact = if typeof(c) == "Vector3" then c else nil
 		staggerAnim(a, false, contact, b, f)
 		local killed = h == true -- the blow that ended it (Combat's 9th argument)
-		impact("Hit", a, nil, killed) -- a kill takes the full heavy hitstop and shake
+		impact("Hit", a, nil, killed, contact) -- a kill takes the full heavy hitstop and shake
+		feel.flinch(a, d, killed or (tonumber(b) or 0) >= IMP.Hit.HeavyAmount) -- the body gives back along the blow
 		local hard = killed or (tonumber(b) or 0) >= IMP.Hit.HeavyAmount
 		-- the camera goes with the blow: knocked along it when it lands on me, carried through it when it is mine
 		if typeof(d) == "Vector3" then
@@ -2915,7 +2937,7 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 				sparks(contact, IMP.Hit.PlateSparks)
 				Sounds.Play("HitClang", contact, { Pitch = if hard then 0.85 else 1.15, Volume = if hard then 1 else 0.8 })
 			else
-				sparks(contact, IMP.Hit.Sparks) -- where the blade bit
+				sparks(contact, IMP.Hit.Blood) -- where the blade bit: blood, not sparks (sparks are for plate)
 				if typeof(d) == "Vector3" and d.Magnitude > 0.01 then
 					feel.spray(contact, d.Unit, hard) -- thrown on along the blow, not out in a ball
 				end
@@ -2941,8 +2963,7 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 			st.frozen += bite
 		end
 		if a == player.Character then
-			local amount = tonumber(b) or 0
-			floatWord(a, ("-%d"):format(math.floor(amount + 0.5)), HUD.DamageNumbers.Colors.Taken, amount >= HUD.DamageNumbers.HeavyAmount)
+			local amount = tonumber(b) or 0 -- no number over my head (owner, 2026-12-15: damage numbers removed)
 			local hum = a:FindFirstChildOfClass("Humanoid")
 			flashDamage(if hum then math.clamp(amount / math.max(hum.MaxHealth, 1) * 3, 0.35, 1) else 0.6)
 		end

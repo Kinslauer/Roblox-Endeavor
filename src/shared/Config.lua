@@ -380,6 +380,14 @@ Config.Places = { BannerCooldown = 300, BannerSeconds = 4, EnterRadius = 45 }
 
 -- Impact feel (client, ported from combat-feel's Presentation.Impacts): sparks, rings, shards, after-images,
 -- camera shake (0..1 trauma) and FOV hitstop per event kind.
+-- client/CameraClear (owner, 2026-12-15): the shoulder camera never sits inside a body. Radius / Top = the capsule
+-- round a body at scale 1 (studs; Top above the root), Margin = how close the camera may come, MaxLift = the most it
+-- rises over a body before it pulls in toward the head instead (never nearer than MinPull), Rate = easing per second,
+-- Fade = how see-through a body goes when neither fits, Range = bodies checked round the camera. WeaponClear /
+-- WeaponFade: the own melee weapon is drawn faint while it lies within WeaponClear of the line to what the camera
+-- looks at.
+Config.CameraClear = { Radius = 1.25, Margin = 0.55, Top = 2.5, MaxLift = 4, MinPull = 1.2, Rate = 22, Fade = 0.75, Range = 16, WeaponClear = 0.7, WeaponFade = 0.7 }
+
 Config.Impacts = {
 	Hit = { Hitstop = 0.05, Shake = 0.35, Sparks = { Count = 14, Color = Color3.fromRGB(255, 120, 60), Size = 0.35, Speed = 18, Life = 0.3 }, HeavyAmount = 20,
 		-- the swinger's blade holds where it bit (seconds; heavy = a heavy attack or a blow of HeavyAmount or more)
@@ -389,7 +397,11 @@ Config.Impacts = {
 		-- dark drops thrown along the blow from the contact (count doubles on a heavy blow; Spread in degrees)
 		-- a blow that lands on plate (helmet, vest, bracers, shins): bright sparks and a ring instead of the spray
 		PlateSparks = { Count = 22, Color = Color3.fromRGB(255, 215, 150), Size = 0.22, Speed = 26, Life = 0.35 },
-		Spray = { Count = 10, Color = Color3.fromRGB(90, 8, 10), Size = 0.16, Speed = 16, Life = 0.55, Spread = 28 } },
+		Spray = { Count = 10, Color = Color3.fromRGB(90, 8, 10), Size = 0.16, Speed = 16, Life = 0.55, Spread = 28 },
+		-- a blow on flesh: a short burst of blood at the contact (plate keeps PlateSparks); no colour flash on the body
+		Blood = { Count = 9, Color = Color3.fromRGB(110, 10, 14), Size = 0.22, Speed = 9, Life = 0.35, LightEmission = 0 },
+		-- the struck body tips back along the blow (degrees at the waist; seconds in, held, out)
+		Flinch = { Degrees = 9, HeavyDegrees = 16, In = 0.05, Hold = 0.06, HeavyHold = 0.14, Out = 0.22 } },
 	HeavyShakeMult = 1.8,
 	HeavyHitstopMult = 2,
 	Block = { Hitstop = 0, Shake = 0.15, Sparks = { Count = 8, Color = Color3.fromRGB(140, 170, 255), Size = 0.25, Speed = 12, Life = 0.25 } },

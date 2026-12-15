@@ -48,49 +48,54 @@ Weapons.Defs = {
 		Heavy = frames(12, 8, 18, 9, 21, 6, { Knockback = 35, Stamina = 14 }),
 	},
 	PipeClub = {
+		Model = { Scale = 0.62 }, -- real size in the hand (owner, 2026-12-15: "real bat size"); Range = hand + this length
 		Name = "Pipe Club", Family = "Blunt", Mass = "Medium", ComboReset = 0.7, ComboCooldown = 0.45,
 		Attacks = {
-			frames(12, 5, 10, 8, 16, 7),
-			frames(12, 5, 10, 8, 16, 7),
-			frames(18, 10, 13, 10, 19, 7, { Knockback = 35 }),
+			frames(12, 5, 10, 8, 16, 5.2),
+			frames(12, 5, 10, 8, 16, 5.2),
+			frames(18, 10, 13, 10, 19, 5.2, { Knockback = 35 }),
 		},
-		Heavy = frames(26, 14, 24, 10, 26, 7.5, { Knockback = 45, Stamina = 20 }),
+		Heavy = frames(26, 14, 24, 10, 26, 5.5, { Knockback = 45, Stamina = 20 }),
 	},
 	RebarBlade = {
+		Model = { Scale = 0.6 }, -- real size in the hand (owner, 2026-12-15: "real bat size"); Range = hand + this length
 		Name = "Rebar Blade", Family = "Blade", ComboReset = 0.7, ComboCooldown = 0.45,
 		Attacks = {
-			frames(11, 4, 7, 8, 14, 8),
-			frames(11, 4, 7, 8, 14, 8),
-			frames(13, 5, 8, 8, 14, 9, { Arc = 0.2 }),
-			frames(17, 9, 12, 10, 20, 9, { Knockback = 30 }),
+			frames(11, 4, 7, 8, 14, 5.6),
+			frames(11, 4, 7, 8, 14, 5.6),
+			frames(13, 5, 8, 8, 14, 6.2, { Arc = 0.2 }),
+			frames(17, 9, 12, 10, 20, 6.2, { Knockback = 30 }),
 		},
-		Heavy = frames(24, 12, 21, 11, 25, 8.5, { Arc = 0.0, Stamina = 20 }),
+		Heavy = frames(24, 12, 21, 11, 25, 5.9, { Arc = 0.0, Stamina = 20 }),
 	},
 	ShockBaton = {
+		Model = { Scale = 0.56 }, -- real size in the hand (owner, 2026-12-15: "real bat size"); Range = hand + this length
 		Name = "Shock Baton", Family = "Baton", ComboReset = 0.7, ComboCooldown = 0.4, ChargeBonus = 6,
 		Attacks = {
-			frames(10, 4, 7, 7, 14, 7, { Type = "Arc" }),
-			frames(10, 4, 7, 7, 14, 7, { Type = "Arc" }),
-			frames(16, 10, 11, 8, 20, 7, { Type = "Arc", Knockback = 25, Stun = 0.6 }),
+			frames(10, 4, 7, 7, 14, 4.5, { Type = "Arc" }),
+			frames(10, 4, 7, 7, 14, 4.5, { Type = "Arc" }),
+			frames(16, 10, 11, 8, 20, 4.5, { Type = "Arc", Knockback = 25, Stun = 0.6 }),
 		},
-		Heavy = frames(22, 12, 21, 10, 23, 7, { Type = "Arc", Stamina = 18, Stun = 0.7 }),
+		Heavy = frames(22, 12, 21, 10, 23, 4.5, { Type = "Arc", Stamina = 18, Stun = 0.7 }),
 	},
 	ScrapSpear = {
+		Model = { Scale = 0.72 }, -- real size in the hand (owner, 2026-12-15: "real bat size"); Range = hand + this length
 		Name = "Scrap Spear", Family = "Spear", ComboReset = 0.8, ComboCooldown = 0.45,
 		Attacks = {
-			frames(8, 3, 8, 7, 14, 11, { Arc = 0.6 }),
-			frames(8, 3, 8, 7, 14, 11, { Arc = 0.6 }),
-			frames(12, 6, 11, 8, 14, 12, { Arc = 0.6, Knockback = 25 }),
+			frames(8, 3, 8, 7, 14, 7.6, { Arc = 0.6 }),
+			frames(8, 3, 8, 7, 14, 7.6, { Arc = 0.6 }),
+			frames(12, 6, 11, 8, 14, 8.3, { Arc = 0.6, Knockback = 25 }),
 		},
-		Heavy = frames(20, 10, 21, 10, 23, 13, { Arc = 0.7, Knockback = 30, Stamina = 18 }),
+		Heavy = frames(20, 10, 21, 10, 23, 9.0, { Arc = 0.7, Knockback = 30, Stamina = 18 }),
 	},
 	Sledge = {
+		Model = { Scale = 0.6 }, -- real size in the hand (owner, 2026-12-15: "real bat size"); Range = hand + this length
 		Name = "Sledge", Family = "Hammer", Mass = "Heavy", ComboReset = 0.9, ComboCooldown = 0.7,
 		Attacks = {
-			frames(24, 12, 18, 10, 17, 8, { Knockback = 40 }),
-			frames(24, 12, 18, 10, 23, 8, { Knockback = 40 }),
+			frames(24, 12, 18, 10, 17, 5.5, { Knockback = 40 }),
+			frames(24, 12, 18, 10, 23, 5.5, { Knockback = 40 }),
 		},
-		Heavy = frames(44, 28, 36, 12, 36, 9, { Hyperarmor = true, Knockback = 60, Stamina = 30 }),
+		Heavy = frames(44, 28, 36, 12, 36, 6.2, { Hyperarmor = true, Knockback = 60, Stamina = 30 }),
 	},
 	ArcPistol = {
 		Name = "Arc Pistol", Model = { Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.3, ChargeBonus = 3, Ammo = "ArcCell",

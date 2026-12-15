@@ -206,6 +206,18 @@ do
 		CE.OnClientEvent:Fire("Hit", char, 30, root.Position + M.V3.new(0, 1, -1), M.V3.new(1, 0, 0), nil, 0, "Flesh")
 		fxf = workspace_:FindFirstChild("FX")
 		check("hit surface: plate and flesh blows both draw their effects", fxf ~= nil and #fxf:GetChildren() >= before + 3)
+		-- owner, 2026-12-15: no colour flash and no damage numbers on a blow
+		local tinted, numbers = false, false
+		for _, d in char:GetDescendants() do
+			if d:IsA("Highlight") then tinted = true end
+			if d:IsA("BillboardGui") and d.Name ~= "Nameplate" then numbers = true end
+		end
+		CE.OnClientEvent:Fire("Damage", char, { 30, "hit", "Physical" })
+		for _, d in char:GetDescendants() do
+			if d:IsA("BillboardGui") and d.Name ~= "Nameplate" then numbers = true end
+		end
+		check("hits: a struck body is not tinted", not tinted)
+		check("hits: no damage numbers float off the body", not numbers)
 		M.step(1/30)
 		-- a blocked blade sparks where it met the guard, and a blow taken knocks the camera along it
 		local before2 = #fxf:GetChildren()
@@ -936,6 +948,31 @@ do
 	local controls = hud and hud:FindFirstChild("Controls")
 	check("quiet hud: the controls card does not show itself", controls ~= nil and controls.Visible == false)
 	check("quiet hud: no errors", #M.errors == 0)
+end
+-- the camera never inside a body (owner, 2026-12-15; client/CameraClear.lua) and the death screen's line
+do
+	local CC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.CameraClear)
+	local Cfg = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Config)
+	local V3 = M.V3
+	local body = { model = nil, bottom = V3.new(0, 1, 0), top = V3.new(0, 5, 0), radius = 1.25 }
+	local head = V3.new(0, 4.5, 6)
+	local inside = V3.new(0.3, 3.5, 0.4)
+	local p = CC.Solve(inside, head, { body })
+	check("camera clear: a camera inside a body is lifted or pulled out of it", p ~= nil and p ~= false and CC.Depth(p, body.bottom, body.top, body.radius) <= 0)
+	check("camera clear: a clear camera is left alone", CC.Solve(V3.new(0, 4, 6), head, { body }) == nil)
+	local old = Cfg.CameraClear.MaxLift
+	Cfg.CameraClear.MaxLift = 0.1
+	local q = CC.Solve(inside, head, { body })
+	check("camera clear: with no room above it pulls in toward the head", q ~= nil and q ~= false and CC.Depth(q, body.bottom, body.top, body.radius) <= 0 and (q - head).Magnitude < (inside - head).Magnitude)
+	local r = CC.Solve(inside, V3.new(0, 3.5, 0.2), { body })
+	check("camera clear: with no room at all the body fades instead", r == false)
+	Cfg.CameraClear.MaxLift = old
+	local V = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Vitals)
+	local reboot = V.DeathLine({ Survived = 0, Level = 3, Kills = 1 })
+	check("death screen: no 00:00 when the time is not known", not reboot:find("00:00") and reboot:find("LV 3") ~= nil)
+	check("death screen: the time alive reads minutes and seconds", V.DeathLine({ Survived = 125, Level = 1, Kills = 0 }):find("02:05 ALIVE") ~= nil)
+	check("death screen: and hours past the hour", V.DeathLine({ Survived = 3725, Level = 1, Kills = 0 }):find("1:02:05 ALIVE") ~= nil)
+	check("camera clear: no errors", #M.errors == 0)
 end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

@@ -10,8 +10,8 @@
 local Swings = {}
 
 Swings.Shapes = {
-	SlashR = { { 0, 85, 12 }, { 0.5, 0, 2 }, { 1, -75, -12 } }, -- forehand: right to left
-	SlashL = { { 0, -70, 6 }, { 0.5, 0, 0 }, { 1, 80, -10 } }, -- backhand: left to right
+	SlashR = { { 0, 85, 12 }, { 0.5, 0, -7 }, { 1, -75, -14 } }, -- forehand: right to left, through the chest (below the eye line)
+	SlashL = { { 0, -70, 6 }, { 0.5, 0, -7 }, { 1, 80, -12 } }, -- backhand: left to right, through the chest
 	Overhead = { { 0, 8, 85 }, { 0.45, 4, 25 }, { 1, 0, -50 } }, -- top down
 	Diagonal = { { 0, 70, 70 }, { 0.5, 10, 12 }, { 1, -55, -45 } }, -- high right to low left
 	Uppercut = { { 0, 15, -55 }, { 1, 0, 60 } },

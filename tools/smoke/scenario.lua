@@ -1237,7 +1237,7 @@ do
 	local oldCd = NPCsS.Types.Rival.Cooldown
 	NPCsS.Types.Rival.Cooldown = 1e6
 	local pr = player.Character.HumanoidRootPart
-	local rival = NPCsS.Spawn("Rival", pr.Position + M.V3.new(0, 0, -5), { Parent = game_.Workspace })
+	local rival = NPCsS.Spawn("Rival", pr.Position + M.V3.new(0, 0, -3.5), { Parent = game_.Workspace })
 	rival.Humanoid.MaxHealth, rival.Humanoid.Health = 5000, 5000
 	run(0.3)
 	-- a block: the guard goes up a moment after you start, and comes down once your blade has passed
@@ -1262,7 +1262,7 @@ do
 	-- a feint: its own cut stops in the wind-up and comes again as another cut
 	D.Block, D.Parry, D.Feint, D.Redirect = 0, 0, 1, 1
 	NPCsS.Types.Rival.Cooldown = 0.5
-	rival:PivotTo(M.CF.new(pr.Position + M.V3.new(0, 0, -4)))
+	rival:PivotTo(M.CF.new(pr.Position + M.V3.new(0, 0, -3)))
 	local mark = #M.FireLog
 	local feinted, shapes = false, {}
 	for _ = 1, 20 do
@@ -1292,7 +1292,7 @@ local NPCs_ = M.mockEnv.__require(SSS.Server.NPCs)
 local pr = player.Character.HumanoidRootPart
 local pack = {}
 for i = 1, 3 do
-	local m = NPCs_.Spawn("Raider", pr.Position + M.V3.new(3 * i, 0, 3), { Parent = game_.Workspace })
+	local m = NPCs_.Spawn("Raider", pr.Position + M.V3.new(2 * i, 0, 2), { Parent = game_.Workspace }) -- real-size clubs: closer
 	table.insert(pack, m)
 end
 local logBefore = #M.FireLog

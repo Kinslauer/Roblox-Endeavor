@@ -110,6 +110,25 @@ function Vitals.Fight(now) lastFight = now or os.clock() end
 
 function Vitals.Gem(frame) gem = frame end
 
+-- The death screen's middle line (owner, 2026-12-15: it showed "00:00 ALIVE"; the lift street's reboot sent 0).
+-- The time alive (hours when there are any), level, kills, then the killer. No time when the server sent none.
+function Vitals.DeathLine(summary)
+	local parts = {}
+	local lived = tonumber(summary.Survived)
+	if lived and lived > 0 then
+		lived = math.floor(lived)
+		local h, m, s = lived // 3600, (lived // 60) % 60, lived % 60
+		table.insert(parts, if h > 0 then ("%d:%02d:%02d ALIVE"):format(h, m, s) else ("%02d:%02d ALIVE"):format(m, s))
+	end
+	table.insert(parts, ("LV %d"):format(tonumber(summary.Level) or 1))
+	table.insert(parts, ("%d KILLS"):format(tonumber(summary.Kills) or 0))
+	local line = table.concat(parts, "     ")
+	if summary.Killer then
+		line ..= "\n\n" .. string.upper(tostring(summary.Killer))
+	end
+	return line
+end
+
 local function show(name, inst, on, prop)
 	if Vitals.Shown[name] == on then return false end
 	Vitals.Shown[name] = on

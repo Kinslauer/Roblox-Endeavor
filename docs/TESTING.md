@@ -1688,3 +1688,14 @@ the lift cabs you wake in have their own lamps.
 - [ ] Cut the street's fuse box (X): the signs go dark with the lamps.
 - [ ] Die in the lift street: you wake in a lift cab lit by a white strip overhead and an amber lamp over the opening, not in the dark. The lamps stay on when the fuse box is cut.
 
+
+## Endeavor: fights you can see (2026-12-15)
+From the "darkness arc" and "denser city" clips: the camera stays out of bodies, blows land without a red flash, no
+damage numbers, weapons at real size, and the death screen's time.
+- [ ] Fight a raider pack, then back into a wall with one behind you (or stand inside a sentry in the lift street): the camera rises over the body or slides in toward your head. It never shows the inside of a body. If there is no room at all, that body goes see-through instead.
+- [ ] Hit raiders with the pipe club (LMB): they no longer flash solid red. Each one tips back along the blow, with a burst of blood where the club landed (sparks if it hit plate, like a sentry's helmet or vest).
+- [ ] No numbers float off anyone you hit, and none over your own head when you are hit. Words like BLOCKED and PARRIED still show.
+- [ ] Look at the pipe club, blade, baton, spear and sledge in your hand: each is about real size (the club about as long as an arm), not as tall as you. Raiders hold the same smaller club.
+- [ ] Swing at a raider: the forehand and backhand cut through the chest, below your eye line, so you still see the raider's head. If the club crosses right between the camera and what you look at, it goes faint for that moment.
+- [ ] Reach feels right for the smaller weapons: you have to stand closer to hit, and so do the enemies. Say if it now feels too short.
+- [ ] Die in the lift street: the death screen shows how long this body has been alive (not 00:00) and who killed you. A permadeath elsewhere shows the time as before.

@@ -1313,11 +1313,15 @@ function Street.Caught(player, char)
 	if not (level and inside[player]) then return false end
 	rebooting[player] = true
 	local data = PlayerData.Get(player)
-	local _, killer = pcall(function() return require(script.Parent.Combat).GetKiller(char) end)
+	-- GetKiller returns the name first (the second value is the killer's player, if any)
+	local _, killer = pcall(function() return (require(script.Parent.Combat).GetKiller(char)) end)
+	local born = data and tonumber(data.BornAt) or 0
 	Remotes.Died:FireClient(
 		player,
 		{
-			Survived = 0,
+			-- the life goes on after a reboot here: the time it has lived so far (it read "00:00 ALIVE" before)
+			Survived = if born > 0 then math.max(os.time() - born, 0) else nil,
+			Reboot = true,
 			Kills = data and data.Kills or 0,
 			Level = data and data.Level or 1,
 			Killer = if typeof(killer) == "string" then killer else nil,

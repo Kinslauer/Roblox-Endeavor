@@ -29,7 +29,7 @@ end
 
 -- Account-level stats that survive deaths (a "legacy" for leaderboards/cosmetics later).
 local function recordLegacy(userId, profile)
-	local survived = os.time() - profile.BornAt
+	local survived = if (profile.BornAt or 0) > 0 then os.time() - profile.BornAt else 0
 	task.spawn(function()
 		if not legacyStore then
 			return

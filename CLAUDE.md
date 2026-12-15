@@ -1221,7 +1221,8 @@ Client tab screenshot, because Andy cannot read logs another way.
 - The quiet HUD (owner, 2026-12-11, through his own agent and two cards: "Only a thin health line stays on screen when
   nothing is happening. Everything else comes and goes"; bars bottom centre as plain lines, no words or numbers;
   stamina and posture slide in above health when they move; R/Y/V in a fight or while cooling down; quest and level
-  lines only when they change; the controls card only on F1; damage numbers and nameplates kept).
+  lines only when they change; the controls card only on F1; nameplates kept; damage numbers were kept here, then
+  removed on 2026-12-15, see "Fights you can see").
   `src/client/Vitals.lua` (Init(gui) from Main; tuning Config.Hud Lines / Skills / Notes / Gem): `Fill` (Health,
   Stamina, Posture, Charge; Main sizes them), `Step(now)` polls each fill's share (property signals are not fired by
   the smoke mock) and stacks moving lines above health (`Stack`), `Fight()` (Main: health dropped, any CombatEvent
@@ -1250,6 +1251,22 @@ Client tab screenshot, because Andy cannot read logs another way.
   Random (`skyCrown`). Tests: "lots:", the new "street:" sign and cab checks in scenario.lua. Not done: the combat
   notes from the same clips (camera inside the sentry, red flashes, stacked damage numbers, the bat covering the
   target) and the death screen's "00:00 ALIVE" are the next round.
+- Fights you can see (owner, 2026-12-15, answers relayed from the "darkness arc" / "denser city" clips: the camera
+  "BOTH" pushes out/up and the body fades if no room; hits "just impact, no flash", the body flinches back with sparks
+  or blood; damage numbers "remove them entirely"; the bat "BOTH" real size and a swing path beside the target).
+  `src/client/CameraClear.lua` (render step 204, Config.CameraClear): every other player and NPC-tagged body within
+  Range is a capsule (`Capsule`, sized by Swings.ScaleOf); a camera inside one is lifted over it (MaxLift, no wall
+  above) else pulled in toward the head (`Solve`), looking at the same point; with no room the body fades
+  (LocalTransparencyModifier, restored); the own melee weapon fades (WeaponFade) while it lies within WeaponClear of
+  the camera's centre line. Main: FLASH has no Hit/Block/Parry/GuardBreak tints; `feel.flinch(char, dir, hard)` tips
+  the Waist back along the blow (Config.Impacts.Hit.Flinch); flesh gets `IMP.Hit.Blood` at the contact (sparks only on
+  plate); no damage numbers anywhere (floatWord stays for the words). Melee at real size: Weapons `Model = { Scale }`
+  (PipeClub 0.62, RebarBlade 0.6, ShockBaton 0.56, ScrapSpear 0.72, Sledge 0.6; HeldWeapons shrinks toward the grip)
+  and every melee Range = hand reach (2.1) + the scaled length, so the trace ends at the visible tip (club 5.2, was 7);
+  NPC Ranges cut in step (Raider 4.4, Brute 4.8, Shocker 5.8, Rival 4.6, Sentry 4.2, Warden 5.6). Swings SlashR/SlashL
+  pass mid-swing at pitch -7 (the chest, below the eye line). Death screen: `Vitals.DeathLine(summary)`; Street.Caught
+  sends the real time alive (it sent 0) and the killer's name. Tests: "hits:", "camera clear:", "death screen:" in
+  client.lua. Unseen in game: all of it; the reach change is Claude's reading of "real size".
 ## State (2026-11-13)
 - Endeavor v176 (2026-12-11): the city filled and the lift street lit (block above). Awaits Andy: docs/TESTING.md
   "Endeavor: the city filled and the lift street lit".
