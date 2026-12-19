@@ -1700,6 +1700,18 @@ damage numbers, weapons at real size, and the death screen's time.
 - [ ] Reach feels right for the smaller weapons: you have to stand closer to hit, and so do the enemies. Say if it now feels too short.
 - [ ] Die in the lift street: the death screen shows how long this body has been alive (not 00:00) and who killed you. A permadeath elsewhere shows the time as before.
 
+## Front: rifles checked against more photos (2026-12-19, Front v60)
+New photos of an AKM, a Colt M4A1, an M14 and an M1A were measured part by part and the models moved to match.
+Photo-over-model sheets: /mnt/project-files/front-guns/real-measurements/photo-check-2/.
+- [ ] AKM, AK-47, AK-74: the trigger guard and magazine sit higher on the receiver, the dust cover and gas tube are
+      taller, the grip sits a little further back, the magazine curves forward more; the AKM's and AK-74's stock is
+      straighter than the AK-47's. The hands still close on the grip and the magazine.
+- [ ] M4A1: the barrel ahead of the front sight is shorter, the rear sight sits further back; with the stock out it
+      is the same overall length. Aim down the irons: the rear sight and front post line up.
+- [ ] M14 and M1A: the magazine hangs well ahead of the trigger guard (not right behind it); the stock and gas
+      cylinder end a bit further back. M1 Garand: the rear sight sits closer to the trigger and the front sight a
+      little back from the muzzle.
+
 ## Front: rifles checked against photos (2026-12-19, Front v59)
 The rifles were laid over real side-view photos and fixed where they differed. Photo-over-model sheets:
 /mnt/project-files/front-guns/real-measurements/photo-check/.

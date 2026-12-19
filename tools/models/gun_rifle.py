@@ -25,6 +25,13 @@ RS = -1.85                                   # the rear aperture: in the carry h
 # Photo check (2026-12-19, a Wikimedia side view of an M16A1 laid over the model at the same overall length): the rear
 # aperture sits up the handle's sloping rear leg (1.7 further forward than first built), the front sight base is an A
 # frame whose post stands at its FRONT, 14.45 ahead of the upper (carbine 9.2), so the radius is still 19.7 / 14.45.
+# Second photo check (2026-12-19, a Colt M4A1 side view, scaled by its upper receiver (7.2 long) and agreeing with the
+# published 14.5 sight radius and 29.75 collapsed length): on the carbine the bolt face sits 1.15 behind the upper's
+# front (BFC; the A2 birdcage then ends 15.1 ahead of it), the front sight post 8.55 ahead of the upper, the flat top's
+# rear aperture 5.95 behind the upper's front (RSF), and the stock reaches 0.75 further back
+# so the carbine is still 33.0 with the stock out. The M16A1 keeps its published layout.
+BFC = 1.15                                   # the bolt face behind the upper's front, on barrels under 18 inches
+RSF = -2.55                                  # the flat top's rear aperture
 REAL = {
     "M16A1": dict(overall=38.8, barrel=20.0, sight_radius=19.75, lop=12.875, sight_height=2.6),
     "M4A1": dict(overall=33.0, barrel=14.5, sight_radius=14.5, sight_height=2.6),
@@ -33,7 +40,7 @@ REAL = {
 def gas(bl):
     """The front sight post, inches ahead of the upper's front face: rifle length on 18 inches and up (the gas port is
     under the base, 1.1 behind the post)."""
-    return 14.45 if bl >= 18 else 9.2
+    return 14.45 if bl >= 18 else 8.55
 
 LOWER = {1: "Lower receiver", 2: "Buffer tube", 3: "Stock", 4: "Buffer spring", 5: "Buffer", 6: "End plate",
          7: "Castle nut", 8: "Pistol grip", 9: "Grip screw", 10: "Grip screw washer", 11: "Safety detent spring",
@@ -64,12 +71,14 @@ COMPONENTS = {"Upper": "Receiver", "Lower": "Receiver", "Charging": "Receiver", 
               "Stock": "Receiver", "Magazine": "Receiver", "Barrel": "Barrel", "Muzzle": "Muzzle"}
 
 def muzzle(o):
-    return 3.4 - (BF if o.get("hg") else 0.0) + o.get("barrel", 16.0)
+    bl = o.get("barrel", 16.0)
+    return 3.4 - ((BF if bl >= 18 else BFC) if o.get("hg") else 0.0) + bl
 
 def handguard(o):
     """(front, back) of the handguard: from the delta ring to the front sight base."""
     if o.get("hg"):
-        return 3.4 + 0.85, 3.4 + gas(o.get("barrel", 16.0)) - 2.0
+        bl = o.get("barrel", 16.0)
+        return 3.4 + 0.85, 3.4 + gas(bl) - (2.0 if bl >= 18 else 1.6)
     return 3.4 + 0.3, 3.4 + 0.3 + o.get("rail", 10.0)
 
 def anchors(o):
@@ -82,7 +91,8 @@ def anchors(o):
 def marks(o):
     """Landmarks for gun_compare.py (inches): where the real measurements are taken."""
     MU = muzzle(o)
-    return {"bolt_face": 3.4 - BF, "muzzle": MU, "rear_sight": (RS, SIGHT), "front_sight": (3.4 + gas(o.get("barrel", 16.0)), SIGHT),
+    return {"bolt_face": 3.4 - (BF if o.get("barrel", 16.0) >= 18 else BFC), "muzzle": MU,
+            "rear_sight": (RS if o.get("a1") else RSF, SIGHT), "front_sight": (3.4 + gas(o.get("barrel", 16.0)), SIGHT),
             "trigger": -0.35 + FC, "device_tip": MU + 1.75}
 
 @platform("rifle", "Rifle", VARIANTS, origin=(0, OY, OZ))
@@ -205,9 +215,10 @@ def build(o):
         bv.span((-0.06, 2.3, -0.06), (0.06, 2.45, 0.06), M=T(0.26 * math.cos(a), 0, 0.26 * math.sin(a)))
     if not o.get("a1"):                     # the flat top's fixed rear sight: aperture at SIGHT, as in the handle
         rs = B(9, "Gunmetal", "Upper", (0, -4.0, 6.0))
-        rs.side([(RS - 0.35, 0.92), (RS + 0.65, 0.92), (RS + 0.55, 1.3), (RS + 0.25, 2.95), (RS - 0.2, 2.95), (RS - 0.3, 1.3)], 0.62, bev=0.04)
-        rs.span((-0.07, RS - 0.4, 2.75), (0.07, RS + 0.4, 3.0), cut=True)
-        rs.cyl(0.05, 1.4, (0, RS, SIGHT), cut=True, seg=10)
+        RF = RSF
+        rs.side([(RF - 0.35, 0.92), (RF + 0.65, 0.92), (RF + 0.55, 1.3), (RF + 0.25, 2.95), (RF - 0.2, 2.95), (RF - 0.3, 1.3)], 0.62, bev=0.04)
+        rs.span((-0.07, RF - 0.4, 2.75), (0.07, RF + 0.4, 3.0), cut=True)
+        rs.cyl(0.05, 1.4, (0, RF, SIGHT), cut=True, seg=10)
     FS = Y1 + gas(BL)                                                       # the post, at the front of the base
     if o.get("hg"):                       # the A-frame front sight base: it is the gas block too
         fb = B(10, "Gunmetal", "Barrel", (0, 4, 1.2))
@@ -299,7 +310,7 @@ def build(o):
     L(5, "Gunmetal", "Stock", None, hidden=True).cyl(0.48, 3.2, (0, Y0 - 3.0, -0.05), seg=16)
     L(4, "Gunmetal", "Stock", None, hidden=True).spring(0.42, 0.04, 6.4, 22, (0, Y0 - 4.2, -0.05))
     st = L(3, "Polymer", "Stock", (0, -6, -0.3))
-    s0 = Y0 - 4.3                           # the carbine stock pulled out to the last stop (M4 overall 33.0)
+    s0 = Y0 - 5.05                          # the carbine stock pulled out to the last stop (M4 overall 33.0)
     if o.get("a1"):                                                         # the long fixed stock
         # (M16A1 overall 38.8: the butt plate ends 10.3 behind the upper; the toe 4.4 under the comb)
         st.loft([[(x, Y0 - d, (top + bot) / 2 + z) for x, z in rounded(w, top - bot, 0.3, 5)]

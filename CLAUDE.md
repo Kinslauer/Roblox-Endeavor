@@ -1294,7 +1294,22 @@ Client tab screenshot, because Andy cannot read logs another way.
   wrist, the M14's magazine 0.6 back, its rear sight RS14 -1.4, its suppressor reaching HIDE 3.5 past the muzzle
   with the front sight on its back end, and its pull 13.2 (butt -15.35). Wikimedia answers 429 to fast requests:
   space them 20 s apart. Sheets: /mnt/project-files/front-guns/real-measurements/photo-check.
+  Second photo check (Front v60, same day, after Andy: "you couldnt find photos of the most famous rifles in the
+  world?"): Commons' API was rate-limited, but upload.wikimedia.org thumbnails at standard widths (1280, 1920) load
+  directly by the md5 path of the file name. Photos: an AKM (Armémuseum, noBG, level), a Colt M4A1, a museum M14, an
+  M1A NM. Method that works: scale each photo by a part of known size (the AR upper 7.2, or the sight radius), anchor
+  it on one landmark (upper front, trigger, muzzle tip), measure each feature's distance in inches (scratch prof.py /
+  overlay2.py), never scale by overall length (stocks collapse, ends distort). Found: v59 had levelled the AK-47 photo
+  by 2 degrees instead of 0.5 and moved the M14 magazine the wrong way. Fixed: gun_ak.py LZ/COVER/GT/TS/BUTT (lower group
+  0.3 higher, taller cover and gas tube, grip OY -4.1, trigger back 0.4, a two-circle magazine, AKM/AK-74 stock
+  straighter than the AK-47's); gun_garand.py (trigger guard -3.15..-0.8, M14 magazine 3.0 ahead of the trigger and
+  straight, M14 stock front and gas cylinder 0.9 back, M1 rear sight -1.2 and front sight 1.45 behind the muzzle);
+  gun_rifle.py BFC 1.15 and gas 8.55 on carbine barrels, flat-top rear sight RSF -2.55, carbine stock 0.75 further out
+  (M4A1 sight radius 14.5, overall 33.0). The M16A1 photo disagrees with its published sight radius (lens distortion),
+  so the M16A1 stays on the published numbers. Sheets: .../real-measurements/photo-check-2/.
 ## State (2026-11-13)
+- Front v60 (2026-12-19): second photo check, M4A1, AKM, M1A/M14 and the AK-47 fixed (block "Rifles to real
+  measurements"). Awaits Andy: docs/TESTING.md "Front: rifles checked against more photos".
 - Front v59 (2026-12-19): the rifles checked against photos and fixed (block "Rifles to real measurements", photo
   check). Awaits Andy: docs/TESTING.md "Front: rifles checked against photos".
 - Front v58 (2026-12-19): the rifles rebuilt to real measurements (block "Rifles to real measurements"). Real server:
