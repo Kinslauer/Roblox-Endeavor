@@ -200,6 +200,10 @@ class Part:
             print("MAKE", self.num, self.name, len(self.cutters), flush=True)
         ob = obj_from_bmesh(self.name, self.bm, mat(self.material))
         ob.name = f"P{self.num}_{self.name}"
+        if os.environ.get("GUN_NOCUT"):        # layout previews: skip the slow boolean cuts
+            for c in self.cutters:
+                c.free()
+            self.cutters = []
         for i, c in enumerate(self.cutters):
             me = bpy.data.meshes.new("cut")
             c.to_mesh(me)

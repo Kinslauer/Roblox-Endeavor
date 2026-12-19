@@ -8,11 +8,28 @@ from mathutils import Vector, Matrix
 from gunparts import Part, platform, suppressor, weapon_light, rounded, T, RX, RY, RZ, I4
 
 TH = math.radians(25)
-OY, OZ = -1.75, -2.05
+OY, OZ = -2.5, -2.05                         # the top of the pistol grip (2026-12-19: 0.75 further back, see REAL)
 GM = T(0, OY, OZ) @ RX(-25)
+FC = -0.75                                   # the trigger group moved back by this (LOP 12.875 on the A1 stock)
 
 def g(u, v):
     return (OY + u * math.cos(TH) + v * math.sin(TH), OZ - u * math.sin(TH) + v * math.cos(TH))
+
+# Real measurements (2026-12-19, "accurate rifle models"), inches. Published: M16A1 overall 38.8 (986 mm), barrel 20,
+# sight radius 19.75, A1 stock length of pull 12.875 (A2 5/8 longer); M4 overall 33.0 stock out / 29.75 in, barrel
+# 14.5; AR sights 2.6 over the bore. Derived from those: the bolt face 0.4 behind the upper's front face, the front
+# sight base over the gas port (rifle 12.8, carbine 7.8 ahead of the upper), the A1 birdcage 1.75 past the muzzle.
+BF = 0.4                                     # the closed bolt's face, behind the upper's front face (barrel length starts here)
+SIGHT = 2.6                                  # sight line over the bore (A1 handle aperture, flat-top rear sight, front post)
+RS = -3.55                                   # the rear aperture: at the back of the carry handle / the rail
+REAL = {
+    "M16A1": dict(overall=38.8, barrel=20.0, sight_radius=19.75, lop=12.875, sight_height=2.6),
+    "M4A1": dict(overall=33.0, barrel=14.5, sight_radius=14.5, sight_height=2.6),
+}
+
+def gas(bl):
+    """The gas port / front sight base, inches ahead of the upper's front face: rifle length on 18 inches and up."""
+    return 12.8 if bl >= 18 else 7.8
 
 LOWER = {1: "Lower receiver", 2: "Buffer tube", 3: "Stock", 4: "Buffer spring", 5: "Buffer", 6: "End plate",
          7: "Castle nut", 8: "Pistol grip", 9: "Grip screw", 10: "Grip screw washer", 11: "Safety detent spring",
@@ -31,18 +48,38 @@ VARIANTS = {
     "Rifle16": dict(barrel=16.0, rail=10.0, chart=True, title="RIFLE  -  LOWER L1-L35, UPPER U1-U8, THE REST B1-B10"),
     "Rifle10": dict(barrel=10.5, rail=9.0, can=6.5, light=True),
     "Rifle20": dict(barrel=20.0, rail=13.0),
-    # the Front's M16A1, as components (no accessories built in)
-    "AR20": dict(barrel=20.0, rail=12.0), "AR16": dict(barrel=16.0, rail=10.0), "AR10": dict(barrel=10.5, rail=7.0),
-    "ARA1": dict(barrel=20.0, rail=12.0, a1=True),                       # the M16A1's own receiver: carry handle, fixed stock
+    # the Front's M16A1 / M4A1, as components (no accessories built in). hg: the handguard ("A1" triangular rifle,
+    # "M4" the ribbed carbine one); a1 = the M16A1's own receiver: carry handle, fixed stock
+    "AR20": dict(barrel=20.0, hg="A1", device="A1"), "AR16": dict(barrel=16.0, hg="M4", device="A2"),
+    "AR14": dict(barrel=14.5, hg="M4", device="A2"), "AR10": dict(barrel=10.5, hg="M4", device="A2"),
+    "ARA1": dict(barrel=20.0, hg="A1", device="A1", a1=True),
 }
 
 # which component each moving group belongs to (gunparts.export_components)
 COMPONENTS = {"Upper": "Receiver", "Lower": "Receiver", "Charging": "Receiver", "Carrier": "Receiver", "Trigger": "Receiver",
               "Stock": "Receiver", "Magazine": "Receiver", "Barrel": "Barrel", "Muzzle": "Muzzle"}
 
+def muzzle(o):
+    return 3.4 - (BF if o.get("hg") else 0.0) + o.get("barrel", 16.0)
+
+def handguard(o):
+    """(front, back) of the handguard: from the delta ring to the front sight base."""
+    if o.get("hg"):
+        return 3.4 + 0.85, 3.4 + gas(o.get("barrel", 16.0)) - 0.55
+    return 3.4 + 0.3, 3.4 + 0.3 + o.get("rail", 10.0)
+
 def anchors(o):
-    BL, RL = o.get("barrel", 16.0), o.get("rail", 10.0)
-    return {"Muzzle": (0, 3.4 + BL, 0), "Optic": (0, -1.2, 2.05 if o.get("a1") else 0.92), "Under": (0, 3.4 + 0.3 + RL * 0.55, -0.78), "MuzzleEnd": (0, 3.4 + BL + 2.0, 0)}
+    MU = muzzle(o)
+    h0, h1 = handguard(o)
+    tip = 1.75 if o.get("hg") else 1.6
+    return {"Muzzle": (0, MU - 0.5, 0), "Optic": (0, -1.6, 2.95) if o.get("a1") else (0, -1.2, 0.92),
+            "Under": (0, h0 + (h1 - h0) * 0.55, -0.92 if o.get("hg") else -0.78), "MuzzleEnd": (0, MU + tip, 0)}
+
+def marks(o):
+    """Landmarks for gun_compare.py (inches): where the real measurements are taken."""
+    MU = muzzle(o)
+    return {"bolt_face": 3.4 - BF, "muzzle": MU, "rear_sight": (RS, SIGHT), "front_sight": (3.4 + gas(o.get("barrel", 16.0)), SIGHT),
+            "trigger": -0.35 + FC, "device_tip": MU + 1.75}
 
 @platform("rifle", "Rifle", VARIANTS, origin=(0, OY, OZ))
 def build(o):
@@ -63,11 +100,18 @@ def build(o):
     u.front([(-0.45, -0.62), (0.45, -0.62), (0.5, -0.2), (0.45, 0.35), (0.3, 0.55), (-0.3, 0.55), (-0.45, 0.35), (-0.5, -0.2)],
             Y1 - Y0, y=(Y0 + Y1) / 2, bev=0.04)
     u.span((-0.42, Y0, 0.55), (0.42, Y1, 0.92), bev=0.03)                  # the flat top rail
-    for k in range(int((Y1 - Y0) / 0.394)):                                 # rail slots
+    for k in range(0 if o.get("a1") else int((Y1 - Y0) / 0.394)):           # rail slots (the A1 has a plain top under its handle)
         u.span((-0.5, Y0 + 0.2 + k * 0.394, 0.8), (0.5, Y0 + 0.4 + k * 0.394, 0.95), cut=True)
     if o.get("a1"):                                                         # the carry handle with the rear sight in it
-        u.side([(Y0 + 0.3, 0.85), (Y1 - 0.9, 0.85), (Y1 - 1.4, 1.3), (Y1 - 1.8, 1.95), (Y0 + 0.6, 2.05), (Y0 + 0.3, 1.7)], 0.5, bev=0.06)
-        u.span((-0.4, Y0 + 1.5, 1.12), (0.4, Y1 - 2.4, 1.72), cut=True)
+        # the A1 handle (2026-12-19, to measure): its rear block carries the aperture at SIGHT over the bore
+        u.side([(Y0 + 0.05, 0.85), (Y1 - 0.4, 0.85), (Y1 - 1.0, 1.6), (Y1 - 1.9, 2.95), (RS + 0.55, 2.95), (RS + 0.4, 3.05),
+                (RS - 0.25, 3.05), (Y0 + 0.05, 2.3)], 0.62, bev=0.06)
+        u.span((-0.45, RS + 0.9, 1.2), (0.45, Y1 - 2.0, 2.6), cut=True)                      # the hand hole
+        u.span((-0.4, Y1 - 2.0, 1.2), (0.4, Y1 - 1.0, 1.9), cut=True)
+        u.span((-0.07, RS - 0.35, 2.75), (0.07, RS + 0.35, 3.2), cut=True)                     # the aperture's slot
+        u.cyl(0.05, 1.2, (0, RS, SIGHT), cut=True, seg=10)                                     # and its peep hole
+        for sx in (-1, 1):                                                                     # windage drum
+            u.cyl(0.24, 0.12, (sx * 0.36, RS + 0.1, 2.3), axis="X", seg=16)
     u.cyl(0.62, 0.35, (0, Y1 - 0.15, 0), seg=28)                            # barrel extension threads boss
     u.span((0.2, -1.0, -0.38), (0.7, 1.7, 0.25), cut=True)                 # ejection port
     u.side([(-2.6, 0.0), (-1.8, 0.0), (-1.9, 0.35), (-2.5, 0.35)], 0.5, x=0.5, bev=0.06)    # forward assist housing
@@ -93,28 +137,60 @@ def build(o):
     # ---------------------------------------------------------------- barrel group
     b = B(1, "Gunmetal", "Barrel", (0, 6, 3.0))
     b.cyl(0.5, 0.6, (0, Y1 - 0.3, 0), seg=24)                               # barrel extension
+    MU = muzzle(o)                                                          # the barrel is BL from the bolt face
+    br = 0.31 if o.get("hg") == "A1" else 0.37                              # A1 pencil barrel; the M4's heavier one
     b.tube(0.42, 0.11, 2.0, (0, Y1 + 1.0, 0), seg=24)
-    b.tube(0.36, 0.11, BL - 2.0, (0, Y1 + 2.0 + (BL - 2.0) / 2, 0), seg=24)
-    b.cyl(0.3, 0.6, (0, Y1 + BL + 0.3, 0), seg=20)                          # muzzle threads
-    B(2, "Gunmetal", "Barrel", (0, 4, 3.0)).cyl(0.68, 0.75, (0, Y1 + 0.38, 0), seg=28)
-    gb = B(4, "Gunmetal", "Barrel", (0, 6, 1.6), hidden=RL > BL * 0.62)
+    b.tube(br, 0.11, MU - Y1 - 2.0 - 0.5, (0, (Y1 + 2.0 + MU - 0.5) / 2, 0), seg=24)
+    b.cyl(0.28, 0.5, (0, MU - 0.25, 0), seg=20)                             # muzzle threads, under the device
+    bn = B(2, "Gunmetal", "Barrel", (0, 4, 3.0)).cyl(0.68, 0.75, (0, Y1 + 0.38, 0), seg=28)
+    if o.get("hg"):                                                         # the delta ring and its weld spring cover
+        bn.cyl(1.0, 0.5, (0, Y1 + 0.55, 0), seg=32, r2=0.94)
+    gb = B(4, "Gunmetal", "Barrel", (0, 6, 1.6), hidden=bool(o.get("hg")) or RL > BL * 0.62)
     gb.span((-0.4, Y1 + RL * 0.75, -0.4), (0.4, Y1 + RL * 0.75 + 0.7, 0.68), bev=0.05)
     h = B(3, "Polymer", "Barrel", (0, 4, 0))
+    H0, H1 = handguard(o)
+    if o.get("hg") == "A1":               # the triangular rifle handguard: flat top, rounded sides falling to a keel
+        tri = [(0.78, 0.7), (0.9, 0.2), (0.62, -0.55), (0.2, -0.98), (-0.2, -0.98), (-0.62, -0.55), (-0.9, 0.2), (-0.78, 0.7),
+               (-0.45, 0.86), (0.45, 0.86)]
+        h.loft([[(x * k, y0, z * k) for x, z in tri] for y0, k in ((H0, 0.97), (H0 + 0.6, 1.0), (H1 - 0.6, 0.93), (H1, 0.88))])
+        h.cyl(0.5, H1 - H0 + 2, (0, (H0 + H1) / 2, 0), seg=20, cut=True)
+        for k in range(6):                                                   # the vent holes along the keel
+            h.cyl(0.09, 1.0, (0, H0 + 1.4 + k * (H1 - H0 - 2.8) / 5, -0.8), axis="Z", seg=10, cut=True)
+        h.cyl(0.6, 0.35, (0, H1 + 0.12, 0), seg=24)                          # the front cap
+    elif o.get("hg") == "M4":             # the ribbed round carbine handguard
+        h.loft([[(r * math.cos(2 * math.pi * k / 24), y0, r * math.sin(2 * math.pi * k / 24) - 0.04) for k in range(24)]
+                for y0, r in ((H0, 0.84), (H0 + 0.5, 0.88), (H1 - 0.5, 0.88), (H1, 0.8))])
+        for k in range(14):                                                  # ribs
+            a = 360 * k / 14
+            h.box((0.09, H1 - H0 - 1.2, 0.08), (0, 0, 0), M=T(0, (H0 + H1) / 2, -0.04) @ RY(a) @ T(0, 0, 0.9))
+        h.cyl(0.62, H1 - H0 + 2, (0, (H0 + H1) / 2, 0), seg=20, cut=True)
+        for k in range(6):
+            h.cyl(0.1, 1.2, (0, H0 + 1.0 + k * (H1 - H0 - 2.0) / 5, -0.8), axis="Z", seg=10, cut=True)
+        h.cyl(0.58, 0.35, (0, H1 + 0.12, 0), seg=24)
     sec = [(0.78 * math.cos(2 * math.pi * k / 8 + math.pi / 8), 0.78 * math.sin(2 * math.pi * k / 8 + math.pi / 8)) for k in range(8)]
-    h.front(sec, RL, y=Y1 + 0.3 + RL / 2, bev=0.08)
-    h.span((-0.42, Y1 + 0.3, 0.6), (0.42, Y1 + 0.3 + RL, 0.92), bev=0.03)   # its top rail, level with the receiver's
-    for k in range(int(RL / 0.394)):
-        h.span((-0.5, Y1 + 0.5 + k * 0.394, 0.8), (0.5, Y1 + 0.7 + k * 0.394, 0.95), cut=True)
-    for k in range(int((RL - 1.2) / 1.6)):                                  # mounting slots on the sides and bottom
-        for M in (I4, RY(90), RY(-90)):
-            h.span((-0.12, Y1 + 1.0 + k * 1.6, -1.0), (0.12, Y1 + 2.2 + k * 1.6, -0.5), M=M, cut=True)
-    h.cyl(0.66, RL + 1, (0, Y1 + 0.3 + RL / 2, 0), seg=24, cut=True)        # hollow
+    if not o.get("hg"):                   # the railed handguard of the older Rifle variants
+        h.front(sec, RL, y=Y1 + 0.3 + RL / 2, bev=0.08)
+        h.span((-0.42, Y1 + 0.3, 0.6), (0.42, Y1 + 0.3 + RL, 0.92), bev=0.03)   # its top rail, level with the receiver's
+        for k in range(int(RL / 0.394)):
+            h.span((-0.5, Y1 + 0.5 + k * 0.394, 0.8), (0.5, Y1 + 0.7 + k * 0.394, 0.95), cut=True)
+        for k in range(int((RL - 1.2) / 1.6)):                                  # mounting slots on the sides and bottom
+            for M in (I4, RY(90), RY(-90)):
+                h.span((-0.12, Y1 + 1.0 + k * 1.6, -1.0), (0.12, Y1 + 2.2 + k * 1.6, -0.5), M=M, cut=True)
+        h.cyl(0.66, RL + 1, (0, Y1 + 0.3 + RL / 2, 0), seg=24, cut=True)        # hollow
     md = B(5, "Gunmetal", "Muzzle", (0, 9, 3.0))
-    md.cyl(0.4, 2.0, (0, Y1 + BL + 1.0, 0), seg=24)
-    for k in range(5):
-        a = 90 + 72 * k
-        md.box((0.12, 1.3, 0.5), (0, 0, 0), M=T(0, Y1 + BL + 1.3, 0) @ RY(a) @ T(0, 0, 0.42), cut=True)   # prongs/ports
-    md.cyl(0.2, 3, (0, Y1 + BL + 1.0, 0), seg=16, cut=True)
+    if o.get("device"):                   # the birdcage, 2.25 long from the threads: A1 slotted all round, A2 closed underneath
+        D0 = MU - 0.5
+        md.cyl(0.43, 2.25, (0, D0 + 1.125, 0), seg=28)
+        md.cyl(0.38, 0.3, (0, D0 + 2.1, 0), seg=28, r2=0.33)
+        for a in ((0, 60, 120, 180, 240, 300) if o["device"] == "A1" else (0, 50, 100, 260, 310)):
+            md.box((0.13, 1.2, 0.5), (0, 0, 0), M=T(0, D0 + 1.4, 0) @ RY(a) @ T(0, 0, 0.42), cut=True)
+        md.cyl(0.22, 5, (0, D0 + 1.0, 0), seg=16, cut=True)
+    else:
+        md.cyl(0.4, 2.0, (0, Y1 + BL + 1.0, 0), seg=24)
+        for k in range(5):
+            a = 90 + 72 * k
+            md.box((0.12, 1.3, 0.5), (0, 0, 0), M=T(0, Y1 + BL + 1.3, 0) @ RY(a) @ T(0, 0, 0.42), cut=True)   # prongs/ports
+        md.cyl(0.2, 3, (0, Y1 + BL + 1.0, 0), seg=16, cut=True)
     bc = B(6, "Gunmetal", "Carrier", (0, -1, 8.8))
     bc.cyl(0.4, 4.6, (0, -1.3, 0.0), seg=20).span((-0.15, -1.6, 0.35), (0.15, 0.4, 0.55), bev=0.03)   # carrier, gas key
     bv = B(7, "Gunmetal", "Carrier", (0, 6, 8.8))
@@ -122,17 +198,32 @@ def build(o):
     for k in range(7):
         a = 2 * math.pi * k / 7
         bv.span((-0.06, 2.3, -0.06), (0.06, 2.45, 0.06), M=T(0.26 * math.cos(a), 0, 0.26 * math.sin(a)))
-    B(9, "Gunmetal", "Upper", (0, -4.0, 6.0)).side(
-        [(Y0 + 0.3, 0.92), (Y0 + 1.3, 0.92), (Y0 + 1.2, 1.35), (Y0 + 0.75, 1.75), (Y0 + 0.45, 1.75), (Y0 + 0.35, 1.3)], 0.6, bev=0.04).span(
-        (-0.08, Y0 + 0.5, 1.45), (0.08, Y0 + 0.7, 1.9), cut=True)
-    B(10, "Gunmetal", "Barrel", (0, 4, 1.2)).side(
-        [(Y1 + RL - 0.6, 0.92), (Y1 + RL + 0.25, 0.92), (Y1 + RL + 0.15, 1.35), (Y1 + RL - 0.1, 1.85), (Y1 + RL - 0.35, 1.85),
-         (Y1 + RL - 0.5, 1.35)], 0.6, bev=0.04)
+    if not o.get("a1"):                     # the flat top's fixed rear sight: aperture at SIGHT, as in the handle
+        rs = B(9, "Gunmetal", "Upper", (0, -4.0, 6.0))
+        rs.side([(RS - 0.35, 0.92), (RS + 0.65, 0.92), (RS + 0.55, 1.3), (RS + 0.25, 2.95), (RS - 0.2, 2.95), (RS - 0.3, 1.3)], 0.62, bev=0.04)
+        rs.span((-0.07, RS - 0.4, 2.75), (0.07, RS + 0.4, 3.0), cut=True)
+        rs.cyl(0.05, 1.4, (0, RS, SIGHT), cut=True, seg=10)
+    FS = Y1 + gas(BL)                                                       # the post, over the gas port
+    if o.get("hg"):                       # the A-frame front sight base: it is the gas block too
+        fb = B(10, "Gunmetal", "Barrel", (0, 4, 1.2))
+        fb.cyl(0.55, 1.0, (0, FS, 0), seg=24)                                 # the clamp round the barrel
+        fb.side([(FS - 0.5, -0.4), (FS + 0.5, -0.4), (FS + 0.5, 0.3), (FS + 0.22, 2.2), (FS - 0.22, 2.2), (FS - 0.5, 0.3)], 0.62, bev=0.05)
+        fb.span((-0.2, FS - 0.45, 0.62), (0.2, FS + 0.1, 1.5), cut=True)    # the window through the frame
+        for sx in (-1, 1):                                                   # the ears round the post
+            fb.side([(FS - 0.28, 2.1), (FS + 0.28, 2.1), (FS + 0.22, SIGHT + 0.1), (FS - 0.18, SIGHT + 0.1)], 0.09, x=sx * 0.25, bev=0.02)
+        fb.span((-0.14, FS - 0.1, -0.95), (0.14, FS + 0.55, -0.4), bev=0.03)  # the bayonet lug
+        fb.cyl(0.05, 0.75, (0, FS, SIGHT - 0.375), axis="Z", seg=8)               # the post: its tip is the sight line
+        fb.tube(0.2, 0.15, 0.08, (0, FS + 0.62, -0.7), axis="X", seg=12)      # sling swivel
+        fb.cyl(0.38, 0.3, (0, FS - 0.62, 0), seg=20)                         # the handguard cap's seat
+    else:
+        B(10, "Gunmetal", "Barrel", (0, 4, 1.2)).side(
+            [(Y1 + RL - 0.6, 0.92), (Y1 + RL + 0.25, 0.92), (Y1 + RL + 0.15, 1.35), (Y1 + RL - 0.1, 1.85), (Y1 + RL - 0.35, 1.85),
+             (Y1 + RL - 0.5, 1.35)], 0.6, bev=0.04)
 
     # ---------------------------------------------------------------- lower receiver
     lo = L(1, "Gunmetal", "Lower", (0, 0, 0))
-    lo.side([(Y1 - 0.15, -0.62), (Y0 + 0.15, -0.62), (Y0 - 0.25, -0.2), (Y0 - 0.25, -1.3), (-2.2, -1.85), g(-0.6, 0.15),
-             g(0.55, 0.15), (-0.2, -1.95), (0.25, -1.85), (0.3, -3.2), (0.25, -3.45), (3.2, -3.45), (3.25, -2.6),
+    lo.side([(Y1 - 0.15, -0.62), (Y0 + 0.15, -0.62), (Y0 - 0.25, -0.2), (Y0 - 0.25, -1.3), (-2.2 + FC, -1.85), g(-0.6, 0.15),
+             g(0.55, 0.15), (-0.2 + FC, -1.95), (0.25, -1.85), (0.3, -3.2), (0.25, -3.45), (3.2, -3.45), (3.25, -2.6),
              (3.6, -1.7), (Y1 + 0.2, -1.2), (Y1 + 0.35, -0.85)], 0.9, bev=0.05)
     # the magazine well (2026-12-10 upgrade): wider than the receiver walls, flared at the mouth, so the magazine sits
     # inside it instead of showing its whole side (the old cut was wider than the receiver and took the walls away)
@@ -140,18 +231,18 @@ def build(o):
     lo.loft([[(x, y, -3.5) for x, y in rounded(1.2, 3.25, 0.16)], [(x, y, -3.3) for x, y in rounded(1.2, 3.25, 0.16)],
              [(x, y, -3.05) for x, y in rounded(1.06, 3.0, 0.12)]], M=T(0, 1.75, 0))
     lo.span((-0.44, 0.38, -3.8), (0.44, 3.08, -0.8), cut=True)             # magazine well
-    lo.span((-0.25, -1.55, -2.0), (0.25, 0.2, -0.8), cut=True)              # fire control pocket under the trigger
+    lo.span((-0.25, -1.55 + FC, -2.0), (0.25, 0.2, -0.8), cut=True)              # fire control pocket under the trigger
     lo.cyl(0.58, 1.0, (0, Y0 - 0.4, -0.05), cut=True)                       # buffer tube thread
     for z in (-2.95, -2.65, -2.35):                                         # the magwell's grip ridges
         lo.span((0.5, 0.7, z), (0.56, 2.9, z + 0.07), cut=True)
         lo.span((-0.56, 0.7, z), (-0.5, 2.9, z + 0.07), cut=True)
     lo.span((0.49, 0.7, -2.1), (0.56, 2.6, -1.45), cut=True)               # the shallow side pocket (roll marks sit here)
     lo.span((-0.56, 0.7, -2.1), (-0.49, 2.6, -1.45), cut=True)
-    L(25, "Gunmetal", "Lower", None).span((-0.22, -1.5, -2.25), (0.22, 0.25, -2.12), bev=0.03).span(
+    L(25, "Gunmetal", "Lower", None).span((-0.22, -1.5 + FC, -2.25), (0.22, 0.25, -2.12), bev=0.03).span(
         (-0.22, 0.1, -2.25), (0.22, 0.25, -1.85), bev=0.03)
     L(26, "Gunmetal", "Lower", None, hidden=True).rod(0.03, (-0.45, 0.17, -1.9), (0.45, 0.17, -1.9), seg=6)
-    L(19, "Gunmetal", "Lower", None).rod(0.06, (-0.47, -1.05, -1.2), (0.47, -1.05, -1.2)).rod(
-        0.06, (-0.47, -0.25, -1.45), (0.47, -0.25, -1.45))
+    L(19, "Gunmetal", "Lower", None).rod(0.06, (-0.47, -1.05 + FC, -1.2), (0.47, -1.05 + FC, -1.2)).rod(
+        0.06, (-0.47, -0.25 + FC, -1.45), (0.47, -0.25 + FC, -1.45))
     L(22, "Gunmetal", "Lower", None).rod(0.08, (-0.5, Y1 - 0.05, -0.75), (0.5, Y1 - 0.05, -0.75)).cyl(
         0.13, 0.05, (0.5, Y1 - 0.05, -0.75), axis="X", seg=14)
     L(21, "Gunmetal", "Lower", None).rod(0.08, (-0.5, Y0 + 0.2, -0.75), (0.5, Y0 + 0.2, -0.75)).cyl(
@@ -160,18 +251,19 @@ def build(o):
         L(23, "Gunmetal", "Lower", None, hidden=True, label="" if k else None).cyl(0.04, 0.2, (0, y + 0.2, -0.95), axis="Z", seg=6)
         L(24, "Gunmetal", "Lower", None, hidden=True, label="" if k else None).spring(0.035, 0.008, 0.3, 6, (0, y + 0.2, -1.2), axis="Z")
     se = L(20, "Gunmetal", "Lower", None)
-    se.rod(0.1, (-0.55, -1.9, -1.25), (0.5, -1.9, -1.25))
-    se.side([(-2.05, -1.12), (-1.45, -1.1), (-1.4, -1.25), (-1.95, -1.38)], 0.08, x=-0.55, bev=0.02)
-    L(12, "Gunmetal", "Lower", None, hidden=True).cyl(0.035, 0.2, (0, -1.9, -1.5), axis="Z", seg=6)
+    se.rod(0.1, (-0.55, -1.9 + FC, -1.25), (0.5, -1.9 + FC, -1.25))
+    se.side([(-2.05 + FC, -1.12), (-1.45 + FC, -1.1), (-1.4 + FC, -1.25), (-1.95 + FC, -1.38)], 0.08, x=-0.55, bev=0.02)
+    L(12, "Gunmetal", "Lower", None, hidden=True).cyl(0.035, 0.2, (0, -1.9 + FC, -1.5), axis="Z", seg=6)
     L(11, "Gunmetal", "Lower", None, hidden=True).spring(0.03, 0.007, 0.5, 9, (0, *g(0.0, -0.6)), axis="Z", M=I4)
     tr = L(13, "Gunmetal", "Trigger", None)
-    tr.side([(-0.65, -1.35), (-0.2, -1.32), (-0.1, -1.5), (-0.2, -1.9), (-0.32, -1.92), (-0.36, -1.62), (-0.65, -1.5)], 0.25, bev=0.025)
-    L(15, "Gunmetal", "Lower", None, hidden=True).side([(-0.6, -1.2), (-0.25, -1.15), (-0.25, -1.3), (-0.6, -1.35)], 0.12, bev=0.01)
-    L(14, "Gunmetal", "Lower", None, hidden=True).spring(0.03, 0.006, 0.15, 4, (0, -0.45, -1.4), axis="Z")
+    tr.side([(-0.65 + FC, -1.35), (-0.2 + FC, -1.32), (-0.1 + FC, -1.5), (-0.2 + FC, -1.9), (-0.32 + FC, -1.92), (-0.36 + FC, -1.62),
+             (-0.65 + FC, -1.5)], 0.25, bev=0.025)
+    L(15, "Gunmetal", "Lower", None, hidden=True).side([(-0.6 + FC, -1.2), (-0.25 + FC, -1.15), (-0.25 + FC, -1.3), (-0.6 + FC, -1.35)], 0.12, bev=0.01)
+    L(14, "Gunmetal", "Lower", None, hidden=True).spring(0.03, 0.006, 0.15, 4, (0, -0.45 + FC, -1.4), axis="Z")
     L(16, "Gunmetal", "Lower", None, hidden=True).side(
-        [(-1.3, -1.35), (-0.85, -1.35), (-0.8, -0.95), (-1.0, -0.62), (-1.25, -0.62), (-1.3, -1.0)], 0.3, bev=0.02)
-    L(17, "Gunmetal", "Lower", None, hidden=True).spring(0.08, 0.012, 0.4, 3, (0, -0.25, -1.45), axis="X")
-    L(18, "Gunmetal", "Lower", None, hidden=True).spring(0.1, 0.012, 0.42, 3, (0, -1.05, -1.2), axis="X")
+        [(-1.3 + FC, -1.35), (-0.85 + FC, -1.35), (-0.8 + FC, -0.95), (-1.0 + FC, -0.62), (-1.25 + FC, -0.62), (-1.3 + FC, -1.0)], 0.3, bev=0.02)
+    L(17, "Gunmetal", "Lower", None, hidden=True).spring(0.08, 0.012, 0.4, 3, (0, -0.25 + FC, -1.45), axis="X")
+    L(18, "Gunmetal", "Lower", None, hidden=True).spring(0.1, 0.012, 0.42, 3, (0, -1.05 + FC, -1.2), axis="X")
     mc = L(27, "Gunmetal", "Lower", None, hidden=True)
     mc.span((-0.5, 0.15, -1.75), (0.45, 0.32, -1.55))
     L(28, "Gunmetal", "Lower", None).cyl(0.17, 0.18, (0.52, 0.22, -1.65), axis="X", seg=18)
@@ -201,9 +293,11 @@ def build(o):
     L(5, "Gunmetal", "Stock", None, hidden=True).cyl(0.48, 3.2, (0, Y0 - 3.0, -0.05), seg=16)
     L(4, "Gunmetal", "Stock", None, hidden=True).spring(0.42, 0.04, 6.4, 22, (0, Y0 - 4.2, -0.05))
     st = L(3, "Polymer", "Stock", (0, -6, -0.3))
-    s0 = Y0 - 4.0
+    s0 = Y0 - 4.3                           # the carbine stock pulled out to the last stop (M4 overall 33.0)
     if o.get("a1"):                                                         # the long fixed stock
-        st.side([(Y0 - 0.5, 0.62), (Y0 - 10.2, 0.5), (Y0 - 10.2, -3.4), (Y0 - 9.4, -3.4), (Y0 - 0.5, -0.95)], 1.3, bev=0.15)
+        # (M16A1 overall 38.8: the butt plate ends 10.3 behind the upper; the toe 4.4 under the comb)
+        st.loft([[(x, Y0 - d, (top + bot) / 2 + z) for x, z in rounded(w, top - bot, 0.3, 5)]
+                 for d, top, bot, w in ((0.4, 0.62, -0.95, 1.35), (2.5, 0.6, -1.35, 1.4), (6.0, 0.56, -2.6, 1.55), (10.0, 0.52, -3.85, 1.62))])
     else:
         # a collapsible carbine stock lofted through sections (2026-12-10 upgrade; it was one flat slab): a rounded
         # sleeve over the tube that deepens into the butt, with a cheek line and a toe
@@ -219,7 +313,7 @@ def build(o):
             st.span((-0.3, s0 - 0.9 - k * 0.12, -1.03), (0.3, s0 - 0.86 - k * 0.12, -0.89))
     st.cyl(0.6, 12, (0, s0 - 3, -0.05), seg=24, cut=True)                   # the bore for the buffer tube
     if o.get("a1"):
-        st.span((-0.7, Y0 - 10.45, -3.4), (0.7, Y0 - 10.15, 0.55), bev=0.05)
+        st.span((-0.78, Y0 - 10.3, -3.9), (0.78, Y0 - 9.98, 0.57), bev=0.05)
     else:
         st.span((-0.78, s0 - 5.7, -3.0), (0.78, s0 - 5.35, 0.95), bev=0.05)   # rubber butt pad
 

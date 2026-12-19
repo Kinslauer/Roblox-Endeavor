@@ -1699,3 +1699,21 @@ damage numbers, weapons at real size, and the death screen's time.
 - [ ] Swing at a raider: the forehand and backhand cut through the chest, below your eye line, so you still see the raider's head. If the club crosses right between the camera and what you look at, it goes faint for that moment.
 - [ ] Reach feels right for the smaller weapons: you have to stand closer to hit, and so do the enemies. Say if it now feels too short.
 - [ ] Die in the lift street: the death screen shows how long this body has been alive (not 00:00) and who killed you. A permadeath elsewhere shows the time as before.
+
+## Front: rifles built to real measurements (2026-12-19)
+Every parts-built rifle was rebuilt from the real gun's published numbers (overall length, barrel, sight radius, sight
+height) and laid out to match them. Side views beside the numbers: /mnt/project-files/front-guns/real-measurements/.
+- [ ] Order an M16A1 from the locker (N): a loop carry handle with the rear sight at its back, smooth three-sided
+      handguards, a tall A-frame front sight, a long fixed stock, a slotted flash hider. No rail slots on top.
+- [ ] Order an M4A1: shorter (14.5-inch barrel), a ribbed round handguard, the same tall front sight, a small fixed
+      rear sight on the rail, the stock pulled out to the last stop.
+- [ ] Aim down the iron sights (RMB) on each AR: the rear sight and the front post line up at the same height.
+- [ ] AKM, AK-47 and AK-74: the magazine, trigger and grip sit further back under the receiver than before (the hand
+      is further from the rear sight). The rear sight leaf and the front post line up when aiming. The AK-74's brake
+      is longer than the AKM's slanted one.
+- [ ] M1 Garand: the receiver's back end sits over the trigger guard; the front sight is on the gas cylinder at the
+      muzzle. M14 / M1A: the front sight is on the flash hider, the 20-round magazine just ahead of the trigger guard.
+- [ ] Size in the hands: a rifle should look about as long as a real one against the soldier (the M16A1 from the
+      shoulder to past the outstretched hand). Say if any looks too big or too small.
+- [ ] Change barrels on each family at the barracks (hold Y, 1-4): short, standard and long barrels still fit the
+      receiver with no gap, and suppressors, scopes and the foregrip still sit in their places.

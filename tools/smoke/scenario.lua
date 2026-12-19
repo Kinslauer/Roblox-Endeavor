@@ -832,8 +832,9 @@ do
 	check("rifle: long guns and pistols are guns, a club is not", W.IsGun(W.Defs.Carbine) and W.IsGun(W.Defs.M1Garand) and W.IsGun(W.Defs.Whisper) and not W.IsGun(W.Defs.PipeClub))
 	local gunId, atts, opts = W.Held("Carbine")
 	local _, option = GP.Barrel(gunId, atts)
-	check("rifle: the carbine is the flat-top AR parts with the 16 inch barrel, sized for the hands", gunId == "M4A1" and option == "Standard" and opts.Scale < 1 and opts.Grip == "Shoulder"
-		and GP.Pieces(gunId, atts)[2].Asset == GP.Guns.M16A1.Barrels.Carbine.Asset and W.Held("PipeClub") == "PipeClub")
+	check("rifle: the carbine is the flat-top AR parts with the M4's 14.5 inch barrel, sized for the hands", gunId == "M4A1" and option == "Standard" and opts.Scale < 1 and opts.Grip == "Shoulder"
+		and GP.Pieces(gunId, atts)[2].Asset == GP.Guns.M4A1.Barrels.Standard.Asset and GP.Guns.M4A1.Barrels.Standard.Asset ~= GP.Guns.M16A1.Barrels.Carbine.Asset
+		and W.Held("PipeClub") == "PipeClub")
 	check("action: the Whisper is single shot, the Carbine and the Garand semi-automatic, the AK-47 automatic", W.ActionOf(W.Defs.Whisper) == "Single"
 		and W.ActionOf(W.Defs.Carbine) == "Semi" and W.ActionOf(W.Defs.M1Garand) == "Semi" and W.ActionOf(W.Defs.DutyPistol) == "Semi" and W.ActionOf(W.Defs.AK47) == "Auto" and W.ActionOf(W.Defs.PipeClub) == nil)
 	check("rifle: the AK-47 and the Garand have their parts", GP.Guns[(W.Held("AK47"))] ~= nil and GP.Guns[(W.Held("M1Garand"))] ~= nil)

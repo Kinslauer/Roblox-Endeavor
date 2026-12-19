@@ -10,7 +10,7 @@ GUNS = {
     "AKM": ("AK", "AK", {"Standard": "AK", "Short": "AKShort", "Long": "AKLong"}),
     "AK47": ("AK47", "AK47", {"Standard": "AK", "Short": "AKShort", "Long": "AKLong"}),
     "M16A1": ("ARA1", "AR20", {"Standard": "AR20", "Short": "AR10", "Long": "AR20", "Carbine": "AR16"}),
-    "M4A1": ("AR16", "AR16", {"Standard": "AR16", "Short": "AR10", "Long": "AR20"}),
+    "M4A1": ("AR16", "AR14", {"Standard": "AR14", "Short": "AR10", "Long": "AR20"}),    # 14.5 inches, the real M4
     "AK74": ("AK74", "AK74", {"Standard": "AK", "Short": "AKShort", "Long": "AKLong"}),
     "M1A": ("M1A", "M14", {"Standard": "M14", "Short": "M14Short", "Long": "M14Long"}),
     "M14": ("M14", "M14", {"Standard": "M14", "Short": "M14Short", "Long": "M14Long"}),
@@ -26,7 +26,8 @@ for gun, (recv, muz, barrels) in GUNS.items():
     out.append("\t\t} },")
 acc = {"Suppressor": ("Suppressor", "Muzzle"), "Compensator": ("Compensator", "Muzzle"), "PSO": ("ScopePSO", "Optic"),
        "Colt3x": ("ScopeColt", "Optic"), "Foregrip": ("Foregrip", "Under"), "Holo": ("HoloBox", "Optic")}  # (GunParts.lua carries a comment on Holo; keep it when regenerating)
-al = [f'\t{k} = {{ Asset = {ids["Gun_" + v]}, At = "{at}" }},' for k, (v, at) in acc.items()]
+al = [f'\t{k} = {{ Asset = {ids["Gun_" + v]}, At = "{at}" }},' + (" -- the box holographic sight (gun_acc.py HoloBox)" if k == "Holo" else "")
+      for k, (v, at) in acc.items()]
 src = open(os.path.join(S, "gunparts_template.lua")).read().replace("--GUNS--", "\n".join(out)).replace("--ACCESSORIES--", "\n".join(al))
 open(os.path.join(S, "..", "..", "src", "shared", "GunParts.lua"), "w").write(src)
 print("wrote GunParts.lua", len(GUNS), "guns")

@@ -1267,7 +1267,25 @@ Client tab screenshot, because Andy cannot read logs another way.
   pass mid-swing at pitch -7 (the chest, below the eye line). Death screen: `Vitals.DeathLine(summary)`; Street.Caught
   sends the real time alive (it sent 0) and the killer's name. Tests: "hits:", "camera clear:", "death screen:" in
   client.lua. Real server (v177): start 15.3s, 0 warnings; on the real body (7 studs tall) the club is 3.1 long, blade 3.5, baton 2.4, spear 5.7, sledge 3.5, each tip within 0.1 of hand + Range. Unseen in game: all of it; the reach change is Claude's reading of "real size".
+- Rifles to real measurements (owner, 2026-12-19, through the project chat: "Rebuild Front's three rifle families from
+  real measurements ... check renders against reference photos. Don't copy any outside mesh ... Straight in: no
+  stills-approval step"). gun_rifle.py / gun_ak.py / gun_garand.py carry their published numbers in the header and lay
+  the parts out from named landmarks: `BF` (closed bolt face; barrel length is measured from it), `SIGHT` (sight line
+  over the bore), `RS`/`RSY` (rear sight), `muzzle(o)`, `marks(o)` (landmarks for the comparison). AR: the trigger group
+  and grip moved back `FC` 0.75 (A1 pull 12.875), front sight base over the gas port (`gas(bl)`: rifle 12.8, carbine 7.8
+  ahead of the upper), A1 loop handle, A1 triangular and M4 ribbed handguards (`hg`), A1/A2 birdcages (`device`), new
+  barrel variant AR14 = the M4A1's Standard (14.5; Endeavor's Carbine uses it too). AK: magazine well, trigger, grip
+  moved back `DT` 1.4 (origin OY -3.5), rear leaf notch at 2.3, stock length per receiver (`STOCK`), device reach
+  `TIP`. Garand/M14: `frame(o)` (ring face, bolt face, butt) per family, heel over the trigger guard, the M14's front
+  sight on its flash hider (Muzzle component). `tools/models/gun_compare.py` (Blender) assembles each game gun as
+  gunparts_lua.GUNS does, measures the meshes and renders a true side view; `gun_compare_sheet.py` adds the ruler and
+  the real-vs-model table (out/compare_<gun>.png; Andy's copies in /mnt/project-files/front-guns/real-measurements).
+  `GUN_NOCUT=1` skips the boolean cuts for a quick layout check. Reference photos could not be fetched (wikipedia,
+  wikimedia and wikiwand are not on the environment's network list), so the check is against published numbers only.
+  Measured: every overall, barrel and sight radius within 0.05 in, except the M4A1 sight radius 14.75 (published 14.5).
 ## State (2026-11-13)
+- Front (2026-12-19): the rifles rebuilt to real measurements (block "Rifles to real measurements"). Awaits Andy:
+  docs/TESTING.md "Front: rifles built to real measurements".
 - Endeavor v177 (2026-12-15): fights you can see (block above). Awaits Andy: docs/TESTING.md "Endeavor: fights you
   can see".
 - Endeavor v176 (2026-12-11): the city filled and the lift street lit (block above). Awaits Andy: docs/TESTING.md
