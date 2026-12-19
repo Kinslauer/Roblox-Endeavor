@@ -17,7 +17,15 @@ Y0, Y1 = -6.5, 3.7
 # than before (the old layout gave a 15-inch pull), each stock as long as its overall length needs.
 BF = Y1 - 1.6                                # the closed bolt's face: the barrel's length is measured from here
 SIGHT = 1.9                                  # sight line over the bore
-RSY = 2.3                                    # the rear sight's notch
+RSY = 3.4                                    # the rear sight's notch: the leaf's back end, over the front trunnion
+# Photo check (2026-12-19, Wikimedia side views of an AK-47 type 2 and an AK-74, laid over the model at the same
+# overall length): the rear sight block stands ahead of the receiver (its leaf reaches back to the notch at RSY), the
+# upper handguard and gas block sit 1-1.5 further forward, the front sight post 0.85 behind the muzzle, the magazine
+# hangs about 1.3 longer and the pistol grip is longer and more raked (the stocks matched once the photo was levelled on
+# its receiver). The photos put
+# the sight radius at about 14.2 (the published 378 mm cannot fit between those parts on any of the photos).
+POST = 0.85                                  # the front sight post, behind the muzzle
+DROP = {"AK": 0.0, "AK47": 0.0, "AK74": 0.0}    # extra drop of the butt below the AKM's, per receiver
 DT = -1.4                                    # the magazine well, trigger group and grip moved back by this
 STOCK = {"AK": 9.0, "AK47": 9.1, "AK74": 9.5}    # butt plate behind the receiver's rear, per receiver
 TIP = {"slant": 0.7, "nut": 0.3, "74": 2.7}      # how far each muzzle device reaches past the muzzle
@@ -50,7 +58,7 @@ def anchors(o):
 
 def marks(o):
     MU = muzzle(o)
-    return {"bolt_face": BF, "muzzle": MU, "rear_sight": (RSY, SIGHT), "front_sight": (MU - 1.2, SIGHT), "trigger": -0.45 + DT,
+    return {"bolt_face": BF, "muzzle": MU, "rear_sight": (RSY, SIGHT), "front_sight": (MU - POST, SIGHT), "trigger": -0.45 + DT,
             "device_tip": MU + TIP[o.get("brake", "slant")]}
 
 @platform("ak", "Rifle", VARIANTS, origin=(0, OY, OZ))
@@ -72,15 +80,18 @@ def build(o):
         r.rod(0.07, (-0.67, y, -0.95), (0.67, y, -0.95), seg=8)
     part(3, "Gunmetal", "Body", (0, -2.5, 0)).span((-0.62, Y0 - 0.05, -1.65), (0.62, Y0 + 1.1, 0.25), bev=0.04)
     c = part(2, "Gunmetal", "Body", (0, 0, 4.2))
-    c.front([(-0.66, 0.2), (0.66, 0.2), (0.66, 0.62), (0.45, 0.95), (-0.45, 0.95), (-0.66, 0.62)], 7.5, y=Y0 + 0.1 + 3.75, bev=0.05)
+    CL = Y1 - 0.45 - (Y0 + 0.1)                                              # the cover runs up to the rear sight block
+    c.front([(-0.66, 0.2), (0.66, 0.2), (0.66, 0.62), (0.45, 0.95), (-0.45, 0.95), (-0.66, 0.62)], CL, y=Y0 + 0.1 + CL / 2, bev=0.05)
     if o.get("ribbed", True):                                                # the stamped cover's cross ribs
         for k in range(4):
             c.span((-0.5, -5.2 + k * 1.5, 0.93), (0.5, -5.0 + k * 1.5, 0.99), bev=0.02)
     c.span((0.6, -0.5, 0.2), (0.75, 1.6, 0.6), cut=True)                     # the charging handle's slot
     t = part(4, "Gunmetal", "Body", (0, 2.5, 2.2))                           # the rear sight block rises to carry the leaf
-    t.side([(1.1, 0.2), (Y1 + 0.25, 0.2), (Y1 + 0.25, 0.75), (Y1 - 0.2, 1.05), (2.7, 1.3), (2.1, 1.62), (1.5, 1.62), (1.1, 1.3)], 1.1, bev=0.05)
-    lf = part(5, "Gunmetal", "Body", (0, 2.5, 4.0))                          # the leaf: its notch is the sight line
-    lf.side([(RSY - 0.12, 1.6), (Y1 - 0.15, 1.06), (Y1 - 0.15, 1.2), (RSY + 0.2, SIGHT + 0.2), (RSY - 0.12, SIGHT + 0.2)], 0.5, bev=0.02)
+    t.side([(Y1 - 0.45, 0.2), (Y1 + 2.3, 0.2), (Y1 + 2.3, 0.75), (Y1 + 1.9, 1.05), (Y1 + 1.2, 1.3), (Y1 + 0.5, 1.5), (Y1 - 0.2, 1.5),
+            (Y1 - 0.45, 1.2)], 1.1, bev=0.05)
+    lf = part(5, "Gunmetal", "Body", (0, 2.5, 4.0))                          # the leaf: hinged at the block's front, its notch at the back
+    lf.side([(RSY - 0.12, 1.45), (Y1 + 2.0, 1.35), (Y1 + 2.0, 1.55), (RSY + 0.3, 1.72), (RSY + 0.15, SIGHT + 0.12),
+             (RSY - 0.12, SIGHT + 0.12)], 0.5, bev=0.02)
     lf.span((-0.06, RSY - 0.3, SIGHT), (0.06, RSY + 0.25, SIGHT + 0.4), cut=True)
     s = part(10, "Gunmetal", "Body", None)                                   # selector: the long stamped lever on the right
     s.side([(-4.3, -0.25), (-0.8, -0.55), (-0.75, -0.85), (-1.6, -0.9), (-4.3, -0.5)], 0.06, x=0.69, bev=0.015)
@@ -105,27 +116,28 @@ def build(o):
     g.span((-0.3, 0.18 + DT, -2.85), (0.3, 0.3 + DT, -1.7), bev=0.03)
     part(13, "Gunmetal", "Body", None).side([(y + DT, z) for y, z in ((0.3, -1.7), (0.55, -1.7), (0.5, -2.6), (0.2, -2.95), (0.12, -2.8), (0.32, -2.5))],
                                             0.3, bev=0.03)
-    GM = T(0, OY, OZ) @ RX(-16)
+    GM = T(0, OY, OZ) @ RX(-22)
     gr = part(14, "Polymer" if o.get("ribbed", True) else "Wood", "Body", (0, -1.5, -3.2))
-    gr.side([(-0.55, 0.12), (0.6, 0.12), (0.66, -0.6), (0.58, -1.6), (0.66, -2.9), (0.5, -3.55), (-0.55, -3.6), (-0.72, -3.0),
-             (-0.66, -0.4)], 0.95, bev=0.14, M=GM)
-    part(15, "Gunmetal", "Body", None, hidden=True).rod(0.08, (0, OY, OZ - 0.3), (0, OY - 0.9, OZ - 3.4), seg=8)
+    gr.side([(-0.6, 0.12), (0.62, 0.12), (0.7, -0.6), (0.62, -1.6), (0.72, -3.15), (0.55, -3.9), (-0.62, -3.95), (-0.8, -3.3),
+             (-0.72, -0.4)], 0.95, bev=0.14, M=GM)
+    part(15, "Gunmetal", "Body", None, hidden=True).rod(0.08, (0, OY, OZ - 0.3), (0, OY - 1.4, OZ - 3.8), seg=8)
 
     # ---------------------------------------------------------------- stock
     SL = STOCK[o.get("stock", "AK")]
+    D = DROP[o.get("stock", "AK")]
     st = part(16, "Wood", "Stock", (0, -5.0, 0))
-    st.side([(Y0 + 0.9, 0.2), (Y0 - 1.0, 0.25), (Y0 - SL + 0.3, -0.75), (Y0 - SL + 0.2, -5.0), (Y0 - SL + 1.3, -5.05), (Y0 - 2.4, -1.75),
-             (Y0 + 0.9, -1.6)], 1.25, bev=0.2)
-    part(17, "Gunmetal", "Stock", (0, -8.0, 0)).span((-0.66, Y0 - SL, -5.08), (0.66, Y0 - SL + 0.25, -0.7), bev=0.06)
+    st.side([(Y0 + 0.9, 0.2), (Y0 - 1.0, 0.25 - D * 0.5), (Y0 - SL + 0.3, -0.75 - D), (Y0 - SL + 0.2, -5.0 - D), (Y0 - SL + 1.3, -5.05 - D),
+             (Y0 - 2.4, -1.75 - D * 0.3), (Y0 + 0.9, -1.6)], 1.25, bev=0.2)
+    part(17, "Gunmetal", "Stock", (0, -8.0, 0)).span((-0.66, Y0 - SL, -5.08 - D), (0.66, Y0 - SL + 0.25, -0.7 - D), bev=0.06)
     part(29, "Gunmetal", "Stock", None).tube(0.32, 0.26, 0.12, (-0.68, Y0 - 6.5, -2.6), axis="X", seg=14)
 
     # ---------------------------------------------------------------- magazine: thirty rounds on a curve
     m74 = o.get("mag") == "74"
     mg = part(18, "Polymer" if m74 else "Gunmetal", "Magazine", (0, 1.0, -5.0))
     front, back = [], []
-    R = 21.0 if m74 else 11.0                                                # the curve's radius; its centre lies ahead
+    R = 21.0 if m74 else 9.6                                                 # the curve's radius; its centre lies ahead (photo: tighter)
     for k in range(11):
-        th = (0.29 if m74 else 0.55) * k / 10
+        th = (0.355 if m74 else 0.77) * k / 10
         by, bz = 0.45 + DT + R * (1 - math.cos(th)), -1.15 - R * math.sin(th)
         back.append((by, bz))
         front.append((by + 2.85 * math.cos(th), bz + 2.85 * math.sin(th)))
@@ -151,19 +163,20 @@ def build(o):
     for sx in (-1, 1):                                                       # the palm swell
         lh.span((sx * 0.7 - 0.12, HG0 + 1.2, -0.62), (sx * 0.7 + 0.12, HG1 - 0.9, -0.2), bev=0.1)
     uh = part(21, "Wood", "Barrel", (0, 6, 4.4))
-    uh.front([(-0.55, 0.3), (0.55, 0.3), (0.62, 0.8), (0.4, 1.22), (-0.4, 1.22), (-0.62, 0.8)], 4.9, y=HG0 + 0.6 + 2.45, bev=0.1)
-    GB = Y1 + 7.6                                                            # gas block
+    UH = Y1 + 2.35                                                           # the upper handguard starts at the rear sight block
+    uh.front([(-0.55, 0.3), (0.55, 0.3), (0.62, 0.8), (0.4, 1.22), (-0.4, 1.22), (-0.62, 0.8)], HG1 - UH, y=(UH + HG1) / 2, bev=0.1)
+    GB = min(Y1 + 8.8, MU - 4.2)                                             # gas block (a short barrel keeps room for the sight)
     gt = part(22, "Gunmetal", "Barrel", (0, 6, 3.2))
-    gt.tube(0.3, 0.25, GB - HG0 - 0.1, (0, (HG0 + GB) / 2, 0.72), seg=18)
+    gt.tube(0.3, 0.25, GB - UH - 0.1, (0, (UH + GB) / 2, 0.72), seg=18)
     gb = part(23, "Gunmetal", "Barrel", (0, 9, 3.4))
     gb.side([(GB - 0.2, 0.25), (GB + 1.3, 0.25), (GB + 1.3, 0.5), (GB + 0.5, 1.05), (GB - 0.2, 1.05)], 0.66, bev=0.05)
     gb.cyl(0.4, 1.3, (0, GB + 0.55, 0), seg=18)
     hr = part(24, "Gunmetal", "Barrel", (0, 9, -1.6))
     hr.span((-0.6, HG1 - 0.05, -0.85), (0.6, HG1 + 0.4, 0.4), bev=0.05)
-    FS = MU - 1.2 - 0.65                                                     # front sight block: its post 1.2 behind the muzzle
+    FS = MU - POST - 0.65                                                    # front sight block: its post POST behind the muzzle
     fs = part(25, "Gunmetal", "Barrel", (0, 12, 3.4))
-    fs.cyl(0.4, 1.3, (0, FS + 0.65, 0), seg=18)
-    fs.side([(FS + 0.1, 0.3), (FS + 1.2, 0.3), (FS + 0.95, 1.2), (FS + 0.35, 1.2)], 0.4, bev=0.04)
+    fs.cyl(0.4, 1.0, (0, FS + 0.55, 0), seg=18)                               # the ring stops short of the muzzle device
+    fs.side([(FS + 0.1, 0.3), (FS + 1.05, 0.3), (FS + 0.95, 1.2), (FS + 0.35, 1.2)], 0.4, bev=0.04)
     for sx in (-1, 1):                                                       # the sight's protecting ears, round the post's tip
         fs.side([(FS + 0.3, 1.15), (FS + 1.0, 1.15), (FS + 0.85, SIGHT + 0.05), (FS + 0.45, SIGHT + 0.05)], 0.09, x=sx * 0.3, bev=0.02)
     part(26, "Gunmetal", "Barrel", None).cyl(0.05, SIGHT - 1.15, (0, FS + 0.65, (SIGHT + 1.15) / 2), axis="Z", seg=8)

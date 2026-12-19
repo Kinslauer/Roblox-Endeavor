@@ -1700,6 +1700,19 @@ damage numbers, weapons at real size, and the death screen's time.
 - [ ] Reach feels right for the smaller weapons: you have to stand closer to hit, and so do the enemies. Say if it now feels too short.
 - [ ] Die in the lift street: the death screen shows how long this body has been alive (not 00:00) and who killed you. A permadeath elsewhere shows the time as before.
 
+## Front: rifles checked against photos (2026-12-19, Front v59)
+The rifles were laid over real side-view photos and fixed where they differed. Photo-over-model sheets:
+/mnt/project-files/front-guns/real-measurements/photo-check/.
+- [ ] M16A1: the carry handle's rear leg slopes up to the rear sight, and the handle ends in a rounded loop at the
+      front. The front sight is a triangle with the post at its front edge, right where the handguard ends.
+- [ ] M4A1: the same triangle front sight; aiming down the irons, the rear sight and front post still line up.
+- [ ] AKM, AK-47, AK-74: the rear sight block sits just ahead of the receiver, the upper wood handguard and the gas
+      block are further forward, the front sight is near the muzzle, the magazine is longer and curves more, the
+      grip is longer and leans back more. Aim: the rear notch and front post line up.
+- [ ] M1 Garand, M14, M1A: the stock dips into a half pistol grip behind the trigger guard (your hand sits in it).
+- [ ] M14 / M1A: the magazine sits right ahead of the trigger guard with no gap; the flash hider is
+      longer and carries the front sight at its back end; the rifle feels a little shorter to the shoulder.
+
 ## Front: rifles built to real measurements (2026-12-19, Front v58)
 Every parts-built rifle was rebuilt from the real gun's published numbers (overall length, barrel, sight radius, sight
 height) and laid out to match them. Side views beside the numbers: /mnt/project-files/front-guns/real-measurements/.

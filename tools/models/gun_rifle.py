@@ -21,15 +21,19 @@ def g(u, v):
 # sight base over the gas port (rifle 12.8, carbine 7.8 ahead of the upper), the A1 birdcage 1.75 past the muzzle.
 BF = 0.4                                     # the closed bolt's face, behind the upper's front face (barrel length starts here)
 SIGHT = 2.6                                  # sight line over the bore (A1 handle aperture, flat-top rear sight, front post)
-RS = -3.55                                   # the rear aperture: at the back of the carry handle / the rail
+RS = -1.85                                   # the rear aperture: in the carry handle's sight block, 1.9 ahead of the upper's rear
+# Photo check (2026-12-19, a Wikimedia side view of an M16A1 laid over the model at the same overall length): the rear
+# aperture sits up the handle's sloping rear leg (1.7 further forward than first built), the front sight base is an A
+# frame whose post stands at its FRONT, 14.45 ahead of the upper (carbine 9.2), so the radius is still 19.7 / 14.45.
 REAL = {
     "M16A1": dict(overall=38.8, barrel=20.0, sight_radius=19.75, lop=12.875, sight_height=2.6),
     "M4A1": dict(overall=33.0, barrel=14.5, sight_radius=14.5, sight_height=2.6),
 }
 
 def gas(bl):
-    """The gas port / front sight base, inches ahead of the upper's front face: rifle length on 18 inches and up."""
-    return 12.8 if bl >= 18 else 7.8
+    """The front sight post, inches ahead of the upper's front face: rifle length on 18 inches and up (the gas port is
+    under the base, 1.1 behind the post)."""
+    return 14.45 if bl >= 18 else 9.2
 
 LOWER = {1: "Lower receiver", 2: "Buffer tube", 3: "Stock", 4: "Buffer spring", 5: "Buffer", 6: "End plate",
          7: "Castle nut", 8: "Pistol grip", 9: "Grip screw", 10: "Grip screw washer", 11: "Safety detent spring",
@@ -65,7 +69,7 @@ def muzzle(o):
 def handguard(o):
     """(front, back) of the handguard: from the delta ring to the front sight base."""
     if o.get("hg"):
-        return 3.4 + 0.85, 3.4 + gas(o.get("barrel", 16.0)) - 0.55
+        return 3.4 + 0.85, 3.4 + gas(o.get("barrel", 16.0)) - 2.0
     return 3.4 + 0.3, 3.4 + 0.3 + o.get("rail", 10.0)
 
 def anchors(o):
@@ -104,10 +108,11 @@ def build(o):
         u.span((-0.5, Y0 + 0.2 + k * 0.394, 0.8), (0.5, Y0 + 0.4 + k * 0.394, 0.95), cut=True)
     if o.get("a1"):                                                         # the carry handle with the rear sight in it
         # the A1 handle (2026-12-19, to measure): its rear block carries the aperture at SIGHT over the bore
-        u.side([(Y0 + 0.05, 0.85), (Y1 - 0.4, 0.85), (Y1 - 1.0, 1.6), (Y1 - 1.9, 2.95), (RS + 0.55, 2.95), (RS + 0.4, 3.05),
-                (RS - 0.25, 3.05), (Y0 + 0.05, 2.3)], 0.62, bev=0.06)
-        u.span((-0.45, RS + 0.9, 1.2), (0.45, Y1 - 2.0, 2.6), cut=True)                      # the hand hole
-        u.span((-0.4, Y1 - 2.0, 1.2), (0.4, Y1 - 1.0, 1.9), cut=True)
+        # (photo check: a sloping rear leg up to the sight block, a long flat top, a rounded loop down at the front)
+        u.side([(Y0 + 0.05, 0.85), (Y1 - 0.15, 0.85), (Y1 - 0.15, 1.6), (Y1 - 0.3, 2.35), (Y1 - 0.65, 2.8), (Y1 - 1.1, 2.95),
+                (RS + 0.45, 2.95), (RS + 0.35, 3.08), (RS - 0.35, 3.08), (RS - 0.65, 2.6), (Y0 + 0.35, 1.25), (Y0 + 0.05, 1.05)],
+               0.62, bev=0.06)
+        u.span((-0.45, RS + 0.25, 1.25), (0.45, Y1 - 0.6, 2.4), bev=0.25, cut=True)          # the hand hole
         u.span((-0.07, RS - 0.35, 2.75), (0.07, RS + 0.35, 3.2), cut=True)                     # the aperture's slot
         u.cyl(0.05, 1.2, (0, RS, SIGHT), cut=True, seg=10)                                     # and its peep hole
         for sx in (-1, 1):                                                                     # windage drum
@@ -203,18 +208,19 @@ def build(o):
         rs.side([(RS - 0.35, 0.92), (RS + 0.65, 0.92), (RS + 0.55, 1.3), (RS + 0.25, 2.95), (RS - 0.2, 2.95), (RS - 0.3, 1.3)], 0.62, bev=0.04)
         rs.span((-0.07, RS - 0.4, 2.75), (0.07, RS + 0.4, 3.0), cut=True)
         rs.cyl(0.05, 1.4, (0, RS, SIGHT), cut=True, seg=10)
-    FS = Y1 + gas(BL)                                                       # the post, over the gas port
+    FS = Y1 + gas(BL)                                                       # the post, at the front of the base
     if o.get("hg"):                       # the A-frame front sight base: it is the gas block too
         fb = B(10, "Gunmetal", "Barrel", (0, 4, 1.2))
-        fb.cyl(0.55, 1.0, (0, FS, 0), seg=24)                                 # the clamp round the barrel
-        fb.side([(FS - 0.5, -0.4), (FS + 0.5, -0.4), (FS + 0.5, 0.3), (FS + 0.22, 2.2), (FS - 0.22, 2.2), (FS - 0.5, 0.3)], 0.62, bev=0.05)
-        fb.span((-0.2, FS - 0.45, 0.62), (0.2, FS + 0.1, 1.5), cut=True)    # the window through the frame
+        fb.cyl(0.55, 1.3, (0, FS - 1.05, 0), seg=24)                          # the clamp round the barrel, over the gas port
+        fb.side([(FS - 1.7, -0.45), (FS + 0.3, -0.45), (FS + 0.3, 2.2), (FS - 0.25, 2.2), (FS - 1.55, 0.55), (FS - 1.7, 0.5)],
+                0.62, bev=0.05)                                              # front leg upright, rear leg sloping up to the post
+        fb.side([(FS - 1.05, 0.75), (FS + 0.02, 0.75), (FS + 0.02, 1.75), (FS - 0.3, 1.75)], 0.8, cut=True)   # the window
         for sx in (-1, 1):                                                   # the ears round the post
-            fb.side([(FS - 0.28, 2.1), (FS + 0.28, 2.1), (FS + 0.22, SIGHT + 0.1), (FS - 0.18, SIGHT + 0.1)], 0.09, x=sx * 0.25, bev=0.02)
-        fb.span((-0.14, FS - 0.1, -0.95), (0.14, FS + 0.55, -0.4), bev=0.03)  # the bayonet lug
+            fb.side([(FS - 0.28, 2.1), (FS + 0.3, 2.1), (FS + 0.3, SIGHT + 0.1), (FS - 0.18, SIGHT + 0.1)], 0.09, x=sx * 0.25, bev=0.02)
+        fb.span((-0.14, FS - 0.25, -0.95), (0.14, FS + 0.3, -0.4), bev=0.03)  # the bayonet lug, under the front leg
         fb.cyl(0.05, 0.75, (0, FS, SIGHT - 0.375), axis="Z", seg=8)               # the post: its tip is the sight line
-        fb.tube(0.2, 0.15, 0.08, (0, FS + 0.62, -0.7), axis="X", seg=12)      # sling swivel
-        fb.cyl(0.38, 0.3, (0, FS - 0.62, 0), seg=20)                         # the handguard cap's seat
+        fb.tube(0.2, 0.15, 0.08, (0, FS - 1.45, -0.75), axis="X", seg=12)     # sling swivel, under the rear
+        fb.cyl(0.38, 0.3, (0, FS - 1.85, 0), seg=20)                         # the handguard cap's seat
     else:
         B(10, "Gunmetal", "Barrel", (0, 4, 1.2)).side(
             [(Y1 + RL - 0.6, 0.92), (Y1 + RL + 0.25, 0.92), (Y1 + RL + 0.15, 1.35), (Y1 + RL - 0.1, 1.85), (Y1 + RL - 0.35, 1.85),

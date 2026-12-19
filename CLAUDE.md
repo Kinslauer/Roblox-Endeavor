@@ -1283,7 +1283,20 @@ Client tab screenshot, because Andy cannot read logs another way.
   `GUN_NOCUT=1` skips the boolean cuts for a quick layout check. Reference photos could not be fetched (wikipedia,
   wikimedia and wikiwand are not on the environment's network list), so the check is against published numbers only.
   Measured: every overall, barrel and sight radius within 0.05 in, except the M4A1 sight radius 14.75 (published 14.5).
+  Photo check (Front v59, same day, after Andy opened the environment's web access): Wikimedia side views of an
+  M16A1, AK-47, AK-74, M1 and M14 laid over gun_compare's renders at the same overall length (scratch overlay: align
+  on the bare barrel's top edge, the AK-47 photo turned 2 degrees). Fixed from them: the AR front sight base is an A
+  frame with the post at its front (`gas(bl)` is now the post: 14.45 / 9.2 ahead of the upper) and the rear aperture
+  1.7 further forward (RS -1.85) in an A1 handle with a sloping rear leg and a rounded front loop; the AK rear sight
+  block stands ahead of the receiver (notch RSY 3.4), the upper handguard and gas block 1-1.5 forward, the post 0.85
+  behind the muzzle, a longer, more curved magazine, a longer, more raked grip (AK sight radius 14.15 on the photos
+  against the published 14.9, which cannot fit their parts); the Garand/M14 stock has the half pistol grip under the
+  wrist, the M14's magazine 0.6 back, its rear sight RS14 -1.4, its suppressor reaching HIDE 3.5 past the muzzle
+  with the front sight on its back end, and its pull 13.2 (butt -15.35). Wikimedia answers 429 to fast requests:
+  space them 20 s apart. Sheets: /mnt/project-files/front-guns/real-measurements/photo-check.
 ## State (2026-11-13)
+- Front v59 (2026-12-19): the rifles checked against photos and fixed (block "Rifles to real measurements", photo
+  check). Awaits Andy: docs/TESTING.md "Front: rifles checked against photos".
 - Front v58 (2026-12-19): the rifles rebuilt to real measurements (block "Rifles to real measurements"). Real server:
   start 8.1s, 0 warnings; every gun and barrel assembles from meshes, live lengths M16A1 38.80, M4A1 33.00, AKM 34.57,
   AK-47 34.30, AK-74 37.10, M1 43.50, M14 44.30, M1A 44.30. Unseen in game: the hands on the moved grips. Awaits Andy:
