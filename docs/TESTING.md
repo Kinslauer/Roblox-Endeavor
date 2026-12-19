@@ -1700,7 +1700,7 @@ damage numbers, weapons at real size, and the death screen's time.
 - [ ] Reach feels right for the smaller weapons: you have to stand closer to hit, and so do the enemies. Say if it now feels too short.
 - [ ] Die in the lift street: the death screen shows how long this body has been alive (not 00:00) and who killed you. A permadeath elsewhere shows the time as before.
 
-## Front: rifles built to real measurements (2026-12-19)
+## Front: rifles built to real measurements (2026-12-19, Front v58)
 Every parts-built rifle was rebuilt from the real gun's published numbers (overall length, barrel, sight radius, sight
 height) and laid out to match them. Side views beside the numbers: /mnt/project-files/front-guns/real-measurements/.
 - [ ] Order an M16A1 from the locker (N): a loop carry handle with the rear sight at its back, smooth three-sided

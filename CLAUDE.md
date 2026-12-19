@@ -1284,7 +1284,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   wikimedia and wikiwand are not on the environment's network list), so the check is against published numbers only.
   Measured: every overall, barrel and sight radius within 0.05 in, except the M4A1 sight radius 14.75 (published 14.5).
 ## State (2026-11-13)
-- Front (2026-12-19): the rifles rebuilt to real measurements (block "Rifles to real measurements"). Awaits Andy:
+- Front v58 (2026-12-19): the rifles rebuilt to real measurements (block "Rifles to real measurements"). Real server:
+  start 8.1s, 0 warnings; every gun and barrel assembles from meshes, live lengths M16A1 38.80, M4A1 33.00, AKM 34.57,
+  AK-47 34.30, AK-74 37.10, M1 43.50, M14 44.30, M1A 44.30. Unseen in game: the hands on the moved grips. Awaits Andy:
   docs/TESTING.md "Front: rifles built to real measurements".
 - Endeavor v177 (2026-12-15): fights you can see (block above). Awaits Andy: docs/TESTING.md "Endeavor: fights you
   can see".
