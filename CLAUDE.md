@@ -1331,6 +1331,10 @@ Client tab screenshot, because Andy cannot read logs another way.
   `Guns.Loudness(w)` (Ammo `Suppressed` .55 on .45ACP). Tests: "2011:", "45:" in scenario.lua, "sidearm:" in war.lua.
   On this Windows machine put the scratch python3/luau/lint folders on PATH before the tests: exit 49 = python3 missing.
 ## State (2026-11-13)
+- Endeavor v187 (2026-12-22): Andy: "the recruit menu didnt work, nothing was visible". The app's data only came from a
+  terminal's M prompt, so N elsewhere showed an empty tab. `Screen.Shown(tab)` -> Remote "RecruitAsk" -> NeuralNet
+  pushes the snapshot (picks the faction like the terminal). Real server: start 13.3s, 0 warnings. Awaits Andy:
+  docs/TESTING.md "Endeavor: the recruit menu opens anywhere".
 - Endeavor v184 + Front v63 (2026-12-22): Andy: "the unholster displays a carbine instead of the handgun, there shouldnt
   be a carbine in your inventory for the train mission at all. you can find one", "refine that grab and takedown
   animation". `Tutorial.Prepare` (Lifecycle.Spawn, before the first gear update) -> `Inventory.TrainKit`: carbines and
