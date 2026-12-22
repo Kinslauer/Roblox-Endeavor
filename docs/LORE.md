@@ -129,7 +129,8 @@ How to read it:
 - Signing the manifest at a bay claims it; its crates become the conduit's computer. [freight lifts]
 - Line 9 runs one way: up. Nothing goes back down. [manifest]
 - Guns take real calibres, and a cartridge fits every gun chambered for it. The conduit arrives with a suppressed
-  .22 pistol (the Whisper): a small, very quiet round that only kills through flesh. The station's sentries wear
+  .22 pistol (the Whisper): a small, very quiet round that only kills through flesh. A longer make of it, the Mk IV,
+  turns up with the Dealer and in strongrooms. [Andy 2026-12-22; where it is found is Claude's] The station's sentries wear
   steel helmets and plate, and carry 9mm or 5.56, the common pistol and rifle calibres; none of them carries .22.
   The sentries' rifle is a 5.56 carbine. The AK-47 fires 7.62x39 and the Garand 7.62x51 (.308): the same old
   patterns the Front is fought with.
@@ -275,7 +276,7 @@ How to read it:
 - Guns of one pattern take each other's barrels and muzzle devices (AK-74 and AKM; M4A1 and M16A1; M1A and M14). [Front]
 - The Front's guns are real Cold War patterns (AK, AR, Garand and M14, 1911, service revolver), and they come as
   parts: a locker order can fit a different barrel, muzzle device or sight to the same receiver. A few later arms
-  (the Glock 17) are there too, and the Garands there are chambered in 7.62x51; like everything else they arrived by shipment, and neither side makes them.
+  (the Glock 17, the M45A1, the double-stack 2011) are there too, and the Garands there are chambered in 7.62x51; like everything else they arrived by shipment, and neither side makes them.
   [Andy 2026-11-12: "All the cold war era weapons ... should be remade in game, like the glock, ak47, m1 garand"]
 - Modern weapons do reach the Front, by shipment like everything else. The world itself (places, structures, kit
   outside the guns) stays as it has been since the 1970s. [Andy 2026-11-12, choosing "Modern guns shipped to Front"]

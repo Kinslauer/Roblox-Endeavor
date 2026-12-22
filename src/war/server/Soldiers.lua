@@ -24,7 +24,6 @@ local Factions = require(script.Parent.Factions)
 local Guns = require(script.Parent.Guns)
 local Hill = require(script.Parent.Hill)
 
-local GunParts = require(Shared.GunParts)
 local W = Config.War
 local Soldiers = {}
 
@@ -47,7 +46,7 @@ local function pushWeapon(player)
 	local held = soldiers[player]
 	if player.Character and held then
 		local w = held.Weapons[held.Active]
-		HeldWeapons.Attach(player.Character, w and w.Id, w and w.Attachments, if w and GunParts.Guns[w.Id] then { Scale = W.GunScale } else nil)
+		HeldWeapons.Attach(player.Character, w and w.Id, w and w.Attachments, { Scale = W.GunScale })
 		local worn = {}
 		if held.Armor then
 			table.insert(worn, held.Armor.Id)
@@ -370,7 +369,7 @@ local function dropGun(w, at)
 	holder.CFrame = CFrame.new(if ground then ground.Position + Vector3.new(0, 0.15, 0) else at) * CFrame.Angles(0, rng:NextNumber() * math.pi * 2, 0)
 	holder.Parent = model
 	model.PrimaryPart = holder
-	pcall(HeldWeapons.Attach, model, w.Id, w.Attachments, { Name = "Gun", Part = "Holder", Scale = if GunParts.Guns[w.Id] then W.GunScale else nil, C0 = CFrame.Angles(0, 0, math.rad(90)) })
+	pcall(HeldWeapons.Attach, model, w.Id, w.Attachments, { Name = "Gun", Part = "Holder", Scale = W.GunScale, C0 = CFrame.Angles(0, 0, math.rad(90)) })
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "Grab"
 	prompt.ObjectText, prompt.ActionText = w.Def.Name, "Take"

@@ -26,6 +26,20 @@ local GRIPS = {
 	Shoulder = CFrame.new(0, -0.1, 0, -0.918, 0.2537, 0.3048, -0.3956, -0.6391, -0.6596, 0.0275, -0.7261, 0.6871),
 }
 
+-- Where a component gun's first part sat (studs from the gun's origin, full size) when the grips above and the arm poses
+-- were tuned: the weld used to lay the gun by that part, so every new model moved it in the hand. Measured on a real
+-- server on 2026-12-22, before that day's models went in; a new model needs no change here.
+local SEATS = {
+	AKM = Vector3.new(-0.0218, 0.2347, 0.7267),
+	AK47 = Vector3.new(-0.0218, 0.2347, 0.7267),
+	AK74 = Vector3.new(-0.0218, 0.2347, 0.7267),
+	M4A1 = Vector3.new(-0.0338, 0.6109, 0.4441),
+	M16A1 = Vector3.new(-0.0338, 0.6232, 0.4441),
+	M14 = Vector3.new(0.0109, 0.1853, 0.95),
+	M1A = Vector3.new(0.0109, 0.1853, 0.95),
+	M1Garand = Vector3.new(0.0109, 0.1853, 0.9975),
+}
+
 function HeldWeapons.Clear(char, name)
 	local held = char and char:FindFirstChild(name or "HeldWeapon")
 	if held then
@@ -236,6 +250,14 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 		or GRIPS[gripName]
 		or GRIPS.Melee
 	grip.C1 = origin:ToObjectSpace(primary.CFrame)
+	if not assembled and not (opts and opts.C0) and (gripName == "Pistol" or gripName == "Rifle") then
+		-- a one-piece gun (the Front's sidearms, SKS and Mosin): its origin is modelled in the middle of the grip and
+		-- goes exactly where the grip says. Without the two C1s it would sit off by twice the place of whichever part
+		-- loads first, which changes with every new model (see HandgunGrip)
+		grip.C0 = grip.C0 * grip.C1 * grip.C1
+	elseif assembled and SEATS[weaponId] and not (opts and opts.C0) then
+		grip.C0 = grip.C0 * CFrame.new(SEATS[weaponId] * (-2 * (scale or 1))) * grip.C1 * grip.C1
+	end
 	model:SetAttribute("GripC1", grip.C1) -- as built (client/GunFeel rewrites C1 to move the gun; client/ViewModel needs the rest)
 	if gripName == "Handgun" or gripName == "Pistol" then
 		model:SetAttribute("BarrelY", true) -- authored barrel +Y, top +Z (client/GunFeel turns its frame by this)

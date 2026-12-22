@@ -22,6 +22,9 @@ from mathutils import Matrix, Vector
 
 K = 0.19                                     # studs per inch: a 1911 comes out 1.6 studs long, an AR carbine ~6.5
 PAL = {"Gunmetal": (0.05, 0.05, 0.055), "Polymer": (0.025, 0.025, 0.03), "GlassDark": (0.08, 0.1, 0.13),
+       "Coyote": (0.38, 0.255, 0.143), "G10": (0.56, 0.477, 0.36), "Steel": (0.105, 0.115, 0.13),
+       "Rubber": (0.012, 0.012, 0.014), "White": (0.78, 0.81, 0.81),
+       "ArcCoil": (0.02, 0.65, 0.95), "Stainless": (0.32, 0.34, 0.36), "OldWood": (0.13, 0.047, 0.021),
        "HideLeather": (0.2, 0.12, 0.07), "Wood": (0.22, 0.11, 0.05)}
 
 T = lambda x, y, z: Matrix.Translation((x, y, z))
@@ -32,7 +35,8 @@ S = lambda x, y, z: Matrix.Diagonal((x, y, z, 1))
 I4 = Matrix.Identity(4)
 
 def mat(n):
-    return bpy.data.materials.get(n) or material(n, PAL[n], metallic=0.8 if n == "Gunmetal" else 0.0,
+    return bpy.data.materials.get(n) or material(n, PAL[n], metallic=0.8 if n in ("Gunmetal", "Stainless", "Steel") else 0.0,
+                                                  emission=PAL[n] if n == "ArcCoil" else None,
                                                   roughness=0.08 if n == "GlassDark" else 0.45)
 
 def rounded(w, h, r, n=4):
@@ -501,9 +505,10 @@ def stills(name, objs, title, size=(1600, 1000)):
 def run(argv):
     import importlib
     sys.modules.setdefault("gunparts", sys.modules[__name__])
-    for mod in ("gun_hammer", "gun_striker", "gun_revolver", "gun_rifle", "gun_ak", "gun_garand", "gun_acc"):
+    for mod in ("gun_hammer", "gun_striker", "gun_revolver", "gun_rifle", "gun_ak", "gun_garand", "gun_classic", "gun_sidearm", "gun_acc"):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + ".py")):
             importlib.import_module(mod)
+    os.makedirs(OUT, exist_ok=True)
     flags = {a for a in argv if a.startswith("--")}
     names = [a for a in argv if not a.startswith("--")]
     plats = list(PLATFORMS) if not names or names[0] == "all" else [names[0]]

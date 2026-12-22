@@ -12,7 +12,7 @@ The game loads them by asset ID (`src/shared/Assets.lua`) and falls back to gene
     $BLENDER -b --python tools/models/front_buildings.py  # Farmhouse/Hall x 4 stages (intact, damaged, ruined, rubble)
     $BLENDER -b --python tools/models/hideout.py          # hideout modules: bench x3 tiers, vault, bunks, generator, turret, forge, medbay
     $BLENDER -b --python tools/models/compound.py         # hideout wall panel + gate frame, raid arena wall/pillar/gate shells
-    $BLENDER -b --python tools/models/firearms.py         # the Front's seven firearms (grip at origin, barrel along +Y)
+    $BLENDER -b --python-exit-code 1 --python tools/models/firearms.py  # both firearm rosters, modular parts and assembly checks
     $BLENDER -b --python tools/models/base.py             # faction base: bunker shell, flagpole, locker terminal
     $BLENDER -b --python tools/models/worn.py             # worn armor + cybernetics (origin = limb centre), both places
     $BLENDER -b --python tools/models/loot.py             # loot crates A/B, stash bag, Neural Net terminal shell
@@ -21,7 +21,7 @@ The game loads them by asset ID (`src/shared/Assets.lua`) and falls back to gene
     $BLENDER -b --python tools/models/station.py          # the arrival: Whisper pistol (separate slide), the cloak, the train car shell, the Sentry rig
     $BLENDER -b --python tools/models/industry.py         # the megacity kit: smokestack, tank, cooling tower, pylon, blast furnace, junk pile, giant tree
     $BLENDER -b --python tools/models/train.py           # the realistic pass: Line 9 car, door leaf, the skinned live cloak (bones R<row>C<col> + Hood), on the texture library
-    $BLENDER -b --python tools/models/gunparts.py -- <hammer|striker|revolver|rifle|all> [variant] --stills --export   # every gun part; charts -> out/chart_*.png, game models -> out/Gun_<Variant>.fbx
+    $BLENDER -b --python tools/models/gunparts.py -- <hammer|striker|revolver|rifle|classic|makarov|arc|all> [variant ...] --stills --export   # charts -> out/chart_*.png, game models -> out/Gun_<Variant>.fbx
     $BLENDER -b --python tools/models/gunparts.py -- <ak|garand|rifle|acc> <variant> --components [--only=Barrel,Muzzle]   # one FBX per component (out/Gun_<Variant>_<Component>.fbx) + anchors (out/Gun_<Variant>.json)
     python3 tools/models/gunparts_lua.py   # anchors + uploaded ids -> src/shared/GunParts.lua
     $BLENDER -b --python tools/models/render_intro.py [-- shot ...]   # Cycles stills (aisle rider length outside pistol pistol_q kit cloak) -> out/render_*.png (CPU, ~1-2 min a shot)
@@ -39,6 +39,34 @@ Rules that matter:
 - Weapons (`Wpn_*`): grip at the origin, business end along Blender +Y (pistols: grip along Y, barrel along +Z).
   Verified on a real server: the FBX import maps Blender +Y -> Roblox +Z and Blender +Z -> Roblox +Y.
   `server/HeldWeapons.lua` welds them into RightHand with `Assets.Weapons[id].Grip` picking the hand offset.
+
+## Firearm models
+
+`firearms.py` writes assembled `out/Gun_<name>.fbx` and `out/Gun_<name>_scene.blend` files.
+It also exports the modular components and their anchors. Append `-- --assemble` to reuse
+the existing component and standalone exports, rebuild the assembled rifles and check each
+barrel option. Use `-- --kit` to include the nine additional parts library variants,
+or `-- --assemble --kit` to check their existing exports as well.
+The script runs locally and leaves the published asset IDs unchanged. `gun_ids.py` is the next step: `list` names the
+models that changed since their last upload, `upload` sends them (needs ROBLOX_API_KEY) and `write` puts the ids into
+`Assets.GunKit`, `Assets.Intro.Holster` and `shared/GunParts.lua`. The intro's holster is cut around the Whisper, so
+rebuild `holster.py` whenever the Whisper changes.
+
+To rebuild only the full-size pistols, run both commands below. The G17 uses
+`Striker17`. The GI M1911A1, double-stack 2011 and M45A1 MARSOC share the hammer
+platform. Their exterior profiles live in `gun_pistols.py`. Keep the `Coyote` and
+`G10` material suffixes on the M45A1 so Roblox can restore its colours.
+
+    $BLENDER -b --python-exit-code 1 --python tools/models/gunparts.py -- striker Striker17 --export
+    $BLENDER -b --python-exit-code 1 --python tools/models/gunparts.py -- hammer Hammer1911 Hammer2011 HammerM45A1 --export
+
+To rebuild both Whisper variants, run the following command.
+
+    $BLENDER -b --python-exit-code 1 --python tools/models/gunparts.py -- hammer Whisper WhisperMkIV --export
+
+`Whisper` is the compact open-slide version. `WhisperMkIV` has a fixed tubular upper.
+The moving slide or rear bolt uses the `Slide` group for the introduction animation.
+`StrikerWhisper` is the separate suppressed striker variant from the parts library.
 
 ## First-person hands: hands.py (2026-11-12)
     $BLENDER -b --python tools/models/hands.py           # out/ViewHands.fbx + out/ViewHands.json (17 pieces x 3 surfaces)

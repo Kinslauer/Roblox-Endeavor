@@ -3,7 +3,7 @@
 # the cylinder's front face at Y 0, the cylinder turning on an axis 0.52 below the bore.
 # Options: barrel (2, 4, 6 inches), grip (grip length), lug ("full" or "half" ejector shroud), can, light (none fit).
 import math
-from mathutils import Vector, Matrix
+from gun_sidearm import diamond_panel
 from gunparts import Part, platform, suppressor, T, RX, RY, RZ, I4
 
 TH = math.radians(20)
@@ -61,12 +61,18 @@ def build(o):
     # ---------------------------------------------------------------- barrel
     b = part(2, "Gunmetal", "Barrel", (0, 2.0, 2.6))
     b.cyl(0.36, 0.42, (0, 0.21, 0), seg=24)                                 # shank in the frame
-    b.tube(0.3, 0.18, BL, (0, BL / 2, 0), seg=28)
+    b.tube(0.355, 0.18, BL, (0, BL / 2, 0), seg=28)
     b.span((-0.16, 0.0, 0.2), (0.16, BL, 0.42), bev=0.04)                  # top rib
-    lug0 = 0.42 if o.get("lug") == "full" else max(0.42, BL - 1.4)
-    b.side([(lug0, -0.15), (BL, -0.15), (BL, -0.62), (BL - 0.2, -0.78), (lug0 + 0.25, -0.78), (lug0, -0.62)], 0.42, bev=0.06)
-    if o.get("lug") != "full":                                              # a full lug hides the rod's tip inside
-        b.cyl(0.08, 1.6, (0, lug0, CZ), cut=True)                           # ejector rod seat in the lug's rear
+    # A short shroud runs out from the frame. Only the target barrel
+    # keeps the deeper lower rib all the way to the crown.
+    full = o.get("lug") == "full"
+    lug0 = BL if full else min(BL-0.17, 2.08)
+    b.side([(0.21, -0.18), (lug0, -0.18), (lug0, -0.51), (lug0-0.22, -0.77),
+            (0.39, -0.77), (0.21, -0.54)], 0.49, bev=0.069)
+    b.tube(0.369, 0.196, 0.11, (0, BL-0.055, 0), seg=28)
+    if full:
+        for k in range(6):
+            b.box((0.5, 0.51, 0.104), (0, 0.95+k*0.72, 0.335), cut=True)
     part(28, "Gunmetal", "Barrel", (0, 2.6, 3.8)).side(
         [(BL - 0.7, 0.38), (BL - 0.05, 0.38), (BL - 0.08, 0.64), (BL - 0.25, 0.64)], 0.12, bev=0.015)
 
@@ -78,7 +84,7 @@ def build(o):
         cx, cz = 0.52 * math.cos(a), CZ + 0.52 * math.sin(a)
         c.cyl(0.19, 2.0, (cx, (CY0 + CY1) / 2, cz), seg=16, cut=True)       # chambers
         a2 = a + math.radians(30)
-        fx, fz = 0.83 * math.cos(a2), CZ + 0.83 * math.sin(a2)
+        fx, fz = 0.815 * math.cos(a2), CZ + 0.815 * math.sin(a2)
         c.cyl(0.17, 1.0, (fx, (CY0 + CY1) / 2 + 0.12, fz), seg=14, cut=True)  # flutes
         c.box((0.12, 0.25, 0.12), (0, 0, 0), M=T(0, CY0 + 0.45, CZ) @ RY(-math.degrees(a)) @ T(CR, 0, 0), cut=True)  # bolt notches
     c.cyl(0.15, 3.0, (0, (CY0 + CY1) / 2, CZ), seg=16, cut=True)            # centre bore
@@ -88,7 +94,7 @@ def build(o):
         a = math.radians(90 + 60 * k)
         ex.cyl(0.19, 0.2, (0.52 * math.cos(a), CY0 - 0.02, CZ + 0.52 * math.sin(a)), seg=16, cut=True)
     er = part(5, "Gunmetal", "Cylinder", (0, 2.4, 1.2))
-    rod_end = BL - 0.1 if o.get("lug") == "full" else lug0 + 0.05
+    rod_end = min(2.02, lug0 - 0.09)
     er.cyl(0.075, rod_end - CY0, (0, (CY0 + rod_end) / 2, CZ), seg=12)
     er.cyl(0.11, 0.3, (0, rod_end - 0.15, CZ), seg=16)
     part(7, "Gunmetal", "Cylinder", None, hidden=True).cyl(0.05, 1.9, (0, -0.7, CZ), seg=8)
@@ -102,10 +108,10 @@ def build(o):
 
     # ---------------------------------------------------------------- lockwork
     h = part(13, "Gunmetal", "Hammer", (0, -2.8, 0.6))
-    h.side([(-1.98, -1.0), (-1.98, 0.38), (-2.15, 0.52), (-2.6, 0.62), (-2.95, 0.72), (-3.05, 0.6), (-2.85, 0.42),
+    h.side([(-1.98, -1.0), (-1.98, 0.38), (-2.15, 0.52), (-2.6, 0.47), (-2.95, 0.52), (-3.05, 0.4), (-2.85, 0.29),
             (-2.62, 0.2), (-2.55, -0.6), (-2.3, -1.05)], 0.32, bev=0.03)
     for k in range(5):
-        h.span((-0.2, -3.0 + k * 0.08, 0.5), (0.2, -2.98 + k * 0.08, 0.9), cut=True)
+        h.span((-0.2, -3.0 + k * 0.08, 0.424), (0.2, -2.98 + k * 0.08, 0.9), cut=True)
     part(14, "Gunmetal", "Hammer", None).cyl(0.04, 0.18, (0, -1.92, 0.0), seg=8)
     part(15, "Gunmetal", "Frame", None).rod(0.06, (-0.5, -2.3, -0.75), (0.53, -2.3, -0.75))
     part(31, "Gunmetal", "Hammer", None, hidden=True).side(
@@ -132,13 +138,15 @@ def build(o):
     rs = part(29, "Gunmetal", "Frame", (0, -0.8, 3.4))
     rs.span((-0.15, -2.1, 0.5), (0.15, -1.7, 0.66), bev=0.02).span((-0.04, -2.2, 0.58), (0.04, -1.6, 0.7), cut=True)
     for n, sx in ((25, -1), (26, 1)):
-        st = part(n, "Polymer", "Grips", (0, 2.6, -3.2) if sx > 0 else (0, 5.8, -3.2))
-        st.side([(-0.6, 0.05), (0.55, 0.05), (0.78, -0.5), (0.8, -GL + 0.6), (0.62, -GL - 0.02), (0.2, -GL - 0.12),
-                 (-0.45, -GL - 0.05), (-0.8, -GL + 0.45), (-0.86, -0.6)], 0.3, x=sx * 0.4, bev=0.12, M=GM)
-        for a in (35, -35):
-            for k in range(-8, 9):
-                st.box((0.08, 5.0, 0.035), (0, 0, 0), M=GM @ T(sx * 0.57, 0.0, -GL / 2) @ RX(a) @ T(0, 0, k * 0.15), cut=True)
-    part(27, "Gunmetal", "Grips", None).rod(0.05, (-0.52, *g(0.0, -GL / 2)), (0.52, *g(0.0, -GL / 2)))
+        st = part(n, "Polymer" if BL == 2 else "OldWood", "Grips", (sx*2.6, 0, -3.2))
+        heel = 0.73 if BL == 2 else 1.03
+        st.side([(-0.69, 0.28), (0.54, 0.24), (0.71, -0.21), (0.68, -0.78),
+                 (heel, -GL+0.42), (heel-0.1, -GL+0.08), (heel-0.33, -GL-0.11),
+                 (-0.81, -GL-0.07), (-1.03, -GL+0.25), (-1.09, -GL+0.72),
+                 (-0.93, -0.46)], 0.385, x=sx*0.423, bev=0.145, M=GM)
+        diamond_panel(st, GM, sx*0.616, (-0.094, -GL/2), 1.08, GL-0.57, cols=7)
+        st.cyl(0.148, 0.066, (sx*0.618, -0.12, -0.15), axis="X", M=GM, seg=20)
+    part(27, "Gunmetal", "Grips", None).rod(0.092, (-0.65, *g(0.0, -GL / 2)), (0.65, *g(0.0, -GL / 2)))
 
     if o.get("can"):
         P.append(suppressor("S1", BL, 0, length=o["can"]))

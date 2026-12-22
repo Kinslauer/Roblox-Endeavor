@@ -115,6 +115,17 @@ Weapons.Defs = {
 		},
 		Heavy = frames(12, 4, 6, 3, 19, 120, { Ranged = true, Stamina = 4 }),
 	},
+	-- the Whisper's long sister (Andy, 2026-12-22: "do both"): a fixed tube with the bolt at the back, target grips and
+	-- ten rounds. The same quiet .22, still racked by hand; it reaches further and hits its mark harder, but it is
+	-- slower to bring round and to reload.
+	WhisperMkIV = {
+		Name = "Whisper Mk IV", Model = { Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.25, ChargeBonus = 1, Caliber = ".22", Noise = 7,
+		MagSize = 10, ReloadSeconds = 1.8, Action = "Single", RackSeconds = 0.6,
+		Attacks = {
+			frames(13, 4, 8, 3, 21, 160, { Ranged = true, Stamina = 4 }),
+		},
+		Heavy = frames(13, 4, 8, 3, 21, 160, { Ranged = true, Stamina = 4 }),
+	},
 	-- station security's sidearm: 9mm, fifteen in the magazine, and everyone on the floor hears it
 	DutyPistol = {
 		Name = "Duty Pistol", Model = { Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.2, ChargeBonus = 1, Caliber = "9mm", Noise = 75,

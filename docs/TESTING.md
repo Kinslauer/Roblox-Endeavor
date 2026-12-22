@@ -3,6 +3,21 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor and Front: the new gun models (2026-12-22)
+- [ ] Endeavor, the train ride: the pistol in the hip holster is the new compact Whisper (silver barrel, wood grips).
+      The holster fits it: grip and hammer stick out of the top, the suppressor out of the bottom. The hand takes it
+      by the grip and the slide moves when it is racked.
+- [ ] Endeavor, F2 for materials and credits, then the hideout computer's MARKET (the Dealer): Whisper Mk IV, 550
+      credits. Strongrooms can hold one too. It takes the same .22 rounds, holds 10, and is racked with T.
+- [ ] Endeavor: hold each gun (Whisper, Mk IV, Duty Pistol, Arc Pistol, Carbine, AK-47, M1 Garand). The hand is on the
+      grip, and on the rifles the left hand is under the handguard. Look in third person and with P (first person).
+- [ ] Endeavor, Tab: every gun's picture shows the new model.
+- [ ] Front, recruit app (M): the shop sells the M45A1 (480 credits, Union, .45, 8 rounds) and the 2011 (700 credits,
+      both sides, 9x19, 20 rounds). Buy one, press Sidearm, deploy, press 2.
+- [ ] Front: the M45A1 is tan. The G17 and the M1911A1 look like themselves, and not like each other.
+- [ ] Front: look at another soldier's pistol, SKS or Mosin. They used to be drawn twice as big as they should be.
+      Now they match the other guns.
+
 ## Endeavor: walking, heavy swings, the drag, and limbs that break or come off (2026-11-13)
 - [ ] Walk slowly (thumbstick half way, or while aiming): a slow walk with feet that land where the ground moves.
       At normal speed: a jog. Shift: a sprint with a longer stride. The feet should not slide or flutter.

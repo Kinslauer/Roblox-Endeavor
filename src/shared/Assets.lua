@@ -228,25 +228,42 @@ Assets.Skins = {
 
 -- The arrival (tools/models/station.py): the rider's cloak (origin = UpperTorso centre) and the train car shell.
 -- the poncho as one skinned mesh with a grid of bones that client/Cloth.lua simulates (tools/models/train.py build_cloak)
-Assets.Intro = { Cloak = 114138415245049, Holster = 100807318969284 } -- long hooded cloak, open down the front (2026-12-11); was 85056141806844
+Assets.Intro = { Cloak = 114138415245049, Holster = 87308639872362 } -- long hooded cloak, open down the front (2026-12-11); was 85056141806844
 -- The gun parts library (tools/models/gunparts.py + gun_<platform>.py): every part of a hammer-fired pistol, a
 -- striker-fired pistol, a revolver and an AR-pattern rifle, combined into these guns. Each model is one MeshPart per
 -- moving group and material: Slide/Barrel/Frame/Hammer/Trigger/Grips/Magazine (+ Suppressor, Light, LightLens) for
 -- handguns (Pistol grip), Upper/Lower/Barrel/Charging/Carrier/Stock/Magazine/Muzzle for rifles (Rifle grip).
-Assets.GunKit = {
-	Hammer1911 = 117104896026103, -- hammer-fired, 5 in barrel, spur hammer
-	HammerCommander = 103160933605924, -- hammer-fired, 4.25 in, ring hammer
-	Whisper = 78553695499847, -- hammer-fired, railed frame, threaded barrel, suppressor, light (the arrival's pistol)
-	HammerRail = 115146323108250, -- hammer-fired, railed frame, light
-	Striker19 = 102992385285716, -- striker-fired, compact
-	Striker17 = 128431323519714, -- striker-fired, full size
-	StrikerWhisper = 135877201521289, -- striker-fired, threaded, suppressor, light
-	Revolver4 = 127938622170149, -- double-action six-shot, 4 in barrel, half lug
-	Revolver2 = 129931511458686, -- 2 in snub
-	Revolver6 = 129254275557472, -- 6 in, full lug
-	Rifle16 = 126895041429166, -- AR-pattern carbine, 16 in barrel
-	Rifle10 = 114913695609617, -- AR-pattern, 10.5 in barrel, suppressor, light
-	Rifle20 = 106608856147388, -- AR-pattern, 20 in barrel
+Assets.GunKit = { -- ids written by tools/models/gun_ids.py from the uploads
+	Whisper = 78230735458240, -- the arrival's pistol: compact open slide, stainless barrel, wood grips, suppressor, light
+	WhisperMkIV = 92946022537189, -- the long .22: tubular fixed upper, bolt at the back (its Slide), target grips
+	DutyPistol = 100250980071163, -- striker-fired, compact: station security's 9mm
+	ArcPistol = 82715760783337, -- the arc cell pistol
+	Hammer1911 = 74376170395826, -- M1911A1
+	HammerM45A1 = 110409192558410, -- M45A1: tan, railed, layered grips
+	Hammer2011 = 98968948011080, -- 2011: double stack, flared magwell
+	Striker17 = 117941377511355, -- G17
+	Makarov = 114710757847820, -- authored barrel along +Z like the rifles
+	Revolver4 = 75258145371689, -- the service revolver, 4 in barrel
+	SKS = 77582778059352,
+	Mosin = 82133377850364,
+	AKM = 121127415675760, -- the assembled rifles: pack icons, and the stand-in when a component does not load
+	AK47 = 79599578851860,
+	AK74 = 98939743464450,
+	M4A1 = 130073472126075,
+	CarbineSD = 80135551051028, -- short barrel, suppressor, holo sight
+	M16A1 = 133227622246685,
+	M1A = 112122083327489,
+	M14 = 81628196287575,
+	M1Garand = 79381684348338,
+	HammerCommander = 106002210444707, -- not in a game yet, from here down
+	HammerRail = 86192499840191,
+	Striker19 = 108098637155344,
+	StrikerWhisper = 79028338865485,
+	Revolver2 = 133638607341511,
+	Revolver6 = 84100994000965,
+	Rifle16 = 115261512611849,
+	Rifle10 = 73975637569254,
+	Rifle20 = 70474257772945,
 }
 Assets.Subway = { Car = 111234592172091, Door = 71136245040287 } -- tools/models/train.py (2026-11-11, the realistic pass)
 
@@ -258,21 +275,30 @@ Assets.Weapons = {
 	ShockBaton = { Id = 90209087116064 },
 	ScrapSpear = { Id = 103214457247078 },
 	Sledge = { Id = 140412858794705 },
-	ArcPistol = { Id = 137041276570028, Grip = "Pistol" },
-	DutyPistol = { Id = 128431323519714, Grip = "Pistol" }, -- Assets.GunKit.Striker17
-	Whisper = { Id = 78553695499847, Grip = "Pistol" }, -- Assets.GunKit.Whisper; the part named Slide moves when it is racked
-	-- the Front's firearms (tools/models/firearms.py): grip at the origin, barrel along Roblox +Z
-	AKM = { Id = 92592283500275, Grip = "Rifle" },
-	M16A1 = { Id = 75033829373197, Grip = "Rifle" },
-	SKS = { Id = 113075471282186, Grip = "Rifle" },
-	M14 = { Id = 95671280962993, Grip = "Rifle" },
-	Mosin = { Id = 75786990315304, Grip = "Rifle" },
-	Makarov = { Id = 132304088878022, Grip = "Rifle" },
-	M1911 = { Id = 117104896026103, Grip = "Pistol" }, -- Assets.GunKit.Hammer1911 (2026-11-12: the Front's guns come from the parts library)
-	Glock17 = { Id = 128431323519714, Grip = "Pistol" }, -- GunKit.Striker17
-	Revolver = { Id = 127938622170149, Grip = "Pistol" }, -- GunKit.Revolver4
-	-- AKM, AK47, M16A1, M14 and M1Garand are put together from components (shared/GunParts); the ids above them
-	-- here are the old one-piece models, used only if a component fails to load
+	-- every gun is a GunKit model. "Pistol" = authored barrel +Y (Endeavor's are laid in the palm by HandgunGrip);
+	-- "Rifle" = grip at the origin, barrel along Roblox +Z. The part named Slide moves when a gun is racked
+	ArcPistol = { Id = Assets.GunKit.ArcPistol, Grip = "Pistol" },
+	DutyPistol = { Id = Assets.GunKit.DutyPistol, Grip = "Pistol" },
+	Whisper = { Id = Assets.GunKit.Whisper, Grip = "Pistol" },
+	WhisperMkIV = { Id = Assets.GunKit.WhisperMkIV, Grip = "Pistol" },
+	M1911 = { Id = Assets.GunKit.Hammer1911, Grip = "Pistol" },
+	M45A1 = { Id = Assets.GunKit.HammerM45A1, Grip = "Pistol" },
+	M2011 = { Id = Assets.GunKit.Hammer2011, Grip = "Pistol" },
+	Glock17 = { Id = Assets.GunKit.Striker17, Grip = "Pistol" },
+	Revolver = { Id = Assets.GunKit.Revolver4, Grip = "Pistol" },
+	Makarov = { Id = Assets.GunKit.Makarov, Grip = "Rifle" },
+	SKS = { Id = Assets.GunKit.SKS, Grip = "Rifle" },
+	Mosin = { Id = Assets.GunKit.Mosin, Grip = "Rifle" },
+	-- the rest are put together from components (shared/GunParts); these whole models only stand in for one that
+	-- fails to load
+	AKM = { Id = Assets.GunKit.AKM, Grip = "Rifle" },
+	AK47 = { Id = Assets.GunKit.AK47, Grip = "Rifle" },
+	AK74 = { Id = Assets.GunKit.AK74, Grip = "Rifle" },
+	M4A1 = { Id = Assets.GunKit.M4A1, Grip = "Rifle" },
+	M16A1 = { Id = Assets.GunKit.M16A1, Grip = "Rifle" },
+	M1A = { Id = Assets.GunKit.M1A, Grip = "Rifle" },
+	M14 = { Id = Assets.GunKit.M14, Grip = "Rifle" },
+	M1Garand = { Id = Assets.GunKit.M1Garand, Grip = "Rifle" },
 }
 
 -- The Front's battlefield props (see war/server/Battlefield.lua and Soldiers.lua), tools/models/front.py.
@@ -434,10 +460,10 @@ Assets.Icons = {
 	TrailChip = 75352436383240,
 }
 -- Endeavor's long guns are built from components in the hand; in the pack they show a whole model
-Assets.Icons.Carbine = Assets.GunKit.Rifle16
-Assets.Icons.CarbineSD = Assets.GunKit.Rifle16
-Assets.Icons.AK47 = Assets.Weapons.AKM.Id
-Assets.Icons.M1Garand = Assets.Weapons.M14.Id
+Assets.Icons.Carbine = Assets.GunKit.M4A1
+Assets.Icons.CarbineSD = Assets.GunKit.CarbineSD
+Assets.Icons.AK47 = Assets.GunKit.AK47
+Assets.Icons.M1Garand = Assets.GunKit.M1Garand
 
 function Assets.IconFor(itemId)
 	if Assets.Icons[itemId] then
@@ -456,6 +482,8 @@ end
 -- and the material is applied from this table when the model is loaded.
 Assets.Materials = {
 	Steel = { Color = Color3.fromRGB(80, 82, 88), Material = Enum.Material.Metal },
+	Coyote = { Color = Color3.fromRGB(166, 138, 106), Material = Enum.Material.Metal },
+	G10 = { Color = Color3.fromRGB(197, 184, 162), Material = Enum.Material.SmoothPlastic },
 	DarkMetal = { Color = Color3.fromRGB(42, 42, 46), Material = Enum.Material.Metal },
 	-- plain Metal: Roblox's CorrodedMetal texture is a coarse orange camouflage that read as blotches on worn plates
 	Rust = { Color = Color3.fromRGB(84, 52, 36), Material = Enum.Material.Metal },

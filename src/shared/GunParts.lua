@@ -8,66 +8,66 @@
 local GunParts = {}
 
 GunParts.Guns = {
-	AKM = { Grip = "Rifle", Receiver = 138563692292910, Muzzle = 75973722176200, Optic = Vector3.new(0.0, 0.475, 0.285),
+	AKM = { Grip = "Rifle", Receiver = 83012331697910, Muzzle = 87498034917178, Optic = Vector3.new(0.0, 0.475, 0.285),
 		Barrels = {
-			Standard = { Asset = 88513727989775, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
-			Short = { Asset = 114769820801134, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
-			Long = { Asset = 137472174362949, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
+			Standard = { Asset = 93924614520707, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
+			Short = { Asset = 122678055941663, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
+			Long = { Asset = 88757680586158, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
 		} },
-	AK47 = { Grip = "Rifle", Receiver = 82397574986801, Muzzle = 94401006184743, Optic = Vector3.new(0.0, 0.475, 0.285),
+	AK47 = { Grip = "Rifle", Receiver = 135949255166381, Muzzle = 123955827199875, Optic = Vector3.new(0.0, 0.475, 0.285),
 		Barrels = {
-			Standard = { Asset = 88513727989775, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
-			Short = { Asset = 114769820801134, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
-			Long = { Asset = 137472174362949, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
+			Standard = { Asset = 93924614520707, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
+			Short = { Asset = 122678055941663, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
+			Long = { Asset = 88757680586158, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
 		} },
-	M16A1 = { Grip = "Rifle", Receiver = 103582389859100, Muzzle = 133448466002849, Optic = Vector3.new(0.0, 0.95, 0.171),
+	M16A1 = { Grip = "Rifle", Receiver = 135718374522630, Muzzle = 88168940542525, Optic = Vector3.new(0.0, 0.95, 0.171),
 		Barrels = {
-			Standard = { Asset = 117041336951924, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
-			Short = { Asset = 74083869014485, Muzzle = Vector3.new(0.0, 0.3895, 2.8025), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.23) },
-			Long = { Asset = 117041336951924, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
-			Carbine = { Asset = 85532477124347, Muzzle = Vector3.new(0.0, 0.3895, 3.8475), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 4.275) },
+			Standard = { Asset = 91707790935720, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
+			Short = { Asset = 72858802763899, Muzzle = Vector3.new(0.0, 0.3895, 2.8025), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.23) },
+			Long = { Asset = 91707790935720, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
+			Carbine = { Asset = 103640274263319, Muzzle = Vector3.new(0.0, 0.3895, 3.8475), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 4.275) },
 		} },
-	M4A1 = { Grip = "Rifle", Receiver = 103915645963867, Muzzle = 79045529463858, Optic = Vector3.new(0.0, 0.5643, 0.247),
+	M4A1 = { Grip = "Rifle", Receiver = 96055559197389, Muzzle = 132384376055561, Optic = Vector3.new(0.0, 0.5643, 0.247),
 		Barrels = {
-			Standard = { Asset = 124450592025316, Muzzle = Vector3.new(0.0, 0.3895, 3.5625), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.99) },
-			Short = { Asset = 74083869014485, Muzzle = Vector3.new(0.0, 0.3895, 2.8025), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.23) },
-			Long = { Asset = 117041336951924, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
+			Standard = { Asset = 78599723518772, Muzzle = Vector3.new(0.0, 0.3895, 3.5625), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.99) },
+			Short = { Asset = 72858802763899, Muzzle = Vector3.new(0.0, 0.3895, 2.8025), Under = Vector3.new(0.0, 0.2147, 1.92), End = Vector3.new(0.0, 0.3895, 3.23) },
+			Long = { Asset = 91707790935720, Muzzle = Vector3.new(0.0, 0.3895, 4.75), Under = Vector3.new(0.0, 0.2147, 2.4947), End = Vector3.new(0.0, 0.3895, 5.1775) },
 		} },
-	AK74 = { Grip = "Rifle", Receiver = 118076552345975, Muzzle = 129188556800752, Optic = Vector3.new(0.0, 0.475, 0.285),
+	AK74 = { Grip = "Rifle", Receiver = 110355202550140, Muzzle = 76360687812612, Optic = Vector3.new(0.0, 0.475, 0.285),
 		Barrels = {
-			Standard = { Asset = 88513727989775, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
-			Short = { Asset = 114769820801134, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
-			Long = { Asset = 137472174362949, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
+			Standard = { Asset = 93924614520707, Muzzle = Vector3.new(0.0, 0.285, 4.161), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 4.408) },
+			Short = { Asset = 122678055941663, Muzzle = Vector3.new(0.0, 0.285, 3.42), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 3.667) },
+			Long = { Asset = 88757680586158, Muzzle = Vector3.new(0.0, 0.285, 5.472), Under = Vector3.new(0.0, 0.095, 2.128), End = Vector3.new(0.0, 0.285, 5.719) },
 		} },
-	M1A = { Grip = "Rifle", Receiver = 115936548667292, Muzzle = 103213541073189, Optic = Vector3.new(0.0, 0.475, 1.1495),
+	M1A = { Grip = "Rifle", Receiver = 130685348975140, Muzzle = 83755952250815, Optic = Vector3.new(0.0, 0.475, 1.1495),
 		Barrels = {
-			Standard = { Asset = 87089057568157, Muzzle = Vector3.new(0.0, 0.2945, 5.5385), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.3365) },
-			Short = { Asset = 91372120714424, Muzzle = Vector3.new(0.0, 0.2945, 4.7785), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.5765) },
-			Long = { Asset = 139870323857840, Muzzle = Vector3.new(0.0, 0.2945, 6.2985), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 7.0965) },
+			Standard = { Asset = 101930077103932, Muzzle = Vector3.new(0.0, 0.2945, 5.5385), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.3365) },
+			Short = { Asset = 120998239156068, Muzzle = Vector3.new(0.0, 0.2945, 4.7785), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.5765) },
+			Long = { Asset = 134252941360055, Muzzle = Vector3.new(0.0, 0.2945, 6.2985), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 7.0965) },
 		} },
-	M14 = { Grip = "Rifle", Receiver = 134556575125630, Muzzle = 103213541073189, Optic = Vector3.new(0.0, 0.475, 1.1495),
+	M14 = { Grip = "Rifle", Receiver = 121082221338309, Muzzle = 83755952250815, Optic = Vector3.new(0.0, 0.475, 1.1495),
 		Barrels = {
-			Standard = { Asset = 87089057568157, Muzzle = Vector3.new(0.0, 0.2945, 5.5385), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.3365) },
-			Short = { Asset = 91372120714424, Muzzle = Vector3.new(0.0, 0.2945, 4.7785), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.5765) },
-			Long = { Asset = 139870323857840, Muzzle = Vector3.new(0.0, 0.2945, 6.2985), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 7.0965) },
+			Standard = { Asset = 101930077103932, Muzzle = Vector3.new(0.0, 0.2945, 5.5385), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.3365) },
+			Short = { Asset = 120998239156068, Muzzle = Vector3.new(0.0, 0.2945, 4.7785), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.5765) },
+			Long = { Asset = 134252941360055, Muzzle = Vector3.new(0.0, 0.2945, 6.2985), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 7.0965) },
 		} },
-	M1Garand = { Grip = "Rifle", Receiver = 121874593642566, Muzzle = 78678044887331, Optic = Vector3.new(0.0, 0.475, 1.2445),
+	M1Garand = { Grip = "Rifle", Receiver = 97829839830919, Muzzle = 111957029153337, Optic = Vector3.new(0.0, 0.475, 1.2445),
 		Barrels = {
-			Standard = { Asset = 136601418332028, Muzzle = Vector3.new(0.0, 0.2945, 6.0135), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.156) },
-			Short = { Asset = 109828002227213, Muzzle = Vector3.new(0.0, 0.2945, 4.8735), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.016) },
-			Long = { Asset = 138552473232098, Muzzle = Vector3.new(0.0, 0.2945, 6.5835), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.726) },
+			Standard = { Asset = 131381882997284, Muzzle = Vector3.new(0.0, 0.2945, 6.0135), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.156) },
+			Short = { Asset = 96762063016302, Muzzle = Vector3.new(0.0, 0.2945, 4.8735), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 5.016) },
+			Long = { Asset = 132029046785022, Muzzle = Vector3.new(0.0, 0.2945, 6.5835), Under = Vector3.new(0.0, 0.038, 2.546), End = Vector3.new(0.0, 0.2945, 6.726) },
 		} },
 }
 
 -- Attachment id (Firearms.Attachments) -> its model and the point it goes on. Its own origin is the start of the
 -- threads (Muzzle), under the mount (Optic) or its top (Under).
 GunParts.Accessories = {
-	Suppressor = { Asset = 91150103074678, At = "Muzzle" },
-	Compensator = { Asset = 115304335259984, At = "Muzzle" },
-	PSO = { Asset = 116861313972870, At = "Optic" },
-	Colt3x = { Asset = 72916934157658, At = "Optic" },
-	Foregrip = { Asset = 74324230298414, At = "Under" },
-	Holo = { Asset = 78954263249756, At = "Optic" }, -- the box holographic sight (gun_acc.py HoloBox)
+	Suppressor = { Asset = 86560738406796, At = "Muzzle" },
+	Compensator = { Asset = 124367779424479, At = "Muzzle" },
+	PSO = { Asset = 70928368968428, At = "Optic" },
+	Colt3x = { Asset = 111131088828903, At = "Optic" },
+	Foregrip = { Asset = 123105740518230, At = "Under" },
+	Holo = { Asset = 119886047498405, At = "Optic" }, -- the box holographic sight (gun_acc.py HoloBox)
 }
 
 -- Attachment id in the Barrel slot -> the barrel option

@@ -414,7 +414,7 @@ local function vaultPut(player, id, count)
 	if not (h and h.Modules.Vault and data and Items.Defs[id]) then
 		return
 	end
-	count = math.clamp(count, 1, Inventory.Count(player, id))
+	count = math.min(math.max(count, 1), Inventory.Count(player, id)) -- 0 when the item has just left the pack
 	if count < 1 then
 		return
 	end

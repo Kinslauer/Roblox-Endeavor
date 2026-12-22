@@ -344,9 +344,12 @@ local function play(car, seatCF, carCF)
 	local gunCopy
 	local held, hand, lower = char:FindFirstChild("HeldWeapon"), char:FindFirstChild("RightHand"), char:FindFirstChild("LowerTorso")
 	local thigh = char:FindFirstChild("RightUpperLeg")
-	local gunAt -- the pistol's pivot in the LowerTorso's frame while holstered
+	local gunAt -- the pistol's own origin (the grip it is modelled round) in the LowerTorso's frame while holstered
 	if held and hand and lower and thigh then
-		gunAt = DRAW.Grab * hand.CFrame:ToObjectSpace(held:GetPivot())
+		-- by the gun's origin, not its pivot: the pivot follows whichever part loads first, so it moves with the model
+		local c1 = held:GetAttribute("GripC1")
+		local origin = if held.PrimaryPart and typeof(c1) == "CFrame" then held.PrimaryPart.CFrame * c1:Inverse() else held:GetPivot()
+		gunAt = DRAW.Grab * hand.CFrame:ToObjectSpace(origin)
 		gunCopy = held:Clone()
 		gunCopy.Name = "IntroHolstered" -- not "HeldWeapon": GunFeel, Hands and first person look for that name
 		for _, d in gunCopy:GetDescendants() do
@@ -354,6 +357,8 @@ local function play(car, seatCF, carCF)
 				d:Destroy()
 			end
 		end
+		gunCopy.PrimaryPart = nil
+		gunCopy.WorldPivot = origin
 		gunCopy.Parent = char
 		conceal(gunCopy)
 		weldTo(gunCopy, thigh, DRAW.Thigh:Inverse() * gunAt)
@@ -361,7 +366,7 @@ local function play(car, seatCF, carCF)
 			local ref = holster:FindFirstChild("Ref_Gunmetal", true)
 			if ref then
 				holster.PrimaryPart = nil
-				holster.WorldPivot = ref.CFrame -- the speck sits on the pistol's pivot in the holster's frame
+				holster.WorldPivot = ref.CFrame -- the speck sits on the pistol's origin in the holster's frame
 				ref:Destroy()
 			end
 			conceal(holster)

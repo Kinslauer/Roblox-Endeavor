@@ -1,56 +1,165 @@
-# The Front's firearms, held in the right hand. Modelled with the grip at the origin, barrel along
-# Blender +Y (Roblox +Z), top along Blender +Z (Roblox +Y). Run: blender -b --python firearms.py
-import sys, os, math
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lib import *
-import bmesh
-from mathutils import Matrix, Vector
+"""Build the firearm roster, then reassemble and check the exported component meshes.
+Run in Blender with -- --assemble to reuse existing components and whole assets.
+"""
+import json
+import sys
+from pathlib import Path
 
-PAL = {"Steel": (0.30, 0.31, 0.34), "DarkMetal": (0.14, 0.14, 0.16), "Wood": (0.42, 0.30, 0.17), "OldWood": (0.30, 0.24, 0.16),
-       "Grip": (0.12, 0.11, 0.10), "Olive": (0.24, 0.27, 0.16), "Rust": (0.36, 0.20, 0.12)}
-def mat(n):
-    import bpy
-    return bpy.data.materials.get(n) or material(n, PAL[n])
-T = lambda x, y, z: Matrix.Translation((x, y, z))
-RX = lambda d: Matrix.Rotation(math.radians(d), 4, "X")
-def mesh(name, m, boxes=(), cyls=()):
-    bm = bmesh.new()
-    for size, M in boxes:
-        bmesh.ops.create_cube(bm, size=1.0, matrix=M @ Matrix.Diagonal((size[0], size[1], size[2], 1)))
-    for r, depth, M in cyls:  # along local Y
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r, radius2=r, depth=depth, matrix=M @ RX(90))
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
-    return obj_from_bmesh(name, bm, mat(m))
-def export(name, parts):
-    export_fbx(os.path.join(OUT, f"Gun_{name}.fbx"), parts)
-    render(os.path.join(OUT, f"Gun_{name}_preview.png"), parts, azimuth=0.9, elevation=0.4)
-    print("BUILT", name)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
+import gunparts as gp
+import gun_compare as compare
+from gunparts_lua import GUNS
 
-# Common rifle recipe: receiver box above the grip, barrel forward, stock back, magazine below.
-def rifle(name, barrel_len, stock_len, mag, wood, top_rail=False, bolt=False, long_handguard=False):
-    metal, furniture = "DarkMetal", ("Wood" if wood == 1 else "OldWood" if wood == 2 else "Olive")
-    parts = []
-    parts.append(mesh("Receiver", metal, [((0.35, 2.2, 0.55), T(0, 0.6, 0.55))]))
-    parts.append(mesh("Grip", "Grip", [((0.3, 0.45, 0.9), T(0, -0.1, -0.1) @ RX(-15))]))
-    parts.append(mesh("Barrel", "Steel", [], [(0.07, barrel_len, T(0, 1.7 + barrel_len / 2, 0.72))]))
-    parts.append(mesh("Handguard", furniture, [((0.34, 1.6 if not long_handguard else 2.4, 0.45), T(0, 2.5 if not long_handguard else 2.9, 0.6))]))
-    parts.append(mesh("Stock", furniture, [((0.3, stock_len, 0.5), T(0, -0.5 - stock_len / 2, 0.5)), ((0.3, 0.5, 0.9), T(0, -0.5 - stock_len + 0.2, 0.25))]))
-    if mag: parts.append(mesh("Mag", metal, [((0.28, 0.5, mag), T(0, 1.0, 0.55 - mag / 2 - 0.1) @ RX(-10))]))
-    parts.append(mesh("Sights", "Steel", [((0.1, 0.1, 0.25), T(0, 1.5, 0.95)), ((0.1, 0.1, 0.25), T(0, 1.7 + barrel_len - 0.2, 0.9))]))
-    if top_rail: parts.append(mesh("Carry", metal, [((0.2, 1.2, 0.2), T(0, 0.6, 0.95))]))
-    if bolt: parts.append(mesh("Bolt", "Steel", [], [(0.06, 0.45, T(0.3, 0.3, 0.72) @ Matrix.Rotation(math.radians(90), 4, "Y"))]))
-    return parts
+OUT = Path(gp.OUT)
+WHOLE = {
+    "classic": ["SKS", "Mosin"],
+    "makarov": ["Makarov"],
+    "hammer": ["Hammer1911", "Hammer2011", "HammerM45A1", "Whisper", "WhisperMkIV"],
+    "striker": ["Striker17", "DutyPistol"],
+    "revolver": ["Revolver4"],
+    "arc": ["ArcPistol"],
+}
+KIT = {
+    "hammer": ["HammerCommander", "HammerRail"],
+    "striker": ["Striker19", "StrikerWhisper"],
+    "revolver": ["Revolver2", "Revolver6"],
+    "rifle": ["Rifle10", "Rifle16", "Rifle20"],
+}
 
-reset(); export("AKM", rifle("AKM", 2.4, 1.6, 1.1, 1))
-reset(); export("M16A1", rifle("M16A1", 2.8, 1.6, 0.9, 3, top_rail=True))
-reset(); export("SKS", rifle("SKS", 2.9, 1.7, 0.45, 2, long_handguard=True))
-reset(); export("M14", rifle("M14", 3.0, 1.8, 0.8, 2, long_handguard=True))
-reset(); export("Mosin", rifle("Mosin", 3.6, 1.9, 0.0, 2, long_handguard=True, bolt=True))
-def pistol(name, slide_len):
-    return [mesh("Grip", "Grip", [((0.28, 0.45, 0.8), T(0, -0.05, -0.05) @ RX(-15))]),
-            mesh("Slide", "DarkMetal", [((0.3, slide_len, 0.3), T(0, slide_len / 2 - 0.2, 0.5))]),
-            mesh("Barrel", "Steel", [], [(0.05, 0.3, T(0, slide_len - 0.1, 0.5))]),
-            mesh("Trigger", "Steel", [((0.08, 0.25, 0.25), T(0, 0.35, 0.2))])]
-reset(); export("Makarov", pistol("Makarov", 1.1))
-reset(); export("M1911", pistol("M1911", 1.4))
-print("FIREARMS DONE")
+
+def components():
+    # Collect all uses first. Each variant's anchor file is written once, even
+    # when the receiver and barrel are used by different builds.
+    needed = {}
+    for gun, (receiver, device, barrels) in GUNS.items():
+        platform = compare.GUNS[gun][1]
+        for name, piece in [(receiver, "Receiver"), (device, "Muzzle")] + [(b, "Barrel") for b in barrels.values()]:
+            needed.setdefault((platform, name), set()).add(piece)
+    for (platform, name), pieces in needed.items():
+        gp.export_components(platform, name, gp.PLATFORMS[platform]["variants"][name], pieces)
+    gp.run(["acc", "--components"])
+
+
+def anchors(name):
+    return json.loads((OUT / f"Gun_{name}.json").read_text())["anchors"]
+
+
+def read_piece(name, at=(0, 0, 0)):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=str(OUT / f"Gun_{name}.fbx"), global_scale=100)
+    parts = set(bpy.data.objects) - before
+    ref, = [ob for ob in parts if ob.name.startswith("Ref_")]
+    parts.remove(ref)
+    # Roblox anchors are (right, up, forward). Bake the marker-relative
+    # transforms into the vertices, just as HeldWeapons places the parts.
+    x, z, y = at
+    shift = gp.T(x, y, z) @ gp.T(*(-ref.matrix_world.translation))
+    bpy.data.objects.remove(ref, do_unlink=True)
+    for ob in parts:
+        ob.data.transform(shift @ ob.matrix_world)
+        ob.matrix_world.identity()
+        suffix = ob.name.split(".")[0].rsplit("_", 1)[1]
+        if ob.name.startswith("Acc_"):
+            ob.name = f"{name}_{suffix}"
+        ob.data.materials.clear()
+        ob.data.materials.append(gp.mat(suffix))
+    return sorted(parts, key=lambda ob: ob.name)
+
+
+def check_whole(platform, variant):
+    """Round-trip standalone FBXs and verify the groups used by hand and view animations."""
+    gp.reset()
+    bpy.ops.import_scene.fbx(filepath=str(OUT / f"Gun_{variant}.fbx"), global_scale=100)
+    objs = list(bpy.context.scene.objects)
+    groups = {o.name.split("_")[0] for o in objs}
+    expected = {"Frame", "Grips", "Trigger", "Barrel"}
+    if platform == "classic":
+        expected = {"Stock", "Carrier", "Trigger", "Barrel"}
+    elif platform == "rifle":
+        expected = {"Stock", "Upper", "Lower", "Trigger", "Magazine", "Barrel"}
+    elif platform == "arc":
+        expected.add("Cell")
+    elif platform == "revolver":
+        expected.update(("Cylinder", "Hammer"))
+    else:
+        expected.update(("Magazine", "Slide"))
+    if variant.startswith("Whisper"):
+        expected.update(("Suppressor", "Light", "LightLens"))
+    elif platform == "hammer":
+        expected.add("Hammer")
+    assert expected <= groups, (variant, expected - groups)
+    lo, hi = gp._bounds(objs)
+    forward = 2 if gp.PLATFORMS[platform]["kind"] == "Pistol" else 1
+    assert hi[forward] > -lo[forward] and hi[forward]-lo[forward] > hi[3-forward]-lo[3-forward], variant
+    for ob in objs:
+        assert ob.name.rsplit("_", 1)[-1] in gp.PAL, ob.name
+        assert 0 < gp.tris([ob]) < 20000, ob.name
+    print("PASS", variant, gp.tris(objs), flush=True)
+
+
+def check_sights(gun, barrel, objects, lo):
+    mod, platform = compare.GUNS[gun][:2]
+    y, z = mod.marks(mod.VARIANTS[barrel])["front_sight"]
+    origin = gp.PLATFORMS[platform]["origin"]
+    post, line = (y-origin.y)*gp.K, (z-origin.z)*gp.K
+    graph = bpy.context.evaluated_depsgraph_get()
+    hits = []
+    for ob in objects:
+        tree = BVHTree.FromObject(ob, graph)
+        for offset in (0.004, -0.002):
+            start = Vector((0, lo.y-0.1, line+offset))
+            hit = tree.ray_cast(start, Vector((0, 1, 0)))[0]
+            if hit is not None:
+                assert offset < 0, (gun, barrel, "blocked sight", ob.name)
+                hits.append(hit.y)
+    # The Garand family's broad post presents its rear edge to the eye.
+    assert any(abs(y-post) < 0.045 for y in hits), (gun, barrel, "missing front post")
+
+
+def assemble(gun, option, street=False):
+    gp.reset()
+    for material in gp.PAL:
+        gp.mat(material)
+    receiver, device, barrels = GUNS[gun]
+    barrel = barrels[option]
+    rear = read_piece(receiver+"_Receiver")
+    front = read_piece(barrel+"_Barrel")
+    muzzle = anchors(barrel)["Muzzle"]
+    tip = read_piece("Suppressor" if street else device+"_Muzzle", muzzle)
+    objs = rear + front + tip
+    if street:
+        objs.extend(read_piece("HoloBox", anchors(receiver)["Optic"]))
+    lo, hi = gp._bounds(objs)
+    assert abs(gp._bounds(tip)[0].y - muzzle[2]) < 0.001, (gun, option, "muzzle gap")
+    assert gp._bounds(front)[0].y < gp._bounds(rear)[1].y, (gun, option, "barrel gap")
+    if not street:
+        check_sights(gun, barrel, objs, lo)
+        if option == "Standard":
+            length = (hi.y-lo.y) / gp.K
+            assert abs(length-compare.REAL[gun]["overall"]) < 0.05, (gun, length)
+    if street or option == "Standard":
+        name = "CarbineSD" if street else gun
+        gp.export_game(name, objs)
+        bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"Gun_{name}_scene.blend"), compress=True)
+    print("PASS", gun, option, "street" if street else "irons", gp.tris(objs), flush=True)
+
+
+if __name__ == "__main__":
+    gp.run([])
+    builds = list(WHOLE.items())
+    if "--kit" in sys.argv:
+        builds.extend(KIT.items())
+    if "--assemble" not in sys.argv:
+        for platform, variants in builds:
+            gp.run([platform, *variants, "--export"])
+        components()
+    for platform, variants in builds:
+        for variant in variants:
+            check_whole(platform, variant)
+    for gun, (_, _, barrels) in GUNS.items():
+        for option in barrels:
+            assemble(gun, option)
+    assemble("M4A1", "Short", street=True)

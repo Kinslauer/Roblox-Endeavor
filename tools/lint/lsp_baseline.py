@@ -14,8 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BASELINE = os.path.join(HERE, "luau-baseline.txt")
 LINE = re.compile(r"^(?P<file>\S+?)(?: \[[^\]]*\])?\((?P<line>\d+),(?P<col>\d+)\): (?P<kind>\w+): (?P<msg>.*)$")
-# the cyclic-require notice lists the whole cycle, whose order changes from run to run
-CYCLE = re.compile(r"(Cyclic dependencies are only supported if all modules in the cycle use --!strict syntax).*")
+# the cyclic-require notice lists the whole cycle (its order and its full paths change from run to run and machine to
+# machine), and some notices name a line, which moves with every edit above it: neither is part of the key
+CYCLE = re.compile(r"(Cyclic dependencies are only supported if all modules in the cycle use).*")
+AT_LINE = re.compile(r"\bline \d+")
 
 _lines = {}
 
@@ -39,7 +41,8 @@ def findings(logs):
                 continue
             path = m["file"]
             rel = os.path.relpath(path, ROOT) if os.path.isabs(path) else path
-            msg = CYCLE.sub(r"\1", m["msg"])
+            rel = rel.replace("\\", "/")  # the baseline is written on Linux
+            msg = AT_LINE.sub("line N", CYCLE.sub(r"\1", m["msg"]))
             key = "%s | %s: %s | %s" % (rel, m["kind"], msg, source_line(path if os.path.isabs(path) else os.path.join(ROOT, path), int(m["line"])))
             out.setdefault(key, "%s:%s: %s: %s" % (rel, m["line"], m["kind"], m["msg"][:300]))
     return out
@@ -57,7 +60,10 @@ def main():
         return 0
     known = set()
     if os.path.exists(BASELINE):
-        known = {l.rstrip("\n") for l in open(BASELINE) if l.strip() and not l.startswith("#")}
+        for l in open(BASELINE, encoding="utf-8"):
+            if l.strip() and not l.startswith("#"):
+                head, _, src = l.rstrip("\n").rpartition(" | ")
+                known.add(AT_LINE.sub("line N", CYCLE.sub(r"\1", head)) + " | " + src)
     new = sorted(k for k in found if k not in known)
     for k in new:
         print("NEW  " + found[k])

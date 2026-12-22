@@ -14,7 +14,7 @@
 # front sight on its flash suppressor 0.6 ahead of the muzzle, the suppressor 2.6 past it, its bolt face 0.5 further
 # back than the M1's (the .308 is half an inch shorter than the .30-06).
 import math
-from gunparts import Part, platform, T, RX, RY, RZ, I4
+from gunparts import Part, platform, rounded, T, RY
 
 OY, OZ = -4.4, -1.55                         # the stock's wrist, where the hand closes: the model's origin
 RS = -1.2                                    # the rear sight's aperture, 0.95 ahead of the trigger (the M1; photo)
@@ -80,7 +80,6 @@ def marks(o):
 
 @platform("garand", "Rifle", VARIANTS, origin=(0, OY, OZ))
 def build(o):
-    BL = o.get("barrel", 24.0)
     box = o.get("mag", False)
     Y1, BF, BUTT = frame(o)
     RS = RS14 if o.get("mag") else globals()["RS"]
@@ -101,15 +100,24 @@ def build(o):
     b.cyl(0.4, 3.2, (0, BF - 1.6, 0.12), seg=18)
     b.span((0.3, BF - 1.3, 0.0), (0.75, BF - 0.85, 0.25), bev=0.04)          # the bolt's right lug, in the rod's cam
     op = part(3, "Gunmetal", "Carrier", (2.5, 2, 2.5))
-    op.span((0.62, BF - 1.7, -0.1), (0.8, MU - (8.0 if box else 6.0), 0.22), bev=0.04)    # the long rod along the right side
-    op.side([(BF - 1.0, 0.05), (BF - 0.45, 0.05), (BF - 0.5, 0.5), (BF - 0.95, 0.5)], 0.5, x=1.0, bev=0.08)    # its handle
-    rs = part(4, "Gunmetal", "Body", (0, -2, 5.0))
-    rs.side([(RS - 0.55, 0.85), (RS + 0.6, 0.85), (RS + 0.5, 1.2), (RS + 0.15, SIGHT + 0.3), (RS - 0.2, SIGHT + 0.3), (RS - 0.45, 1.2)],
-            0.9, bev=0.05)
-    rs.span((-0.07, RS - 0.35, SIGHT + 0.12), (0.07, RS + 0.35, SIGHT + 0.6), cut=True)
-    rs.cyl(0.045, 1.4, (0, RS, SIGHT), seg=10, cut=True)                     # the aperture
+    # The rod belongs to the receiver, so its length is independent of the
+    # selected barrel. Keep the visible handle above the stock line.
+    op.box((0.24, ST1-BF+1.72, 0.35), (0.72, (ST1+BF-1.72)/2, 0.02), bev=0.058)
+    op.side([(BF-1.45, -0.09), (BF-0.45, 0), (BF-0.53, 0.58), (BF-0.93, 0.65),
+             (BF-1.13, 0.32)], 0.57, x=0.94, bev=0.066)
+    op.cyl(0.176, 0.64, (1, BF-0.82, 0.48), axis="X", seg=16)
     for sx in (-1, 1):
-        rs.cyl(0.22, 0.14, (sx * 0.55, RS + 0.15, 1.1), axis="X", seg=16)    # windage and elevation knobs
+        r.box((0.124, BF-RS-0.5, 0.15), (sx*0.63, (BF+RS)/2+0.29, 0.32), bev=0.032)
+    rs = part(4, "Gunmetal", "Body", (0, -2, 5.0))
+    rs.box((0.99, 1.53, 0.23), (0, RS, 0.85), bev=0.052)
+    rs.box((0.29, 0.29, 0.31), (0, RS, 1.055), bev=0.035)
+    rs.tube(0.194, 0.083, 0.15, (0, RS, SIGHT), seg=20)
+    for sx in (-1, 1):
+        rs.side([(RS-0.76, 0.74), (RS+0.68, 0.74), (RS+0.41, 1.25), (RS+0.12, 1.41),
+                 (RS-0.29, 1.41)], 0.17, x=sx*0.4, bev=0.05)
+        rs.cyl(0.315, 0.29, (sx*0.55, RS+0.06, 1.04), axis="X", seg=22)
+        rs.cyl(0.207, 0.125, (sx*0.68, RS+0.06, 1.04), axis="X", seg=12)
+        rs.cyl(0.076, 0.156, (sx*0.7, RS+0.06, 1.04), axis="X", seg=12)
     part(26, "Gunmetal", "Body", None, hidden=True).side([(-3.6, -1.3), (-3.1, -1.3), (-3.0, -0.6), (-3.5, -0.5)], 0.4, bev=0.02)
 
     # ---------------------------------------------------------------- trigger group (under the heel, back to the wrist)
@@ -117,41 +125,61 @@ def build(o):
     th = part(5, "Gunmetal", "Body", (0, 0, -3.0))
     th.side([(-4.3, -0.75), (MW, -0.75), (MW, -1.5), (-1.2, -1.95), (-4.3, -1.75)], 0.8, bev=0.04)
     tg = part(6, "Gunmetal", "Body", (0, 0, -4.2))
-    tg.span((-0.3, -3.15, -2.75), (0.3, -0.8, -2.65), bev=0.03)
-    tg.span((-0.3, -0.92, -2.75), (0.3, -0.8, -1.9), bev=0.03)
-    tg.span((-0.3, -3.15, -2.75), (0.3, -3.03, -1.9), bev=0.03)
+    tg.side([(-3.25, -1.64), (-3.17, -2.35), (-2.95, -2.67), (-2.61, -2.79), (-1.17, -2.79),
+             (-0.87, -2.61), (-0.71, -2.23), (-0.75, -1.7), (-0.94, -1.74), (-0.97, -2.32),
+             (-1.21, -2.61), (-2.65, -2.61), (-2.95, -2.39), (-3.08, -1.64)], 0.49, bev=0.034)
+    th.box((0.88, 1.49, 0.28), (0, 0, -1.72), bev=0.046)
     part(7, "Gunmetal", "Trigger", None).side(
         [(-2.7, -1.75), (-2.3, -1.75), (-2.15, -2.0), (-2.25, -2.45), (-2.38, -2.5), (-2.48, -2.1), (-2.7, -1.95)], 0.24, bev=0.025)
     part(8, "Gunmetal", "Body", None).side([(-1.3, -1.95), (-1.05, -1.95), (-0.95, -2.55), (-1.15, -2.6)], 0.2, bev=0.03)
 
-    # ---------------------------------------------------------------- stock: one long piece of walnut
+    # ---------------------------------------------------------------- stock and furniture
     FUR = "Polymer" if o.get("synthetic") else "Wood"
     st = part(9, FUR, "Stock", (0, -3.0, -1.5))
-    sq = lambda y: -4.4 + (y + 4.4) * (BUTT + 4.4) / -13.0               # the old butt section, fitted to this butt
-    TOE = -5.45 if box else -4.9                                             # the M14's butt is taller (photos)
-    belly = lambda y: -3.85 + (y + 6.6) * (TOE + 3.85) / (BUTT + 0.8 + 6.6)   # the line from the grip's belly to the toe
-    st.side([(ST1, -0.2), (ST1, -1.2), (BF - 0.2, -1.45), (MW, -1.7), (-1.2, -1.7), (-3.9, -1.65), (-4.5, -2.3), (-5.2, -3.3),
-             (-5.9, -3.85), (-6.6, -3.85), (BUTT + 0.8, TOE), (BUTT + 0.4, TOE + 0.1), (BUTT + 0.2, -1.0), (BUTT + 0.5, -0.85),
-             (sq(-9.0), -0.6), (sq(-6.4), -0.4), (sq(-5.2), -0.3), (Y0 + 0.2, -0.3)], 1.5, bev=0.25)
+    toe = -5.45 if box else -4.9
+    # Cheek, wrist, palm swell and fore-end are separate cross sections
+    # of one continuous stock. The front end is shared by all three barrels.
+    sections = [(BUTT+0.19, 1.71, -0.95, toe), (BUTT+0.81, 1.77, -0.86, toe+0.05),
+                (-8.36, 1.6, -0.49, -3.22), (-7.69, 1.53, -0.52, -3.09),
+                (-6.94, 1.41, -0.95, -3.22), (-6.12, 1.49, -0.79, -3.71),
+                (-5.63, 1.49, -0.6, -3.65), (-5.12, 1.43, -0.48, -3.14),
+                (-4.21, 1.47, -0.31, -1.98), (-3.67, 1.63, -0.22, -1.73),
+                (MW, 1.75, -0.21, -1.73), (BF+1, 1.78, -0.18, -1.58),
+                (9, 1.69, -0.15, -1.39), (ST1, 1.42, -0.14, -1.16)]
+    st.loft([[(x, y, (top+base)/2+z) for x, z in rounded(width, top-base, 0.62 if y < Y0 else 0.29, 5)]
+             for y, width, top, base in sections])
     st.span((-0.63, Y0 + 0.1, -0.8), (0.63, Y1 + 0.2, 1.0), cut=True)        # the receiver's bed
     st.span((-0.41, -4.4, -2.2), (0.41, MW, -0.5), cut=True)                 # the trigger housing's mortise
     st.cyl(0.5, ST1 - Y1 + 1, (0, (Y1 + ST1) / 2, 0.0), cut=True)            # the barrel channel
-    part(10, "Gunmetal", "Stock", (0, -6.0, -1.5)).span((-0.72, BUTT, TOE - 0.05), (0.72, BUTT + 0.25, -0.95), bev=0.07)
-    part(23, "Gunmetal", "Stock", None).tube(0.34, 0.27, 0.12, (0, sq(-13.0), belly(sq(-13.0)) - 0.25), axis="X", seg=14)
+    plate = part(10, "Gunmetal", "Stock", (0, -6.0, -1.5))
+    plate.front([(x, z+(toe-0.95)/2) for x, z in rounded(1.76, -toe-0.86, 0.63)],
+                0.29, y=BUTT+0.145, bev=0.041)
+    if box:
+        plate.box((1.15, 1.64, 0.16), (0, BUTT+0.86, -0.88), bev=0.048)
+        plate.cyl(0.14, 1.48, (0, BUTT+0.4, -1.1), axis="X", seg=14)
+    swivel = part(23, "Gunmetal", "Stock", None)
+    swivel.box((0.56, 0.76, 0.32), (0, BUTT+2, toe+0.34), bev=0.058)
+    swivel.tube(0.29, 0.216, 0.14, (0, BUTT+2, toe+0.025), axis="X", seg=16)
     rh = part(11, FUR, "Stock", (0, 3.0, 3.6))                                # the handguard over the barrel, receiver to band
-    HL = (ST1 - 0.2 if box else ST1 - 0.1) - (Y1 + 0.5)
-    rh.front([(-0.7, -0.15), (0.7, -0.15), (0.72, 0.3), (0.45, 0.72), (-0.45, 0.72), (-0.72, 0.3)], HL, y=Y1 + 0.5 + HL / 2, bev=0.12)
-    part(12, "Gunmetal", "Stock", (0, 7.0, -1.5)).tube(0.82, 0.5, 0.35, (0, ST1 + 0.05, -0.55), seg=20)
+    rh.loft([[(w*math.cos(i*math.pi/14), y, -0.17+h*math.sin(i*math.pi/14)) for i in range(15)]
+             for y, w, h in ((Y1+0.17, 0.69, 0.81), (Y1+0.64, 0.83, 0.94),
+                             (ST1-0.55, 0.71, 0.78), (ST1, 0.66, 0.72))])
+    if o.get("synthetic"):
+        for k in range(8):
+            rh.box((2, 0.49, 0.205), (0, Y1+1.47+k*1.18, 0.22), cut=True)
+    band = part(12, "Gunmetal", "Stock", (0, 7.0, -1.5))
+    band.front([(x, z-0.33) for x, z in rounded(1.52, 1.91, 0.54)], 0.37, y=ST1, bev=0.046)
+    band.box((0.62, 0.45, 0.32), (0, ST1+0.19, -1.24), bev=0.045)
     part(22, "Gunmetal", "Stock", None).tube(0.28, 0.22, 0.1, (0, ST1 + 0.3, -1.4), axis="X", seg=12)
 
     # ---------------------------------------------------------------- feed: the M1's clip stays inside; the M14's box hangs below
     if box:
         d = BF + 0.5                                                         # its front edge, 6.1 ahead of the trigger (photos)
         mg = part(14, "Gunmetal", "Magazine", (0, 0.5, -5.5))
-        mg.side([(-3.1 + d, -1.6), (d, -1.6), (d, -5.65), (-3.1 + d, -5.92)], 0.95, bev=0.07)
-        for k in range(3):
-            for sx in (-1, 1):
-                mg.rod(0.045, (sx * 0.49, -2.55 + d + k * 1.0, -1.9), (sx * 0.49, -2.55 + d + k * 1.0, -5.6), seg=6)
+        mg.side([(-3.1 + d, -1.43), (d, -1.43), (d, -5.65), (-3.1 + d, -5.92)], 0.95, bev=0.07)
+        mg.box((1.08, 3.18, 0.28), (0, d-1.55, -1.84), bev=0.045)
+        for k in range(4):
+            mg.box((1.029, 0.204, 3.28), (0, d-0.38-k*0.78, -3.75), bev=0.056)
         mg.side([(-3.12 + d, -5.87), (0.02 + d, -5.6), (0.02 + d, -5.8), (-3.14 + d, -6.1)], 1.05, bev=0.04)
     else:
         part(14, "Gunmetal", "Magazine", (0, 0.5, 4.0), hidden=False).span((-0.38, BF - 2.9, 0.0), (0.38, BF - 0.3, 0.5), bev=0.05)   # the clip's top
@@ -163,10 +191,13 @@ def build(o):
     br.tube(0.45, 0.15, 3.0, (0, Y1 + 1.5, 0), seg=24)
     br.tube(0.33, 0.15, MU - Y1 - 3.0, (0, (Y1 + 3.0 + MU) / 2, 0), seg=24)
     GL = 3.5 if box else 5.5                                                 # gas cylinder: under the barrel at the front
-    GC0 = MU - (8.2 if box else GL)
+    GC0 = max(ST1+0.21, MU-8.2) if box else MU-GL
+    if box:
+        # On the short option the cylinder must clear the receiver's fixed fore-end.
+        GL = min(GL, MU-GC0-0.74)
     if not box:
         HG0, HG1 = ST1 + 0.45, GC0 - 0.2
-        if HG1 - HG0 > 1.0:
+        if HG1 > HG0:
             fh = part(16, "Wood", "Barrel", (0, 10, 3.6))
             fh.front([(-0.62, -0.75), (0.62, -0.75), (0.68, 0.2), (0.42, 0.66), (-0.42, 0.66), (-0.68, 0.2)], HG1 - HG0, y=(HG0 + HG1) / 2, bev=0.12)
             fh.cyl(0.36, 60, (0, 0, 0), cut=True)
@@ -175,6 +206,9 @@ def build(o):
         part(17, "Gunmetal", "Barrel", (0, 8, 1.5)).tube(0.62, 0.36, 0.35, (0, GC0 - 0.2, -0.3), seg=20)
     gc = part(18, "Gunmetal", "Barrel", (0, 13, -1.5))
     gc.cyl(0.36, GL, (0, GC0 + GL / 2, -0.78), seg=18)
+    for y in (GC0+0.18, GC0+GL-0.26):
+        gc.cyl(0.419, 0.24, (0, y, -0.78), seg=20)
+    gc.cyl(0.303, 0.23, (0, GC0+GL-0.074, -0.78), seg=8)
     gc.span((-0.2, GC0, -0.6), (0.2, GC0 + GL, 0.0), bev=0.03)
     gc.tube(0.45, 0.3, 1.0, (0, GC0 + GL - 0.5, 0), seg=18)
     if not o.get("hider"):                                                   # the M1's front sight, on the gas cylinder
@@ -193,6 +227,7 @@ def build(o):
         md = part(21, "Gunmetal", "Muzzle", (0, 18, 1.5))
         HL = HIDE + 0.7
         md.tube(0.42, 0.17, HL, (0, MZ + HL / 2, 0), seg=20)
+        md.box((0.34, 0.49, 0.52), (0, MZ+0.25, -0.5), bev=0.03)
         md.cyl(0.36, 0.5, (0, MZ + 0.25, -0.78), seg=14)                     # the bayonet lug's ring
         for k in range(5):
             md.box((0.13, 2.0, 0.6), (0, 0, 0), M=T(0, MZ + HL - 1.1, 0) @ RY(36 + 72 * k) @ T(0, 0, 0.4), cut=True)

@@ -70,6 +70,15 @@ Firearms.Defs = {
 	Glock17 = { Name = "G17", Class = "Pistol", Ammo = "9x19", MagSize = 17, Modes = { "Safe", "Semi" }, RPM = 400,
 		Recoil = { 1.0, 0.5 }, Spread = 2.6, AdsSpread = 0.55, Ergonomics = 0.9, Weight = 0.7, Price = 450,
 		Reload = { EjectMag = 0.35, InsertMag = 0.55, Rack = 0.3 }, Slots = {} },
+	-- the 1911 pattern's later sisters (Andy, 2026-12-22), shipped in like the G17. The M45A1: tan, railed, one round
+	-- more than the M1911A1 and steadier. The 2011: a double-stack 9mm, the most rounds of any sidearm and the flattest
+	-- to shoot, at the price of a rifle
+	M45A1 = { Name = "M45A1", Class = "Pistol", Ammo = ".45ACP", MagSize = 8, Modes = { "Safe", "Semi" }, RPM = 360,
+		Recoil = { 1.35, 0.5 }, Spread = 2.4, AdsSpread = 0.48, Ergonomics = 0.85, Weight = 1.15, Faction = "Union", Price = 480,
+		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = {} },
+	M2011 = { Name = "2011", Class = "Pistol", Ammo = "9x19", MagSize = 20, Modes = { "Safe", "Semi" }, RPM = 420,
+		Recoil = { 0.85, 0.4 }, Spread = 2.3, AdsSpread = 0.42, Ergonomics = 0.88, Weight = 1.2, Price = 700,
+		Reload = { EjectMag = 0.35, InsertMag = 0.5, Rack = 0.3 }, Slots = {} },
 	Revolver = { Name = "Service revolver", Class = "Pistol", Ammo = ".38", MagSize = 6, Modes = { "Semi" }, RPM = 180,
 		Recoil = { 1.3, 0.5 }, Spread = 2.4, AdsSpread = 0.5, Ergonomics = 0.85, Weight = 0.9, Price = 200,
 		Reload = { EjectMag = 0.9, InsertMag = 1.8, Rack = 0.05 }, Slots = {} },

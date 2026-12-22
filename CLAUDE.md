@@ -1307,7 +1307,25 @@ Client tab screenshot, because Andy cannot read logs another way.
   gun_rifle.py BFC 1.15 and gas 8.55 on carbine barrels, flat-top rear sight RSF -2.55, carbine stock 0.75 further out
   (M4A1 sight radius 14.5, overall 33.0). The M16A1 photo disagrees with its published sight radius (lens distortion),
   so the M16A1 stays on the published numbers. Sheets: .../real-measurements/photo-check-2/.
+- The whole gun lineup rebuilt (owner, 2026-12-22: "redo them all please. the whisper should be modeled after a beretta
+  spitfire 22 or ruger mk IV, actually do both"; "Rework the G17 ... same with the 1911 and add a 2011 and m45a1 marsoc
+  variant"; "upload them all to Roblox and add the new variants to the game"). `Assets.GunKit` holds every whole gun and
+  `Assets.Weapons` / `Icons` point into it. New guns: `WhisperMkIV` (Endeavor only: .22, 10 rounds, racked by hand;
+  Dealer 550, 15% in Items.LootTables.Vault), `M45A1` (.45, 8, Union) and `M2011` (9x19, 20, both sides) on the Front only
+  (Claude's split: Endeavor has no .45). Sources: gun_sidearm.py, gun_pistols.py, gun_classic.py (SKS, Mosin).
+  `tools/models/gun_ids.py list | upload | write` uploads every changed gun FBX and writes the ids into Assets.lua and
+  GunParts.lua (it replaces editing out/gun_uploads.txt by hand). HeldWeapons: a one-piece gun's origin lands exactly on
+  its grip; a component gun's place in the hand is fixed by `SEATS`, so a new mesh does not move it. Soldiers always
+  passes Config.War.GunScale (one-piece guns were drawn at double size). The holster is cut round the Whisper in the
+  gun's own frame: rebuild it (holster.py) whenever the Whisper changes. Tests: "mk iv:" in scenario.lua, "guns:" in
+  war.lua. tools/lint/lsp_baseline.py now gives the same result on Windows and Linux.
 ## State (2026-11-13)
+- Endeavor v178 + Front v61 (2026-12-22): every gun model rebuilt and uploaded, the Whisper Mk IV, M45A1 and 2011
+  added (block "The whole gun lineup rebuilt"). Real servers: Endeavor start 13.8s, Front 8.1s, 0 warnings; rifle
+  first parts moved under 0.02 studs. Unseen in game: all of it, most of all the new holster and draw in the intro and
+  the Front's pistols at their new size. Known test noise: scenario fails in a chain in about one run in ten when a
+  random hostile kills the test player (also before this round); run it again. Awaits Andy: docs/TESTING.md
+  "Endeavor and Front: the new gun models".
 - Front v60 (2026-12-19): second photo check, M4A1, AKM, M1A/M14 and the AK-47 fixed (block "Rifles to real
   measurements"). Awaits Andy: docs/TESTING.md "Front: rifles checked against more photos".
 - Front v59 (2026-12-19): the rifles checked against photos and fixed (block "Rifles to real measurements", photo

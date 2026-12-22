@@ -506,6 +506,29 @@ do
 	check("guns: the Garand is a rifle, the revolver a sidearm", Recruit.Order(war, { Primary = "M1Garand", Sidearm = "Revolver" }) == true and Recruit.Order(war, { Primary = "Revolver" }) == false)
 	local cat = Recruit.Catalog()
 	check("guns: the shop lists the new guns and barrels", cat.AK47 ~= nil and cat.AK47.Faction == "Pact" and cat.M1Garand.Faction == "Union" and cat.Glock17 ~= nil and cat.Glock17.Faction == nil and cat.BarrelLong.Slot == "Barrel")
+	-- the 1911's later sisters (2026-12-22)
+	check("guns: the M45A1 is sold by the Union, the 2011 to both sides, both as sidearms", cat.M45A1.Faction == "Union" and cat.M2011 ~= nil and cat.M2011.Faction == nil and cat.M2011.Class == "Pistol")
+	for _, id in { "M45A1", "M2011" } do war.Locker[id] = { count = 1, condition = 100 } end
+	check("guns: a recruit can be sent with either", Recruit.Order(war, { Primary = "M16A1", Sidearm = "M45A1" }) == true and Recruit.Order(war, { Primary = "M16A1", Sidearm = "M2011" }) == true and war.Loadout.Sidearm == "M2011")
+	local ds, tan = Guns.Make("M2011", 100), Guns.Make("M45A1", 100)
+	ds.Mode, tan.Mode = "Semi", "Semi"
+	check("guns: both fire, the 2011 holds the most", Guns.Trigger(ds) == "fired" and Guns.Trigger(tan) == "fired" and Firearms.Defs.M2011.MagSize > Firearms.Defs.Glock17.MagSize)
+	local AssetsG = M.mockEnv.__require(RS.Shared.Assets)
+	local bare = {}
+	for id in Firearms.Defs do if not (AssetsG.Weapons[id] and AssetsG.Weapons[id].Id > 0) then table.insert(bare, id) end end
+	check("guns: every gun on the Front has an uploaded model " .. table.concat(bare, " "), #bare == 0)
+	check("guns: a one-piece gun is laid in the hand at the size of the others", (function()
+		local rig = M.newInstance("Model"); local hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.CFrame = M.CF.new(0, 5, 0); hand.Parent = rig
+		local held = HeldWeapons.Attach(rig, "M2011", nil, { Scale = 0.55 })
+		return held ~= nil and held:GetAttribute("BarrelY") == true
+	end)())
+	do -- the gun's origin in the hand does not depend on which part of the model happens to load first
+		local rig = M.newInstance("Model"); local hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.CFrame = M.CF.new(0, 0, 0); hand.Parent = rig
+		local held = HeldWeapons.Attach(rig, "AKM", nil, { Scale = 0.55 })
+		local w = held.PrimaryPart:FindFirstChild("Grip")
+		local at = (w.C0 * w.C1:Inverse() * w.C1:Inverse()).Position
+		check("guns: a rifle keeps its place in the hand whatever its first part is", (at - M.V3.new(-0.024, -0.358, 0.499)).Magnitude < 0.01)
+	end
 	local rev = Guns.Make("Revolver", 100)
 	check("guns: the revolver has six and no safety", rev.Mode == "Semi" and rev.Mag + 1 == 6 and Guns.Trigger(rev) == "fired")
 end

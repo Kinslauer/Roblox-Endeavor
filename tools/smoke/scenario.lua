@@ -837,6 +837,16 @@ do
 		and W.Held("PipeClub") == "PipeClub")
 	check("action: the Whisper is single shot, the Carbine and the Garand semi-automatic, the AK-47 automatic", W.ActionOf(W.Defs.Whisper) == "Single"
 		and W.ActionOf(W.Defs.Carbine) == "Semi" and W.ActionOf(W.Defs.M1Garand) == "Semi" and W.ActionOf(W.Defs.DutyPistol) == "Semi" and W.ActionOf(W.Defs.AK47) == "Auto" and W.ActionOf(W.Defs.PipeClub) == nil)
+	check("mk iv: a second Whisper on the same .22, as quiet, racked by hand, with three more rounds", W.Defs.WhisperMkIV.Ammo == "Round22" and W.ActionOf(W.Defs.WhisperMkIV) == "Single"
+		and W.Defs.WhisperMkIV.Noise == W.Defs.Whisper.Noise and W.Defs.WhisperMkIV.MagSize == 10 and table.find(W.Chambered("Round22"), "Whisper Mk IV") ~= nil)
+	do
+		local AssetsW = M.mockEnv.__require(RS.Shared.Assets)
+		local sold, found = false, false
+		for _, m in M.mockEnv.__require(RS.Shared.Terminal).Market do sold = sold or m.Id == "WhisperMkIV" end
+		for _, e in M.mockEnv.__require(RS.Shared.Items).LootTables.Vault do found = found or e[1] == "WhisperMkIV" end
+		check("mk iv: the Dealer sells it and strongrooms hold it", sold and found)
+		check("mk iv: it has its own uploaded model", AssetsW.Weapons.WhisperMkIV.Id > 0 and AssetsW.Weapons.WhisperMkIV.Id ~= AssetsW.Weapons.Whisper.Id)
+	end
 	check("rifle: the AK-47 and the Garand have their parts", GP.Guns[(W.Held("AK47"))] ~= nil and GP.Guns[(W.Held("M1Garand"))] ~= nil)
 	check("rifle: 7.62x51 goes through what stops a 5.56, and a .22 through nothing", W.Calibers["7.62x51"].Pen > W.Calibers["5.56"].Pen and W.Calibers["7.62x39"].Pen >= 2 and W.Calibers[".22"].Pen == 0)
 	Inventory.Add(player, "Carbine", 1); Inventory.Add(player, "Round556", 40, true)
@@ -2239,6 +2249,7 @@ do
 	check("swap: goods for goods with a contact", EcoS.Swap(player, "ScrapForCloth") == true and InvS.Count(player, "Cloth") == cloth + 6)
 	check("swap: a swap above your trust is refused", EcoS.Swap(player, "CellsForFuel") == false)
 	-- the exchange: only what was found in a run, and banked
+	InvS.Remove(player, "Splint", InvS.Count(player, "Splint")) -- looted boxes earlier in the run may have given one
 	InvS.Add(player, "Splint", 2)
 	check("exchange: an item you did not find cannot be listed", EcoS.List(player, "Splint:2:1") == false)
 	EcoS.Found(player, "Splint", 2)

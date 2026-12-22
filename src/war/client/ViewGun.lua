@@ -100,12 +100,11 @@ local function build(held)
 		return nil
 	end
 	local origin = primary.CFrame * grip.C1:Inverse()
-	if math.abs(grip.C0.UpVector.Y) < 0.5 then
+	if held:GetAttribute("BarrelY") or math.abs(grip.C0.UpVector.Y) < 0.5 then
 		origin *= PISTOL_TURN
 	end
 	local id = held:GetAttribute("WeaponId")
 	local spec = GunParts and GunParts.Guns[id]
-	local shrink = if spec then 1 else T.GunScale -- whole models are still twice body scale: the copy is not
 	local model = held:Clone()
 	model.Name = "ViewGun"
 	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
@@ -126,11 +125,6 @@ local function build(held)
 			end
 			d.LocalTransparencyModifier = 0
 			local rel = origin:ToObjectSpace(d.CFrame)
-			if shrink ~= 1 then
-				d.Size *= shrink
-				rel = rel.Rotation + rel.Position * shrink
-				d.CFrame = origin * rel
-			end
 			local at = rel.Position
 			local half = d.Size / 2
 			-- a part's box turned into the gun's frame: its true reach, so a long barrel does not count as tall
