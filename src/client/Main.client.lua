@@ -81,7 +81,7 @@ require(script.Parent:WaitForChild("Make")).Start() -- round 7: K held fires the
 require(script.Parent:WaitForChild("Limbs")).Start() -- limbs that break and come off: blood, the reaction, the limp
 require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the core's active; the open book vow
 require(script.Parent:WaitForChild("LowLight")).Start(gui) -- the lift street: the low-light eye on U, the hit arrow, the kill mark
-require(script.Parent:WaitForChild("Impacts")).Start() -- where rounds land (per surface, holes, near misses), rain on the street
+require(script.Parent:WaitForChild("Impacts")).Start(require(script.Parent:WaitForChild("Air"))) -- where rounds land (per surface, holes, near misses), rain on the street
 require(script.Parent:WaitForChild("CameraClear")).Start() -- the shoulder camera never inside a body; the own weapon faint across the view
 
 -- A safety net for everything built outside panel/addRow: buttons get the theme's shape, font and a hover;
@@ -1763,6 +1763,8 @@ end
 Stealth.Init(gui, function() return helmetcam end)
 Intro.Init({ Hud = gui, SetFirstPerson = setHelmetcam })
 Handling.Init({ SetFirstPerson = setHelmetcam, FirstPerson = function() return helmetcam end })
+-- the first-person camera's image: grain, dark edges, sway, eyes that adapt, the corner line (shared/BodyCam.lua)
+require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BodyCam")).Start({ Label = "STACK", Active = function() return helmetcam end, Aiming = Handling.Aiming })
 
 -- ===== Neural Net uplink (tapping into the Front) =====
 local uplinkFrame = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 20 })

@@ -1038,5 +1038,40 @@ do
 	check("death screen: and hours past the hour", V.DeathLine({ Survived = 3725, Level = 1, Kills = 0 }):find("1:02:05 ALIVE") ~= nil)
 	check("camera clear: no errors", #M.errors == 0)
 end
+-- the first-person camera's image (owner, 2026-12-22; shared/BodyCam.lua): grain, edges, sway, eyes, the corner line
+do
+	local BC = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.BodyCam)
+	local UIS = game_:GetService("UserInputService")
+	local function wait(seconds) for _ = 1, math.ceil(seconds * 30) do M.step(1/30) end end
+	local Lighting = game_:GetService("Lighting")
+	check("bodycam: a dark scene is turned up a little, a bright one down more", BC.TargetFor(0.05) > 0 and BC.TargetFor(3) < 0 and BC.TargetFor(0.001) <= 0.25 and BC.TargetFor(100) >= -0.5)
+	local still = BC.Sway(1, 0, false, 0)
+	local walking = BC.Sway(1, 1, false, 1)
+	local aimed = BC.Sway(1, 1, true, 1)
+	local function roll(cf) return math.abs(cf.RightVector.Y) end
+	check("bodycam: walking rolls the camera, aiming steadies it", roll(walking) > roll(still) and roll(aimed) < roll(walking))
+	check("bodycam: the corner line is terse machine text", BC.StampText(0):match("^> STACK %. [REC ]+ %. %d%d:%d%d:%d%d$") ~= nil)
+	BC.Step(1 / 60, 100)
+	check("bodycam: off in third person", BC.Elements().Gui == nil or BC.Elements().Gui.Enabled == false)
+	Lighting.ExposureCompensation = 0.2
+	UIS.InputBegan:Fire({ KeyCode = "KeyCode.P", UserInputType = "UserInputType.Keyboard" }, false)
+	wait(0.1)
+	local camera = workspace_.CurrentCamera
+	root.AssemblyLinearVelocity = M.V3.new(12, 0, 0)
+	BC.Unsway()
+	local before = camera.CFrame
+	BC.Step(1 / 60, 101)
+	local e = BC.Elements()
+	check("bodycam: on in first person (P)", e.Gui ~= nil and e.Gui.Enabled == true and e.Active == true)
+	BC.Unsway()
+	check("bodycam: the sway comes off before the camera, so it never adds up", (camera.CFrame.Position - before.Position).Magnitude < 1e-4 and camera.CFrame.LookVector:Dot(before.LookVector) > 0.99999)
+	check("bodycam: the eyes' share rides on the base exposure", math.abs(Lighting.ExposureCompensation - (0.2 + BC.Elements().Exposure)) < 1e-4)
+	UIS.InputBegan:Fire({ KeyCode = "KeyCode.P", UserInputType = "UserInputType.Keyboard" }, false)
+	wait(0.1)
+	BC.Step(1 / 60, 102)
+	check("bodycam: back in third person the base exposure is put back", math.abs(Lighting.ExposureCompensation - 0.2) < 1e-4 and BC.Elements().Gui.Enabled == false)
+	root.AssemblyLinearVelocity = M.V3.new(0, 0, 0)
+	check("bodycam: no errors", #M.errors == 0)
+end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

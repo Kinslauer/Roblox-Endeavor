@@ -1164,6 +1164,22 @@ Config.GunFeel = {
 	Tail = { Volume = 0.55, MinNoise = 21 }, -- the city answering a loud shot
 }
 
+-- The first-person camera's image (shared/BodyCam.lua; owner, 2026-12-22, from a bodycam shooter prompt: "something
+-- similar for our first person and for the front"; his picks: the eye stays in the head, subtle, a terse timestamp, first
+-- person only in Endeavor). Grain, the lens's dark edges, a handheld sway on the camera itself and eyes that adapt.
+Config.BodyCam = {
+	Enabled = true,
+	Grain = { Transparency = 0.9, Tile = 192, Fps = 24 }, -- the grain image over the world, re-placed Fps times a second
+	Vignette = 0.4, -- the dark edges' transparency (0 = the image as drawn)
+	Grade = { Contrast = 0.06, Saturation = -0.1, Tint = Color3.fromRGB(248, 250, 255) },
+	-- the camera's own movement (degrees and studs); AimKeep = the share left while aiming
+	Sway = { Idle = 0.18, IdleRate = 0.32, Roll = 0.35, Pitch = 0.22, Drop = 0.035, Rate = 0.6, Walk = 16, AimKeep = 0.35 },
+	-- eyes that adapt: the scene's light read around the camera (open sky, the hour, lamps near), turned into an exposure
+	-- change that follows slowly into the dark (Dark seconds) and quickly into light (Bright seconds)
+	Exposure = { Ref = 0.6, Gain = 0.35, Min = -0.5, Max = 0.25, Dark = 3.5, Bright = 0.8, Every = 0.25, Radius = 40, Rays = 300 },
+	Stamp = { Size = 13, Transparency = 0.45, Color = Color3.fromRGB(214, 220, 214) }, -- the corner line
+}
+
 -- Jointed fingers on every body (client/Hands.lua; the finger rules are Config.WarMovement.Fingers)
 -- The gun in Endeavor's first-person view (client/ViewModel.lua; owner, 2026-12-10, after his reference clip of a
 -- night street shooter: a big gun low in the right of the frame, gloved hands, knit sleeves, a box sight at the eye).

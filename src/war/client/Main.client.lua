@@ -151,6 +151,8 @@ Hud.Init(gui)
 local IntroFx = require(script.Parent:WaitForChild("IntroFx"))
 -- the gun in the view: it floats, kicks on springs and says where the bore points (war/client/ViewGun.lua)
 local ViewGun = require(script.Parent:WaitForChild("ViewGun"))
+local Impacts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Impacts")) -- where rounds land
+Impacts.Start()
 ViewGun.Init({ Player = player, Camera = camera, Config = Config.WarMovement.ViewGun, Motion = Config.WarMovement.GunMotion,
 	GunParts = require(Shared:WaitForChild("GunParts")), Firearms = Firearms,
 	Fingers = Config.WarMovement.Fingers, HandParts = require(Shared:WaitForChild("HandParts")),
@@ -182,6 +184,8 @@ local weapon, slotName, kit = nil, "Primary", {}
 local aiming = false
 local recoilPitch, recoilYaw = 0, 0
 local stance = "Stand"
+-- the first-person camera's image: grain, dark edges, sway, eyes that adapt, the corner line (shared/BodyCam.lua)
+require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BodyCam")).Start({ Label = "LINK", Aiming = function() return aiming end })
 local function describe()
 	Hud.Weapon(weapon, slotName, kit)
 	Hud.Fit(weapon, kit, slotName == "Primary")
@@ -257,6 +261,13 @@ Remotes.Weapon.OnClientEvent:Connect(function(kind, a, b, c, d)
 		game:GetService("Debris"):AddItem(streak, 0.08)
 		Sounds.Play("HitClang", a, { Pitch = 2.6, Volume = 0.5 })
 	elseif kind == "Impact" then
+		-- a round on the world lands as in Endeavor (shared/Impacts: dust, sparks, splinters, glass, a hole)
+		if not c and typeof(a) == "Vector3" then
+			local ok, landed = pcall(Impacts.At, a, b)
+			if ok and landed then
+				return
+			end
+		end
 		Sounds.Play(if c then "ImpactFlesh" else "ImpactDirt", a)
 		local puff = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, Size = Vector3.new(0.4, 0.4, 0.4), Position = a,
 			Color = if c then Color3.fromRGB(150, 20, 20) else Color3.fromRGB(120, 110, 90), Material = Enum.Material.SmoothPlastic }, workspace)

@@ -143,7 +143,7 @@ function LowLight.Set(want)
 	ensure(nil)
 	on = want
 	if on then
-		saved = { Ambient = Lighting.Ambient, Outdoor = Lighting.OutdoorAmbient, Exposure = Lighting.ExposureCompensation }
+		saved = { Ambient = Lighting.Ambient, Outdoor = Lighting.OutdoorAmbient, Exposure = Lighting.ExposureCompensation - (Lighting:GetAttribute("BodyCamExposure") or 0) } -- without the eyes' own share (shared/BodyCam)
 		grade.TintColor, grade.Saturation, grade.Contrast, grade.Brightness = LOOK.Tint, LOOK.Saturation, LOOK.Contrast, LOOK.Brightness
 		bloom.Intensity, bloom.Size, bloom.Threshold = LOOK.Bloom.Intensity, LOOK.Bloom.Size, LOOK.Bloom.Threshold
 		apply()

@@ -1344,6 +1344,21 @@ Client tab screenshot, because Andy cannot read logs another way.
   stealth lights. Config.Tutorial.Sky Ambient raised to (24, 25, 30). Neon: `src/client/Glow.lua` (Start from Main)
   shows every Neon part at Config.Glow.Scale (0.5) of its server colour and rescales after server changes; CityBloom
   from Config.Glow.Bloom. Blood pools (Main bloodPool) lie on the floor found by a raycast, in 3-5 dark lobes.
+- The bodycam look (owner, 2026-12-22, of a screenshot of a bodycam shooter prompt: "i'd like something similar for our
+  first person and for the front"; picks: the eye stays in the head, subtle, a terse timestamp, Endeavor first person
+  only). `src/shared/BodyCam.lua` (`Start({ Active, Aiming, Label })`; tuning Config.BodyCam): ScreenGui "BodyCam"
+  (DisplayOrder -5, under every screen) with tiled grain re-placed Grain.Fps a second and the lens edges
+  (`Assets.BodyCam` Grain / Vignette, tools/textures/bodycam.py --upload), ColorCorrectionEffect "BodyCamGrade", the
+  corner line `StampText` ("> STACK . REC . hh:mm:ss"; the Front's Label "LINK"; hour from Lighting.ClockTime). The
+  camera sway (`Sway`: handheld drift, step roll/dip/drop, AimKeep while aiming) is put on at render priority 202 and
+  taken off at 199 (`Unsway`), because Roblox's camera reads its next look from the last frame's: a camera change
+  left on adds up. Eyes: `Light(position)` = open sky by rays + the hour + lamps within Exposure.Radius, `TargetFor`
+  -> an exposure change followed slowly into the dark, quickly into light; it rides on the base exposure (a write by
+  anyone else becomes the new base) and Lighting attribute `BodyCamExposure` holds its share (LowLight saves the base
+  without it). Endeavor: Active = helmetcam; Front: always. `src/client/Impacts.lua` moved to `src/shared/Impacts.lua`
+  (`Start(air)`; the Front's "Impact" event lands through `Impacts.At(position, normal)`, the old puff only when no
+  part is found or a body was hit). Roblox has no lens warp, so there is no fisheye. Tests: "bodycam:" in client.lua
+  and warclient.lua. Unseen in game: all of it.
 ## State (2026-11-13)
 - Endeavor v187 (2026-12-22): Andy: "the recruit menu didnt work, nothing was visible". The app's data only came from a
   terminal's M prompt, so N elsewhere showed an empty tab. `Screen.Shown(tab)` -> Remote "RecruitAsk" -> NeuralNet

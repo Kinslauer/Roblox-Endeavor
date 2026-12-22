@@ -348,5 +348,14 @@ do
 	check("fingers: with the gun put away the body's own hands are back", cam:FindFirstChild("ViewHandRight") == nil and ownHand.LocalTransparencyModifier == 0)
 	check("view gun: no gun in the hand, none in the view", ViewGun.Shown() == false and ViewGun.Direction() == nil)
 end
+-- the first-person camera's image (owner, 2026-12-22; shared/BodyCam.lua) and rounds that land (shared/Impacts.lua)
+do
+	local BC = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.BodyCam)
+	local e = BC.Elements()
+	check("bodycam: the Front is always first person, so the image is on", e.Gui ~= nil and e.Gui.Enabled == true and e.Active == true)
+	check("bodycam: the Front's corner line says LINK", BC.StampText(0):match("^> LINK ") ~= nil)
+	local Imp = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Impacts)
+	check("impacts: a Front round with nothing under it is left to the old puff", Imp.At(M.V3.new(0, -50, 0), M.V3.new(0, 1, 0)) == nil and Imp.At(nil) == nil)
+end
 check("no client errors", #M.errors == 0)
 for _, e in M.errors do print(e) end

@@ -1807,3 +1807,15 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 - [ ] In the tunnel, the live rail is a steel rail on brown insulators under a yellow board, not a glowing yellow bar. Water drips from the ceiling into puddles; shoot a puddle and it splashes.
 - [ ] Shoot a guard: blood should pool on the floor under him in dark uneven patches, not a flat red circle.
 - [ ] Neon everywhere (the test arena pads, lit city windows, signs, the raid gate) should glow about half as hard as before, with less bloom.
+## Endeavor and Front: the bodycam look in first person (2026-12-22)
+- [ ] Endeavor, press P (or wheel in): a fine grain moves over the picture, the corners darken a little, and a dim line
+      in the top left reads "> STACK . REC . hh:mm:ss" with REC blinking. Press P again: all of it goes.
+- [ ] Walk and run in first person: the camera rolls and dips gently with each step; aiming (right mouse) steadies it.
+      Standing still it drifts very slightly, like a hand-held camera. Shots still go where the reticle is.
+- [ ] Stand in a dark room for a few seconds, then step out into a lit street or under a lamp: the picture is too
+      bright for about a second, then settles. Going back into the dark it is darker first and opens up over a few
+      seconds. It should never brighten the station's dark stretches much.
+- [ ] Low-light eye (U) on and off in first person: the light level comes back the same as before.
+- [ ] Front: the same grain, edges and sway always; the corner line reads "> LINK . REC . hh:mm:ss".
+- [ ] Front: shoot a wall, a truck, wood, glass and the ground: each throws its own dust, sparks, splinters or glitter
+      and leaves a small hole, like Endeavor's.
