@@ -3,6 +3,13 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor combat animations (2026-12-22)
+- [ ] In third person with fists, chain three left clicks. The jab leads into a cross and a high snap kick. Right click for a rising punch with a knee lift.
+- [ ] Without flicking the mouse, try the blade's third and fourth hits, the baton's second hit and the spear's second thrust. The blade and baton turn through the recovery.
+- [ ] Compare the club and sledge heavies. The sledge should settle into a deeper crouch. Check that a clash interrupts either attack.
+- [ ] Middle-click to lock on. Attack moving toward the target for a lunge or away for a launcher. Unlock and attack straight out of a Q roll for a low thrust.
+- [ ] Repeat in first person and watch another player. Check the timing of the kick and the weapon trails, especially on slopes and during hit pauses.
+
 ## Endeavor melee models (2026-12-22)
 - [ ] Equip the Pipe Club, Rebar Blade, Shock Baton, Scrap Spear and Sledge. Check the wrapped or rubber grip sits in the palm in both views and the pack shows the matching model.
 - [ ] Swing each one. The trail should follow the tip and the head should stay with the handle through impact.

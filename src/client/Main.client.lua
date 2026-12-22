@@ -2424,6 +2424,9 @@ end
 -- chambered wind-up; the strike throws it out to full reach). Two-handed weapons take the off hand along the haft.
 local TWO_HAND = { Hammer = -0.62, Spear = 0.95 }
 local function swingPose(char, yaw, pitch, twist, lean, bodyAnimated, st, pull)
+	if st.kick then
+		return -- both arms counterbalance the kick in the authored track
+	end
 	local twistRad = math.rad(-twist)
 	local dir = Vector3.new(math.sin(math.rad(yaw)) * math.cos(math.rad(pitch)), math.sin(math.rad(pitch)), -math.cos(math.rad(yaw)) * math.cos(math.rad(pitch)))
 	local scale = (st and st.scale) or Swings.ScaleOf(char)
@@ -2630,6 +2633,12 @@ RunService.RenderStepped:Connect(function()
 			-- wind-up: from rest to past the start of the arc (the coil), torso turned with it
 			local w = 1 - (1 - e / math.max(st.windup, 1e-3)) ^ 3
 			local coil = if st.heavy then 0.42 else 0.3
+			if st.signature then
+				-- Start releasing the shoulder before contact. Meet the exact
+				-- first sample of the trace instead of snapping to it.
+				local release = math.clamp((e / st.windup - 0.68) / 0.32, 0, 1)
+				coil *= 1 - release * release * (3 - 2 * release)
+			end
 			local cy, cp = sy + (sy - my) * coil, sp + (sp - mp) * coil
 			swingPose(char, lerpN(REST_YAW, cy, w), lerpN(REST_PITCH, cp, w), cy * 0.4 * w, -6 * w, st.body, st, lerpN(0.92, st.chamber, w))
 		elseif e < st.windup + st.active then
@@ -2653,6 +2662,12 @@ RunService.RenderStepped:Connect(function()
 			swingPose(char, y, p, lerpN(sy * 0.4, ey * 0.4, u), lerpN(-6, 10, u), st.body, st, lerpN(st.chamber, 1, out * out * (3 - 2 * out)))
 			local grip, tip = Swings.Blade(Swings.Tilt(root.CFrame, st.pitch, st.scale), st.shape, u, st.range * st.scale, st.scale)
 			feel.nearMiss(char, st, grip, tip)
+			if st.kick then
+				local foot = char:FindFirstChild("RightFoot")
+				if foot then
+					tip = foot.Position
+				end
+			end
 			if st.lastTip and not st.ribbon then
 				trailSegment(st.lastTip, tip, st.heavy)
 			end
@@ -2666,6 +2681,12 @@ RunService.RenderStepped:Connect(function()
 			end
 			local over = math.sin(math.min(r * 2, 1) * math.pi / 2) * (if st.heavy then 0.34 else 0.24)
 			local fy, fp = ey + (ey - my) * over, ep + (ep - mp) * over
+			if st.flourish then
+				-- A wrist circle after the live window. Keep the traced cut untouched.
+				local turn = math.clamp((r - 0.2) / 0.8, 0, 1)
+				fy += st.flourish * math.sin(turn * math.pi * 2)
+				fp += 44 * math.sin(turn * math.pi)
+			end
 			local back = math.clamp((r - 0.35) / 0.65, 0, 1)
 			back = back * back * (3 - 2 * back)
 			swingPose(char, lerpN(fy, REST_YAW, back), lerpN(fp, REST_PITCH, back), lerpN(ey * 0.4, 0, back), lerpN(10, 0, back), st.body, st, lerpN(1, 0.9, back))
@@ -2722,7 +2743,7 @@ task.spawn(function()
 	end
 end)
 
-swingFx = function(char, label, shape, windup, active, finish, range)
+swingFx = function(char, label, shape, windup, active, finish, range, attackFamily)
 	local root = typeof(char) == "Instance" and char:FindFirstChild("HumanoidRootPart")
 	if not root then
 		return
@@ -2734,14 +2755,25 @@ swingFx = function(char, label, shape, windup, active, finish, range)
 			range = tonumber(range) or 7, scale = Swings.ScaleOf(char), heavy = heavy }
 		local st = swinging[char]
 		local wdef = Weapons.Defs[char:GetAttribute("Weapon") or ""]
-		local family = wdef and wdef.Family
+		local family = attackFamily or (wdef and wdef.Family)
 		st.chamber = if Swings.Shapes[shape] and Swings.Shapes[shape].Thrust then 0.5 else 0.66 -- how far the hand is drawn in for the wind-up
 		st.twoHand = TWO_HAND[family] or (if heavy and family ~= "Fists" and family ~= nil then -0.42 else nil)
-		st.body = Anims.Has("Swing_" .. shape) -- the body is animated (here or, for other players, by their client)
+		local basic = "Swing_" .. shape
+		local clip = Swings.Animation(family, label, shape)
 		Anims.StopPrefix(char, "Swing_", 0.05)
 		Anims.Stop(char, "Recoil", 0.05)
-		st.track = Anims.Play(char, "Swing_" .. shape, { fade = 0.06, speed = 0.4 / math.max(st.windup, 0.05) })
 		st.speed = 0.4 / math.max(st.windup, 0.05)
+		local opts = { fade = math.min(0.06, st.windup * 0.36), speed = st.speed }
+		local mine = Anims.Mine(char)
+		st.track = Anims.Play(char, clip, opts)
+		if clip ~= basic and (not Anims.Has(clip) or (mine and not st.track)) then
+			clip = basic
+			st.track = Anims.Play(char, basic, opts)
+		end
+		st.body = st.track ~= nil or (not mine and Anims.Has(clip))
+		st.signature = clip ~= basic
+		st.flourish = if clip == "Swing_ReverseArc" then 42 elseif clip == "Swing_DrawCut" then -32 else nil
+		st.kick = st.body and clip == "Swing_SnapKick"
 		return
 	end
 	swingAnim(char, heavy)
@@ -2767,7 +2799,7 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 		end
 	end
 	if kind == "Swing" then
-		swingFx(a, b, c, d, e, f)
+		swingFx(a, b, c, d, e, f, g, h)
 	elseif kind == "Clash" and typeof(b) == "Vector3" then
 		-- two blades met: both swings are thrown back
 		sparks(b, IMP.Parry.Sparks)

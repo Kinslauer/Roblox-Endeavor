@@ -47,6 +47,34 @@ function Swings.ShapeFor(family, step, heavy)
 	return f[((step or 1) - 1) % #f + 1]
 end
 
+-- Body choreography is independent of the authoritative blade path. A mouse
+-- flick that changes a combo's direction always gets the matching basic pose.
+local signatures = {
+	Fists = { [2] = "Cross", [3] = "SnapKick", Heavy = "Breaker" },
+	Blade = { [3] = "DrawCut", [4] = "Splitter", Heavy = "Splitter" },
+	Blunt = { [3] = "ClubCrash", Heavy = "ClubCrash" },
+	Baton = { [2] = "ReverseArc" },
+	Hammer = { [2] = "Quake", Heavy = "Quake" },
+	Spear = { [2] = "SpearDrive", Heavy = "SpearDrive" },
+}
+local special = {
+	Lunge = { "Thrust", "Lunge" },
+	Rising = { "Uppercut", "Rising" },
+	Roll = { "Thrust", "RollDrive" },
+}
+
+function Swings.Animation(family, label, shape)
+	local move = special[label]
+	if move and move[1] == shape then
+		return "Swing_" .. move[2]
+	end
+	local clip = signatures[family] and signatures[family][label]
+	if clip and Swings.ShapeFor(family, if label == "Heavy" then 1 else label, label == "Heavy") == shape then
+		return "Swing_" .. clip
+	end
+	return "Swing_" .. shape
+end
+
 local function smooth(u)
 	u = math.clamp(u, 0, 1)
 	return u * u * (3 - 2 * u)

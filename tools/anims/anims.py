@@ -720,7 +720,115 @@ COVER_IDLE = dict(length=2.6, loop=True, priority="Action", keys=[
     (0.0, _COVER, "CubicV2", "InOut"), (1.3, merge(_COVER, {"UpperTorso": (6, 0, 0), "Head": (-4, 6, 0)}), "CubicV2", "InOut"), (2.6, _COVER, "Linear", "InOut"),
 ])
 
+# Signature strikes. The lower body leads, the chest follows, then the free
+# arm brakes the turn. Keep the right arm available to ArmIK except on kicks.
+def combat_pose(hips, chest, left, right, guard, shift):
+    yaw, lean, bank = chest
+    lx, lk, spread = left
+    rx, rk, out = right
+    lift, bend, flare = guard
+    x, z = shift
+    return {
+        "LowerTorso": (0, hips, 0, x, 0, z),
+        "UpperTorso": (lean, yaw, bank),
+        "Head": (-lean*0.68, -(yaw+hips)*0.72, -bank*0.7),
+        "LeftUpperLeg": (lx, -hips*0.6, -spread), "LeftLowerLeg": (-lk, 0, 0),
+        "LeftFoot": (lk-lx, -hips*0.32, spread*0.7),
+        "RightUpperLeg": (rx, -hips*0.5, out), "RightLowerLeg": (-rk, 0, 0),
+        "RightFoot": (min(38, rk-rx), -hips*0.3, -out*0.7),
+        "LeftUpperArm": (lift, 12, -flare), "LeftLowerArm": (bend, 0, 0),
+        "LeftHand": (0, 0, -8),
+    }
+
+
+def signature(shape, coil, strike, finish, settle):
+    # Hold a readable silhouette during hit stop, then recoil into guard.
+    def key(t, pose, ease="CubicV2", direction="InOut"):
+        return t, merge(SWING_REST, pose), ease, direction
+
+    return dict(length=1, loop=False, priority="Action", ground=True, trace=shape, keys=[
+        key(0, {}), key(0.27, coil, "Cubic", "Out"), key(0.4, _scaled(coil, 1.06), "Cubic", "In"),
+        key(0.5, strike, "Linear"), key(0.6, finish, "Cubic", "Out"),
+        key(0.72, settle), key(0.84, _scaled(settle, 0.72)), key(1, {}),
+    ])
+
+
+def kick_pose(angle, knee, ankle, lean, shift, guard):
+    p = combat_pose(4, (-14, lean, 10), (13, 19, 7), (angle, knee, 9), guard, (-0.22, shift))
+    p.update(RightFoot=(ankle, 0, -6), RightUpperArm=(18, -12, 38), RightLowerArm=(86, 0, 0))
+    return p
+
+
+P = combat_pose
+SIGNATURES = {
+    # Hands: chamber the rear fist, drive the shoulder through, then snap the leg out.
+    "Swing_Cross": signature("Jab",
+        P(-20, (-27, 3, 7), (17, 18, 9), (15, 43, 10), (71, 53, 12), (0.1, 0.12)),
+        P(16, (24, -12, -5), (35, 39, 12), (-19, 18, 7), (19, 117, 12), (-0.1, -0.31)),
+        P(25, (33, -15, -9), (38, 43, 11), (-25, 14, 9), (13, 109, 10), (-0.12, -0.38)),
+        P(9, (12, -4, -2), (20, 28, 8), (-9, 22, 8), (30, 98, 11), (0, -0.12))),
+    "Swing_SnapKick": signature("Jab",
+        kick_pose(86, 117, 12, 8, 0.06, (41, 90, 14)),
+        kick_pose(119, 23, -21, 21, -0.21, (17, 65, 52)),
+        kick_pose(117, 6, -24, 24, -0.29, (3, 57, 65)),
+        kick_pose(75, 95, 8, 11, -0.09, (39, 84, 22))),
+    "Swing_Breaker": signature("Uppercut",
+        P(-18, (-28, -31, 19), (57, 81, 12), (37, 83, 18), (61, 71, 13), (0.19, 0.05)),
+        P(6, (10, -5, 2), (32, 43, 14), (-6, 28, 13), (16, 95, 25), (-0.06, -0.33)),
+        P(27, (31, 14, -13), (5, 12, 7), (64, 103, 11), (-24, 43, 52), (-0.22, -0.26)),
+        P(22, (25, 6, -10), (8, 16, 8), (40, 71, 14), (5, 83, 30), (-0.16, -0.17))),
+    # Blade: a low draw on the third cut, then a high crossing finish.
+    "Swing_DrawCut": signature("SlashR",
+        P(-25, (-38, -21, 14), (44, 62, 15), (21, 66, 19), (82, 42, 9), (0.18, 0.09)),
+        P(0, (7, -16, -8), (45, 59, 19), (-14, 20, 18), (16, 24, 65), (-0.1, -0.3)),
+        P(28, (38, -15, -16), (52, 63, 21), (-27, 19, 13), (-48, 16, 65), (-0.26, -0.37)),
+        P(31, (40, -8, -10), (39, 47, 17), (-22, 25, 12), (-31, 38, 44), (-0.21, -0.23))),
+    "Swing_Splitter": signature("Diagonal",
+        P(-20, (-30, 13, 13), (61, 91, 13), (7, 16, 8), (98, 38, 35), (0.12, 0.1)),
+        P(4, (8, -15, -7), (46, 36, 10), (-21, 23, 8), (32, 21, 64), (0, -0.31)),
+        P(19, (38, -37, -17), (63, 83, 13), (-18, 43, 13), (-55, 21, 37), (-0.17, -0.42)),
+        P(24, (32, -39, -11), (67, 87, 15), (-12, 59, 12), (-42, 17, 49), (-0.16, -0.39))),
+    "Swing_ClubCrash": signature("Overhead",
+        P(-17, (-21, 22, 12), (47, 79, 14), (4, 11, 9), (77, 64, 21), (0.15, 0.14)),
+        P(1, (6, -13, 4), (34, 32, 14), (-12, 19, 11), (33, 83, 35), (0, -0.26)),
+        P(14, (18, -34, -10), (57, 73, 11), (-21, 32, 8), (-17, 31, 51), (-0.09, -0.41)),
+        P(16, (22, -27, -7), (45, 60, 11), (-15, 35, 9), (16, 41, 43), (-0.1, -0.31))),
+    "Swing_ReverseArc": signature("SlashL",
+        P(25, (31, -13, -14), (33, 45, 14), (-14, 21, 9), (32, 119, 18), (-0.17, -0.11)),
+        P(-7, (-4, 4, 3), (10, 20, 9), (36, 62, 15), (73, 29, 54), (0, -0.14)),
+        P(-29, (-33, 7, 16), (1, 19, 11), (49, 73, 21), (94, 13, 57), (0.14, -0.14)),
+        P(-21, (-24, 1, 9), (17, 25, 9), (25, 45, 17), (64, 46, 34), (0.08, -0.06))),
+    "Swing_Quake": signature("Overhead",
+        P(-9, (-8, 28, 4), (24, 32, 19), (18, 36, 18), (132, 33, 12), (0.08, 0.22)),
+        P(1, (5, -9, 0), (49, 62, 18), (7, 42, 19), (83, 29, 9), (0, -0.21)),
+        P(12, (14, -44, -8), (72, 97, 20), (21, 96, 21), (34, 36, 11), (-0.13, -0.35)),
+        P(13, (11, -48, -9), (79, 105, 21), (26, 107, 21), (29, 44, 9), (-0.16, -0.33))),
+    "Swing_SpearDrive": signature("Thrust",
+        P(-26, (-23, 5, 6), (25, 17, 15), (22, 65, 14), (76, 62, 16), (0.14, 0.27)),
+        P(5, (12, -19, -4), (56, 57, 12), (-24, 11, 9), (91, 25, 14), (-0.08, -0.4)),
+        P(18, (17, -27, -7), (69, 78, 15), (-36, 7, 8), (99, 12, 8), (-0.17, -0.56)),
+        P(12, (11, -18, -5), (52, 69, 16), (-28, 16, 10), (87, 25, 11), (-0.1, -0.41))),
+    # Directional attacks and the dodge follow-up keep their existing server traces.
+    "Swing_Lunge": signature("Thrust",
+        P(-21, (-26, -23, 10), (47, 64, 8), (27, 75, 12), (81, 49, 14), (0.08, 0.17)),
+        P(9, (18, -26, -7), (53, 48, 10), (-28, 20, 7), (-15, 21, 48), (-0.08, -0.34)),
+        P(19, (24, -31, -9), (64, 70, 13), (-38, 9, 9), (-56, 12, 32), (-0.14, -0.46)),
+        P(12, (21, -22, -7), (47, 69, 13), (-24, 28, 9), (-22, 37, 41), (-0.1, -0.28))),
+    "Swing_Rising": signature("Uppercut",
+        P(-25, (-31, -34, 18), (64, 83, 16), (43, 101, 21), (87, 35, 17), (0.19, 0.09)),
+        P(1, (11, -9, 4), (32, 48, 12), (-12, 32, 14), (21, 23, 58), (0, -0.26)),
+        P(29, (37, 19, -15), (9, 13, 8), (-19, 48, 13), (-48, 14, 51), (-0.15, -0.28)),
+        P(32, (38, 8, -11), (16, 27, 9), (-13, 43, 13), (-26, 31, 35), (-0.12, -0.18))),
+    "Swing_RollDrive": signature("Thrust",
+        P(-12, (-21, -41, 24), (75, 99, 19), (32, 108, 22), (32, 14, 34), (0.16, 0.01)),
+        P(7, (17, -29, 13), (62, 77, 21), (-6, 67, 15), (3, 18, 65), (0.05, -0.27)),
+        P(22, (28, -21, -8), (51, 66, 17), (-22, 32, 9), (-35, 14, 64), (-0.15, -0.39)),
+        P(16, (21, -14, -7), (39, 51, 13), (-14, 35, 10), (-23, 25, 45), (-0.1, -0.3))),
+}
+
+
 ANIMS = {
+    **SIGNATURES,
     "Prone_Idle": PRONE_IDLE, "Prone_Crawl": PRONE_CRAWL, "Prone_RollL": PRONE_ROLL_L, "Prone_RollR": PRONE_ROLL_R,
     "Rifle_Ready": RIFLE_READY, "Aim_Rifle": AIM_RIFLE, "Reload_Rifle": RELOAD_RIFLE,
     "Pistol_Ready": PISTOL_READY, "Aim_Pistol": AIM_PISTOL, "Reload_Pistol": RELOAD_PISTOL, "HandsUp": HANDS_UP,

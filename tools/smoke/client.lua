@@ -122,6 +122,25 @@ M.step(1/30)
 CE.OnClientEvent:Fire("Clash", char, M.V3.new(0, 3, -2), nil)
 M.step(1/30)
 check("anims: a clash stops the swing and recoils", playedId("Recoil", mark) and not Anims.Track(char, "Swing_Overhead").IsPlaying)
+do
+	local moves = M.mockEnv.__require(RS.Shared.Swings)
+	for _, case in {
+		{ "Fists", 2, "Jab", "Cross" }, { "Fists", 3, "Jab", "SnapKick" },
+		{ "Fists", "Heavy", "Uppercut", "Breaker" }, { "Blade", 3, "SlashR", "DrawCut" },
+		{ "Blade", 4, "Diagonal", "Splitter" }, { "Blunt", "Heavy", "Overhead", "ClubCrash" },
+		{ "Baton", 2, "SlashL", "ReverseArc" }, { "Hammer", "Heavy", "Overhead", "Quake" },
+		{ "Spear", 2, "Thrust", "SpearDrive" }, { "Blade", "Lunge", "Thrust", "Lunge" },
+		{ "Blunt", "Rising", "Uppercut", "Rising" }, { "Spear", "Roll", "Thrust", "RollDrive" },
+	} do
+		local family, step, shape, name = table.unpack(case)
+		local start = #M.FireLog
+		CE.OnClientEvent:Fire("Swing", char, step, shape, 0.2, 0.15, 0.65, 5.5, family)
+		check("anims: " .. name .. " plays on its combo step", playedId("Swing_" .. name, start))
+	end
+	check("anims: flick overrides the planned cut", moves.Animation("Blade", 3, "Overhead") == "Swing_Overhead")
+	CE.OnClientEvent:Fire("Clash", char, M.V3.new(0, 3, -2), nil)
+	check("anims: a clash cancels a signature attack", not Anims.Track(char, "Swing_RollDrive").IsPlaying)
+end
 CE.OnClientEvent:Fire("Parry", char)
 CE.OnClientEvent:Fire("GuardBreak", char)
 char:SetAttribute("Blocking", true)

@@ -1399,7 +1399,7 @@ function Combat.Swing(char, spec, mods)
 	if not spec.Ranged then
 		-- a shot is not a swing: the client draws it from "Bolt" when the round leaves (Andy, 2026-11-12: the pistol
 		-- "operated like a melee weapon" because every client played the swing for it)
-		fx("Swing", char, mods.label, mods.shape, spec.Windup, spec.Active, spec.End, spec.Range)
+		fx("Swing", char, mods.label, mods.shape, spec.Windup, spec.Active, spec.End, spec.Range, mods.weapon and mods.weapon.Family)
 	end
 	s.swingPitch = 0
 	if mods.shape then

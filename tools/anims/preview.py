@@ -46,7 +46,7 @@ def world(pose, root=None):
     return out
 
 # ---- the swing's arms, as client/ArmIK.lua and Main's swingPose solve them (kept in step by hand)
-SHAPES = {"SlashR": [(0, 85, 12), (0.5, 0, 2), (1, -75, -12)], "SlashL": [(0, -70, 6), (0.5, 0, 0), (1, 80, -10)],
+SHAPES = {"SlashR": [(0, 85, 12), (0.5, 0, -7), (1, -75, -14)], "SlashL": [(0, -70, 6), (0.5, 0, -7), (1, 80, -12)],
           "Overhead": [(0, 8, 85), (0.45, 4, 25), (1, 0, -50)], "Diagonal": [(0, 70, 70), (0.5, 10, 12), (1, -55, -45)],
           "Uppercut": [(0, 15, -55), (1, 0, 60)], "Thrust": [(0, 0, 0), (1, 0, 0)], "Jab": [(0, -4, 4), (1, 0, 2)]}
 ROOT = Vector((0, 3.178, 0))
@@ -227,9 +227,9 @@ for w in wanted:
     times = [float(t) for t in ts.split(",")] if ts else [k[0] for k in a["keys"]]
     for i, t in enumerate(times):
         swing = None
-        if opt and name.startswith("Swing_"):
+        if opt and name.startswith("Swing_") and name != "Swing_SnapKick":
             o = opt.split(",")
-            swing = (name[6:], t / a["length"], o[0] == "heavy", float(o[1]) if len(o) > 1 else None)
+            swing = (a.get("trace", name[6:]), t / a["length"], o[0] == "heavy", float(o[1]) if len(o) > 1 else None)
         apply(sample(a, t), base, swing)
         for vn, az in (("a", 35), ("b", 90), ("c", 180)):
             if vn == "c" and not os.environ.get("BACK"):
