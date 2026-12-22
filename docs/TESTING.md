@@ -1794,3 +1794,7 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
       shoulder to past the outstretched hand). Say if any looks too big or too small.
 - [ ] Change barrels on each family at the barracks (hold Y, 1-4): short, standard and long barrels still fit the
       receiver with no gap, and suppressors, scopes and the foregrip still sit in their places.
+
+## Endeavor: the recruit menu opens anywhere (2026-12-22)
+- [ ] Press N away from any terminal: the Recruit tab shows your faction, credits, next order, locker and shop (for a blink it may read "> NEURAL NET . . . LINKING").
+- [ ] Buy, Fix, Primary, Mount and Fit buttons in that tab still work, and the M prompt at a Neural Net terminal still opens the same tab.

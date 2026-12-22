@@ -25,6 +25,7 @@ local Screen = {}
 Screen.Tabs = { "Pack", "Craft", "Body" }
 Screen.Keys = { Pack = "TAB", Craft = "", Body = "J / L" }
 Screen.Tab = "Pack"
+Screen.Shown = nil :: ((tab: string) -> ())? -- Main: told each time a tab is shown
 Screen.Elements = {} :: { [string]: any } -- for tests
 Screen.Root = nil :: any -- the full-screen layer
 Screen.PackColumn = nil :: any -- where the pack grid goes
@@ -497,6 +498,7 @@ local function showTab(name)
 	end
 	Screen.CloseMenu()
 	if name == "Craft" then drawCraft() end
+	if Screen.Shown then Screen.Shown(name) end
 end
 
 function Screen.Open(tab)

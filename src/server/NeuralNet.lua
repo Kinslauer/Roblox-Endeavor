@@ -187,6 +187,14 @@ function NeuralNet.Init()
 		buildTerminal(Vector3.new(-50, 2, 132), "THE PIT")
 	end
 
+	-- N opens the recruit app anywhere: it asks for the conduit's war record (the terminal's M prompt pushes it too)
+	Net.On("RecruitAsk", { rate = 2, burst = 4 }, function(player)
+		local war = warOf(player)
+		if war then
+			pickFaction(war)
+			push(player)
+		end
+	end)
 	Net.On("WarBuy", { rate = 4, burst = 6, args = { "string" } }, function(player, id)
 		local war = warOf(player)
 		if war then

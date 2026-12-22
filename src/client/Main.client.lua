@@ -1775,6 +1775,7 @@ local snapshot
 local function renderApp()
 	clear(app)
 	if not snapshot then
+		addRow(app, "> NEURAL NET . . . LINKING", {}, UI.Dim)
 		return
 	end
 	local s = snapshot
@@ -1847,6 +1848,7 @@ Remotes.RecruitApp.OnClientEvent:Connect(function(snap, open)
 	end
 	renderApp()
 end)
+renderApp()
 
 -- ===== Hideout panel (X at your workbench, or O) =====
 local hidePanel = panel(UDim2.fromOffset(560, 460), UDim2.new(0.5, -280, 0.5, -216), "Hideout")
@@ -1895,6 +1897,12 @@ late.screen.AddTab("Hideout", "O", hidePanel)
 late.screen.AddTab("Recruit", "N", app)
 late.screen.AddTab("Computer", "", terminalPanel, true)
 late.screen.AddTab("Market", "", marketPanel, true)
+-- the recruit tab asks the server for the war record each time it is shown (it used to come only from a terminal)
+late.screen.Shown = function(tab)
+	if tab == "Recruit" then
+		Remotes.RecruitAsk:FireServer()
+	end
+end
 local GREEN = Color3.fromRGB(80, 230, 140)
 local DIM = Color3.fromRGB(150, 150, 160)
 renderTerminal = function(t)

@@ -879,7 +879,7 @@ do
 	local function spy(name)
 		Remotes[name].OnServerEvent:Connect(function(_, ...) table.insert(sent, { name, ... }) end)
 	end
-	for _, n in { "EquipItem", "Unequip", "DropItem", "UseItem", "Craft", "VaultPut", "ContainerTake" } do
+	for _, n in { "EquipItem", "Unequip", "DropItem", "UseItem", "Craft", "VaultPut", "ContainerTake", "RecruitAsk" } do
 		spy(n)
 	end
 	check("screen: built, closed until asked", ScreenC.Root ~= nil and ScreenC.Root.Visible == false and ScreenC.Elements.Card ~= nil)
@@ -931,6 +931,20 @@ do
 	local function tabShown(name)
 		local b = strip and strip:FindFirstChild("Tab" .. name)
 		return b ~= nil and b.Visible == true
+	end
+	do
+		local asked = false
+		ScreenC.Toggle("Recruit")
+		for _, e in sent do
+			if e[1] == "RecruitAsk" then asked = true end
+		end
+		local holder = ScreenC.Root:FindFirstChild("PageRecruit", true)
+		local text = false
+		for _, d in (holder and holder:GetDescendants() or {}) do
+			if d:IsA("TextLabel") and d.Text ~= "" then text = true end
+		end
+		check("screen: N away from a terminal asks for the recruit app and shows something", asked and text and ScreenC.Tab == "Recruit")
+		ScreenC.Close()
 	end
 	check("screen: the computer's tab is hidden away from the computer", not tabShown("Computer") and tabShown("Hideout"))
 	World.OnClientEvent:Fire("Terminal", { Credits = 5, Completed = 0, Apps = {}, Locked = {}, Contracts = {}, House = {}, Market = {}, Archive = {} })
