@@ -36,7 +36,7 @@ function Guns.Make(id, condition, attachments)
 		Load = "Ammo", Loose = 0, Heat = 0, HeatAt = 0, JamKind = nil,
 	}
 	for slot, att in attachments or {} do
-		if table.find(def.Slots, slot) and Firearms.Attachments[att.Id] and Firearms.Attachments[att.Id].Slot == slot then
+		if Firearms.Fits(def, att.Id) and Firearms.Attachments[att.Id].Slot == slot then
 			w.Attachments[slot] = { Id = att.Id, Condition = att.Condition or 100 }
 		end
 	end
@@ -79,6 +79,13 @@ local function attMult(w, key)
 end
 
 Guns.AttMult = attMult
+
+-- How loud a shot is (1 = a bare barrel): the parts on the gun, and with a suppressor on, how the round takes to it.
+function Guns.Loudness(w)
+	local muzzle = w.Attachments.Muzzle
+	local ammo = Firearms.Ammo[w.Def.Ammo]
+	return attMult(w, "Loudness") * (if muzzle and muzzle.Id == "Suppressor" and ammo then ammo.Suppressed or 1 else 1)
+end
 
 local function busy(w, seconds)
 	w.Busy = math.max(w.Busy, os.clock()) + seconds
@@ -322,7 +329,7 @@ function Guns.Shoot(shooter, w, origin, dir, onHit)
 	ray.FilterType = Enum.RaycastFilterType.Exclude
 	ray.FilterDescendantsInstances = { shooter.Character }
 	local maxRange = ammo.Range * 2.5
-	Remotes.Weapon:FireAllClients("Shot", shooter.Character, origin, dir, attMult(w, "Loudness"))
+	Remotes.Weapon:FireAllClients("Shot", shooter.Character, origin, dir, Guns.Loudness(w))
 	local force = load.Damage -- a glance off plate keeps going with less (Config.Guns.Ricochet)
 	local glanced = false
 	task.spawn(function()

@@ -240,7 +240,7 @@ do
 	do
 		local WeaponsS = M.mockEnv.__require(RS.Shared.Weapons)
 		check("calibre: the Whisper is a .22 and the duty pistol a 9mm, each fed by its cartridge", WeaponsS.Defs.Whisper.Ammo == "Round22" and WeaponsS.Defs.DutyPistol.Ammo == "Round9"
-			and WeaponsS.Chambered("Round9")[1] == "Duty Pistol")
+			and table.find(WeaponsS.Chambered("Round9"), "Duty Pistol") ~= nil)
 		local sentry
 		for _, g in Stealth.Guards(station) do if Stealth.StateOf(g) ~= "Down" then sentry = g break end end
 		-- the mock's rigs are a root and a head: give this one a chest and a thigh where they would be
@@ -846,6 +846,29 @@ do
 		for _, e in M.mockEnv.__require(RS.Shared.Items).LootTables.Vault do found = found or e[1] == "WhisperMkIV" end
 		check("mk iv: the Dealer sells it and strongrooms hold it", sold and found)
 		check("mk iv: it has its own uploaded model", AssetsW.Weapons.WhisperMkIV.Id > 0 and AssetsW.Weapons.WhisperMkIV.Id ~= AssetsW.Weapons.Whisper.Id)
+		-- the 2011 and the .45s (Andy, 2026-12-22: "add the 2011 to Endeavor too the .45 platforms are quieter when suppressed")
+		local S45, C45 = W.Defs.M45A1SD, W.Calibers[".45"]
+		check("2011: a 9mm of twenty rounds, the most of any pistol", W.Defs.M2011.Ammo == "Round9" and W.Defs.M2011.MagSize == 20 and W.Defs.M2011.MagSize > W.Defs.DutyPistol.MagSize)
+		check("45: the M45A1 fires .45, with or without a suppressor", W.Defs.M45A1.Ammo == "Round45" and S45.Ammo == "Round45" and W.Chambered("Round45") ~= nil)
+		check("45: suppressed it is the quietest of the big rounds, and far under the bare gun", S45.Noise == C45.Suppressed and C45.Suppressed < W.Calibers["9mm"].Suppressed and C45.Suppressed < W.Calibers["5.56"].Suppressed and S45.Noise * 3 < W.Defs.M45A1.Noise)
+		check("45: the street carbine and the Whisper keep their own noise", W.Defs.CarbineSD.Noise == 38 and W.Defs.Whisper.Noise == 7)
+		check("45: only the bare guns are heard as gunfire", W.Defs.M2011.Noise > ConfigM.Street.Impacts.Suppressed and S45.Noise < ConfigM.Street.Impacts.Suppressed and S45.Noise > ConfigM.Street.Impacts.Subsonic)
+		do
+			local I45 = M.mockEnv.__require(RS.Shared.Items)
+			local sold, lost = {}, {}
+			for _, m in M.mockEnv.__require(RS.Shared.Terminal).Market do sold[m.Id] = true end
+			for _, id in { "M2011", "M45A1", "M45A1SD", "Round45" } do
+				if not (sold[id] and I45.Defs[id]) then table.insert(lost, id) end
+			end
+			check("45: the Dealer sells the guns and their rounds " .. table.concat(lost, " "), #lost == 0)
+			local sentry = false
+			for _, e in I45.LootTables.Sentry do
+				for _, o in (type(e) == "table" and e.Pick) or {} do for _, i in o.Items do sentry = sentry or i[1] == "Round45" end end
+			end
+			check("45: sentries carry none", not sentry)
+			local id, atts = W.Held("M45A1SD")
+			check("45: the suppressed one is the same gun with a suppressor on its muzzle", id == "M45A1" and atts.Muzzle == "Suppressor" and AssetsW.Weapons.M45A1.Muzzle ~= nil)
+		end
 	end
 	check("rifle: the AK-47 and the Garand have their parts", GP.Guns[(W.Held("AK47"))] ~= nil and GP.Guns[(W.Held("M1Garand"))] ~= nil)
 	check("rifle: 7.62x51 goes through what stops a 5.56, and a .22 through nothing", W.Calibers["7.62x51"].Pen > W.Calibers["5.56"].Pen and W.Calibers["7.62x39"].Pen >= 2 and W.Calibers[".22"].Pen == 0)

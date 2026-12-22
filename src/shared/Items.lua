@@ -28,6 +28,7 @@ Items.Defs = {
 	-- cartridges by calibre (owner, 2026-11-12): any gun chambered for a calibre feeds on it (Weapons.Calibers)
 	Round22 = { Name = ".22 LR", Type = "Ammo", Caliber = ".22" },
 	Round9 = { Name = "9mm", Type = "Ammo", Caliber = "9mm" },
+	Round45 = { Name = ".45", Type = "Ammo", Caliber = ".45" },
 	Round556 = { Name = "5.56", Type = "Ammo", Caliber = "5.56" },
 	Round762x39 = { Name = "7.62x39", Type = "Ammo", Caliber = "7.62x39" },
 	Round762x51 = { Name = "7.62x51", Type = "Ammo", Caliber = "7.62x51" },
@@ -43,6 +44,9 @@ Items.Defs = {
 	-- tags from the dead (round 3): what is left of a conduit's stack link on the body
 	Tag = { Name = "Stack Tag", Type = "Material" },
 	DutyPistol = { Name = "Duty Pistol", Type = "Weapon" },
+	M2011 = { Name = "2011", Type = "Weapon" },
+	M45A1 = { Name = "M45A1", Type = "Weapon" },
+	M45A1SD = { Name = "M45A1 SD", Type = "Weapon" },
 	Carbine = { Name = "Carbine", Type = "Weapon" },
 	AK47 = { Name = "AK-47", Type = "Weapon" },
 	M1Garand = { Name = "M1 Garand", Type = "Weapon" },
@@ -92,6 +96,7 @@ local SHAPES = {
 	ArcCell = { Size = { 1, 1 }, Weight = 0.1, Stack = 30 },
 	Round22 = { Size = { 1, 1 }, Weight = 0.04, Stack = 50 },
 	Round9 = { Size = { 1, 1 }, Weight = 0.1, Stack = 30 },
+	Round45 = { Size = { 1, 1 }, Weight = 0.16, Stack = 24 },
 	Round22Emp = { Size = { 1, 1 }, Weight = 0.04, Stack = 50 },
 	Round9AP = { Size = { 1, 1 }, Weight = 0.1, Stack = 30 },
 	Round9HP = { Size = { 1, 1 }, Weight = 0.1, Stack = 30 },
@@ -112,6 +117,9 @@ local SHAPES = {
 	Round762x39 = { Size = { 1, 1 }, Weight = 0.16, Stack = 30 },
 	Round762x51 = { Size = { 1, 1 }, Weight = 0.25, Stack = 24 },
 	DutyPistol = { Size = { 2, 1 }, Weight = 1.0 },
+	M2011 = { Size = { 2, 1 }, Weight = 1.2 },
+	M45A1 = { Size = { 2, 1 }, Weight = 1.15 },
+	M45A1SD = { Size = { 3, 1 }, Weight = 1.5 },
 	Carbine = { Size = { 4, 2 }, Weight = 3.0 },
 	CarbineSD = { Size = { 4, 2 }, Weight = 3.2 },
 	AK47 = { Size = { 4, 2 }, Weight = 3.9 },
@@ -227,6 +235,7 @@ Items.Recipes = {
 	ArcCell = { Output = "ArcCell", Count = 6, Inputs = { Battery = 1, Wire = 2 } },
 	Round22 = { Output = "Round22", Count = 10, Inputs = { Powder = 1, Scrap = 1 } },
 	Round9 = { Output = "Round9", Count = 6, Inputs = { Powder = 1, Scrap = 1 } },
+	Round45 = { Output = "Round45", Count = 5, Inputs = { Powder = 1, Scrap = 1 } },
 	Round22Emp = { Output = "Round22Emp", Count = 6, Inputs = { Powder = 1, Battery = 1 } },
 	Round9HP = { Output = "Round9HP", Count = 6, Inputs = { Powder = 1, Scrap = 1, Wire = 1 } },
 	Round22Sleep = { Output = "Round22Sleep", Count = 4, Inputs = { Powder = 1, Glass = 1 } },
@@ -262,7 +271,7 @@ Items.LootTables = {
 		{ "Scrap", 1, 6, 12 }, { "Wire", 1, 3, 6 }, { "Battery", 0.8, 1, 3 }, { "Powder", 0.7, 2, 4 }, { "ArcCell", 0.8, 6, 12 },
 		{ "Medkit", 0.8, 1, 3 }, { "BreachingCharge", 0.5, 1, 1 }, { "PipeGrenade", 0.5, 1, 3 },
 		{ "Hemostat", 0.4, 1, 2 }, { "SurgeryKit", 0.2, 1, 1 }, { "Painkillers", 0.4, 1, 2 }, { "PlateCarrier", 0.2, 1, 1 },
-		{ "Sledge", 0.2, 1, 1 }, { "ArcPistol", 0.2, 1, 1 }, { "WhisperMkIV", 0.15, 1, 1 }, { "RiotPlate", 0.15, 1, 1 }, { "ConduitHarness", 0.12, 1, 1 },
+		{ "Sledge", 0.2, 1, 1 }, { "ArcPistol", 0.2, 1, 1 }, { "WhisperMkIV", 0.15, 1, 1 }, { "M2011", 0.12, 1, 1 }, { "M45A1SD", 0.1, 1, 1 }, { "Round45", 0.4, 8, 16 }, { "RiotPlate", 0.15, 1, 1 }, { "ConduitHarness", 0.12, 1, 1 },
 		{ "ReflexOptic", 0.12, 1, 1 }, { "ServoArm", 0.12, 1, 1 }, { "NeuralCore", 0.1, 1, 1 }, { "OverclockCore", 0.05, 1, 1 },
 		{ "EchoArray", 0.08, 1, 1 }, { "BloodTracer", 0.08, 1, 1 }, { "PistonLeg", 0.08, 1, 1 }, { "PlatedCore", 0.08, 1, 1 },
 	},
@@ -289,7 +298,7 @@ Items.LootTables = {
 	Rival = {
 		{ "Scrap", 0.8, 1, 3 }, { "Wire", 0.6, 1, 3 }, { "Medkit", 0.45, 1, 1 }, { "ArcCell", 0.5, 4, 8 }, { "Ration", 0.4, 1, 2 },
 		{ "RebarBlade", 0.1, 1, 1 }, { "PlatedHelm", 0.08, 1, 1 }, { "ConduitHarness", 0.05, 1, 1 }, { "ReflexOptic", 0.05, 1, 1 }, { "PipeGrenade", 0.2, 1, 1 },
-		{ "Round762x51", 0.3, 5, 16 }, { "M1Garand", 0.08, 1, 1 },
+		{ "Round762x51", 0.3, 5, 16 }, { "M1Garand", 0.08, 1, 1 }, { "Round45", 0.25, 6, 12 }, { "M45A1", 0.06, 1, 1 },
 		{ "DataShard", 0.25, 1, 1 }, { "TrailChip", 0.03, 1, 1 }, { "FocusChip", 0.03, 1, 1 }, { "StrongroomKey", 0.06, 1, 1 }, -- a crew that works the valley keeps a long rifle
 	},
 	-- station sentries carry what security carries: 9mm for a sidearm (sometimes the sidearm itself) or 5.56 for a

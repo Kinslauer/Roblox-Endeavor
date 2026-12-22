@@ -3,6 +3,21 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor and Front: the 2011 and the quiet .45 (2026-12-22)
+- [ ] Endeavor, hideout computer, MARKET (the Dealer): 2011 (800 credits), M45A1 (500), M45A1 SD (850), and packs of
+      9mm and .45 rounds. F2 gives credits.
+- [ ] Endeavor: equip the 2011 and fire. It takes 9mm, holds 20, fires faster than the Duty Pistol, and is as loud.
+- [ ] Endeavor: equip the M45A1 SD. The suppressor sits straight on the end of the barrel, in third person, in first
+      person (P) and in its picture in the pack (Tab). Aim (RMB): you can see over the suppressor.
+- [ ] Endeavor, the train station (or below the Sumps): fire the M45A1 SD away from the guards, about two rooms off.
+      They do not come. Fire the M45A1 without the suppressor from the same place: they do.
+- [ ] Front, recruit app (M): buy a Suppressor and an M45A1. Press Sidearm on the M45A1, then "On pistol" on the
+      Suppressor. The Sidearm line reads "M45A1 + Suppressor". "Off pistol" takes it off again.
+- [ ] Front: deploy and press 2. The suppressor is on the pistol, straight on the barrel. Have a second player fire
+      the M45A1 and then the 2011, both suppressed: the M45A1 is clearly quieter.
+- [ ] Front: the G17, M1911A1, M45A1 and 2011 take the Suppressor. The Makarov, the revolver and the Compensator do not
+      show the "On pistol" button.
+
 ## Endeavor and Front: the new gun models (2026-12-22)
 - [ ] Endeavor, the train ride: the pistol in the hip holster is the new compact Whisper (silver barrel, wood grips).
       The holster fits it: grip and hammer stick out of the top, the suppressor out of the bottom. The hand takes it

@@ -520,7 +520,7 @@ local function renderApp()
 	row(("RECRUIT APP  -  %s  -  %d credits  -  %d deployments, %d kills, %d deaths"):format(s.Faction, s.Credits, s.Deployments, s.Kills, s.Deaths), {}, Config.War.FactionColors[s.Faction])
 	row("-- NEXT ORDER (built from your locker) --", {})
 	local lo = s.Loadout or {}
-	row(("Primary: %s   Sidearm: %s   Armor: %s   Helmet: %s"):format(lo.Primary or "-", lo.Sidearm or "-", lo.Armor or "-", lo.Helmet or "-"), {})
+	row(("Primary: %s   Sidearm: %s   Armor: %s   Helmet: %s"):format(lo.Primary or "-", (lo.Sidearm or "-") .. (if lo.SidearmMuzzle then " + " .. lo.SidearmMuzzle else ""), lo.Armor or "-", lo.Helmet or "-"), {})
 	local atts = lo.Attachments or {}
 	row(("Barrel: %s   Optic: %s   Muzzle: %s   Grip: %s"):format(atts.Barrel or "standard", atts.Optic or "-", atts.Muzzle or "-", atts.Grip or "-"), {})
 	row(("Carried spare parts (%d of %d): %s"):format(#(lo.Spares or {}), Firearms.MaxSpares, if #(lo.Spares or {}) > 0 then table.concat(lo.Spares, ", ") else "-"), {})
@@ -552,6 +552,12 @@ local function renderApp()
 				local a = table.clone(atts); a[item.Slot] = if mounted then nil else id
 				Remotes.WarOrder:FireServer({ Primary = lo.Primary, Sidearm = lo.Sidearm, Armor = lo.Armor, Helmet = lo.Helmet, Attachments = a, Spares = lo.Spares, Cyber = lo.Cyber })
 			end })
+			if Firearms.Fits(Firearms.Defs[lo.Sidearm or ""], id) then
+				local onPistol = lo.SidearmMuzzle == id
+				table.insert(buttons, { text = if onPistol then "Off pistol" else "On pistol", fn = function()
+					Remotes.WarOrder:FireServer({ Primary = lo.Primary, Sidearm = lo.Sidearm, Armor = lo.Armor, Helmet = lo.Helmet, Attachments = atts, Spares = lo.Spares, Cyber = lo.Cyber, SidearmMuzzle = if onPistol then false else id })
+				end })
+			end
 			-- a loose part in the pouch, to fit later (hold Y, then 1-4)
 			local carried = table.find(lo.Spares or {}, id)
 			table.insert(buttons, { text = if carried then "Leave" else "Carry", fn = function()

@@ -165,17 +165,52 @@ function HeldWeapons.HandgunGrip(model, origin, hand)
 	return CFrame.new(palm) * turn * CFrame.new(-rel.Position) * c1 * c1, radius
 end
 
+-- A muzzle device for a one-piece pistol (barrel +Y, top +Z): the rifles' component (bore +Z, top +Y) turned to the
+-- pistol and set on the end of its bore (Assets.Weapons[id].Muzzle). origin = the pistol's origin. Returns a Model of
+-- its parts, or nil (no device, a gun that takes none, or it did not load).
+local TO_PISTOL = CFrame.fromMatrix(Vector3.zero, Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 1, 0))
+function HeldWeapons.Device(weaponId, attachments, origin)
+	local entry = Assets.Weapons[weaponId]
+	local muzzle = attachments and attachments.Muzzle
+	local device = GunParts.Accessories[(if type(muzzle) == "table" then muzzle.Id else muzzle) or ""]
+	local template = entry and entry.Muzzle and device and device.At == "Muzzle" and ModelAssets.Template(device.Asset)
+	if not template then
+		return nil
+	end
+	local clone = template:Clone()
+	local ref = if clone:IsA("BasePart") then nil else clone:FindFirstChild("Ref_Gunmetal", true)
+	local from = if ref then ref.Position elseif clone:IsA("Model") then clone:GetPivot().Position else clone.Position
+	local holder = Instance.new("Model")
+	holder.Name = "Device"
+	for _, p in if clone:IsA("BasePart") then { clone } else clone:GetDescendants() do
+		if p:IsA("BasePart") and p ~= ref then
+			p.CFrame = origin * CFrame.new(entry.Muzzle) * TO_PISTOL * CFrame.new(-from) * p.CFrame
+			p:SetAttribute("Component", "Muzzle")
+			p.Parent = holder
+		end
+	end
+	if not clone:IsA("BasePart") then
+		clone:Destroy()
+	end
+	return holder
+end
+
 -- opts (optional): Grip = a GRIPS name instead of the model's own, Scale = the size in the hand (1 = as modelled),
 -- Name / Part / C0 = carry it somewhere else (Endeavor's Kit: "StowedWeapon" on a torso or leg, C0 the mount).
 function HeldWeapons.Attach(char, weaponId, attachments, opts)
 	local name = (opts and opts.Name) or "HeldWeapon"
 	local held = char and char:FindFirstChild(name)
-	local build = if weaponId and GunParts.Guns[weaponId] then GunParts.Key(weaponId, attachments) else ""
+	local entry = weaponId and Assets.Weapons[weaponId]
+	local build = ""
+	if weaponId and GunParts.Guns[weaponId] then
+		build = GunParts.Key(weaponId, attachments)
+	elseif entry and entry.Muzzle and attachments and attachments.Muzzle then
+		build = if type(attachments.Muzzle) == "table" then attachments.Muzzle.Id else attachments.Muzzle
+	end
 	if held and held:GetAttribute("WeaponId") == weaponId and (held:GetAttribute("Build") or "") == build then
 		return held
 	end
 	HeldWeapons.Clear(char, name)
-	local entry = weaponId and Assets.Weapons[weaponId]
 	local spec = weaponId and GunParts.Guns[weaponId]
 	local hand = char and char:FindFirstChild((opts and opts.Part) or "RightHand")
 	if not ((entry or spec) and hand) then
@@ -227,6 +262,18 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 	local primary = parts[1]
 	model.PrimaryPart = primary
 	local origin = if assembled then CFrame.new() else model:GetPivot()
+	local device = if assembled then nil else HeldWeapons.Device(weaponId, attachments, origin)
+	if device then
+		Assets.Dress(device)
+		for _, p in device:GetChildren() do
+			if p:IsA("BasePart") then
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
+				p.Parent = model
+				table.insert(parts, p)
+			end
+		end
+		device:Destroy()
+	end
 	local scale = opts and opts.Scale
 	if scale and scale ~= 1 then
 		for _, p in parts do -- shrink every part toward the grip

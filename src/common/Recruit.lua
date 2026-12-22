@@ -18,7 +18,7 @@ function Recruit.Catalog()
 	end
 	for id, def in Firearms.Attachments do
 		if def.Price > 0 then
-			out[id] = { Kind = "Attachment", Name = def.Name, Price = def.Price, Faction = def.Faction, Slot = def.Slot }
+			out[id] = { Kind = "Attachment", Name = def.Name, Price = def.Price, Faction = def.Faction, Slot = def.Slot, Sidearm = def.Sidearm }
 		end
 	end
 	for id, def in Firearms.Armor do
@@ -144,10 +144,23 @@ function Recruit.Order(war, loadout)
 			end
 		end
 	end
+	-- the sidearm's suppressor: an order that does not name one keeps the last (as with Load), false takes it off. One
+	-- that no longer fits, or is not in the locker beside the primary's own, is left off, not an error
+	local can = loadout.SidearmMuzzle
+	if can == nil then
+		can = war.Loadout and war.Loadout.SidearmMuzzle
+	end
+	if type(can) == "string" and order.Sidearm and Firearms.Fits(Firearms.Defs[order.Sidearm], can) and war.Locker[can]
+		and (war.Locker[can].count or 0) > (if order.Attachments.Muzzle == can then 1 else 0) then
+		order.SidearmMuzzle = can
+	end
 	-- loose parts carried for swapping later: they must fit a slot of the primary
 	if type(loadout.Spares) == "table" and order.Primary then
 		local slots = Firearms.Defs[order.Primary].Slots
-		local wanted = { }
+		local wanted = {}
+		if order.SidearmMuzzle then
+			wanted[order.SidearmMuzzle] = 1
+		end
 		for _, id in order.Attachments do
 			wanted[id] = (wanted[id] or 0) + 1
 		end
@@ -214,6 +227,12 @@ function Recruit.Deploy(war)
 			if condition then
 				table.insert(kit.Spares, { Id = id, Condition = condition })
 			end
+		end
+	end
+	if kit.Sidearm and order.SidearmMuzzle then
+		local condition = Recruit.LockerTake(war, order.SidearmMuzzle, 1)
+		if condition then
+			kit.SidearmAttachments = { Muzzle = { Id = order.SidearmMuzzle, Condition = condition } }
 		end
 	end
 	-- cybernetic limbs are fitted to the clone before it wakes

@@ -16,7 +16,9 @@ Firearms.Ammo = {
 	["5.45x39"] = { Velocity = 900 * 3.3, Damage = 36, Range = 430, Falloff = 0.6, Pen = 0.5, Mass = 3.4 },
 	["5.56x45"] = { Velocity = 960 * 3.3, Damage = 38, Range = 450, Falloff = 0.6, Pen = 0.5, Mass = 4 },
 	["9x18"] = { Velocity = 315 * 3.3, Damage = 26, Range = 60, Falloff = 0.5, Pen = 0.2, Mass = 6 },
-	[".45ACP"] = { Velocity = 260 * 3.3, Damage = 34, Range = 60, Falloff = 0.5, Pen = 0.2, Mass = 15 },
+	-- Suppressed: what is left of the report again once a suppressor is on. The .45 leaves the barrel slower than sound:
+	-- no crack for the suppressor to miss (Andy, 2026-12-22: "the .45 platforms are quieter when suppressed")
+	[".45ACP"] = { Velocity = 260 * 3.3, Damage = 34, Range = 60, Falloff = 0.5, Pen = 0.2, Mass = 15, Suppressed = 0.55 },
 	["7.62x51"] = { Velocity = 840 * 3.3, Damage = 62, Range = 600, Falloff = 0.7, Pen = 0.7, Mass = 10 },
 	["9x19"] = { Velocity = 375 * 3.3, Damage = 28, Range = 70, Falloff = 0.5, Pen = 0.25, Mass = 8 },
 	[".38"] = { Velocity = 260 * 3.3, Damage = 27, Range = 50, Falloff = 0.5, Pen = 0.15, Mass = 10 },
@@ -65,20 +67,20 @@ Firearms.Defs = {
 		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = {} },
 	M1911 = { Name = "M1911A1", Class = "Pistol", Ammo = ".45ACP", MagSize = 7, Modes = { "Safe", "Semi" }, RPM = 350,
 		Recoil = { 1.5, 0.6 }, Spread = 2.6, AdsSpread = 0.55, Ergonomics = 0.85, Weight = 1.1, Faction = "Union", Price = 300,
-		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = {} },
+		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = { "Muzzle" } },
 	-- arrived by shipment, like everything on the Front; either side can order them
 	Glock17 = { Name = "G17", Class = "Pistol", Ammo = "9x19", MagSize = 17, Modes = { "Safe", "Semi" }, RPM = 400,
 		Recoil = { 1.0, 0.5 }, Spread = 2.6, AdsSpread = 0.55, Ergonomics = 0.9, Weight = 0.7, Price = 450,
-		Reload = { EjectMag = 0.35, InsertMag = 0.55, Rack = 0.3 }, Slots = {} },
+		Reload = { EjectMag = 0.35, InsertMag = 0.55, Rack = 0.3 }, Slots = { "Muzzle" } },
 	-- the 1911 pattern's later sisters (Andy, 2026-12-22), shipped in like the G17. The M45A1: tan, railed, one round
 	-- more than the M1911A1 and steadier. The 2011: a double-stack 9mm, the most rounds of any sidearm and the flattest
 	-- to shoot, at the price of a rifle
 	M45A1 = { Name = "M45A1", Class = "Pistol", Ammo = ".45ACP", MagSize = 8, Modes = { "Safe", "Semi" }, RPM = 360,
 		Recoil = { 1.35, 0.5 }, Spread = 2.4, AdsSpread = 0.48, Ergonomics = 0.85, Weight = 1.15, Faction = "Union", Price = 480,
-		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = {} },
+		Reload = { EjectMag = 0.4, InsertMag = 0.6, Rack = 0.35 }, Slots = { "Muzzle" } },
 	M2011 = { Name = "2011", Class = "Pistol", Ammo = "9x19", MagSize = 20, Modes = { "Safe", "Semi" }, RPM = 420,
 		Recoil = { 0.85, 0.4 }, Spread = 2.3, AdsSpread = 0.42, Ergonomics = 0.88, Weight = 1.2, Price = 700,
-		Reload = { EjectMag = 0.35, InsertMag = 0.5, Rack = 0.3 }, Slots = {} },
+		Reload = { EjectMag = 0.35, InsertMag = 0.5, Rack = 0.3 }, Slots = { "Muzzle" } },
 	Revolver = { Name = "Service revolver", Class = "Pistol", Ammo = ".38", MagSize = 6, Modes = { "Semi" }, RPM = 180,
 		Recoil = { 1.3, 0.5 }, Spread = 2.4, AdsSpread = 0.5, Ergonomics = 0.85, Weight = 0.9, Price = 200,
 		Reload = { EjectMag = 0.9, InsertMag = 1.8, Rack = 0.05 }, Slots = {} },
@@ -89,13 +91,20 @@ Firearms.Attachments = {
 	IronSights = { Name = "Iron sights", Slot = "Optic", Zoom = 1, Price = 0 },
 	PSO = { Name = "PSO-1 4x", Slot = "Optic", Zoom = 4, AdsTime = 0.15, Faction = "Pact", Price = 400 },
 	Colt3x = { Name = "3x scope", Slot = "Optic", Zoom = 3, AdsTime = 0.12, Faction = "Union", Price = 380 },
-	Suppressor = { Name = "Suppressor", Slot = "Muzzle", Loudness = 0.35, Velocity = 0.95, Recoil = 0.9, Price = 450 },
+	Suppressor = { Name = "Suppressor", Slot = "Muzzle", Sidearm = true, Loudness = 0.35, Velocity = 0.95, Recoil = 0.9, Price = 450 },
 	Compensator = { Name = "Compensator", Slot = "Muzzle", Recoil = 0.8, Loudness = 1.2, Price = 220 },
 	-- barrels: a different length is a different gun to shoot (shared/GunParts has the models)
 	BarrelShort = { Name = "Short barrel", Slot = "Barrel", Velocity = 0.9, Spread = 1.3, Recoil = 1.1, Loudness = 1.15, Ergonomics = 0.1, Price = 260 },
 	BarrelLong = { Name = "Long barrel", Slot = "Barrel", Velocity = 1.08, Spread = 0.75, Recoil = 0.92, Ergonomics = -0.1, Price = 340 },
 	Foregrip = { Name = "Foregrip", Slot = "Grip", Recoil = 0.85, Ergonomics = 0.1, Price = 180 },
 }
+
+-- Does an attachment fit a gun? Its slot must be there, and a pistol's muzzle only takes what is made for one
+-- (Sidearm: the suppressor; the compensator is a rifle's).
+function Firearms.Fits(def, id)
+	local att = Firearms.Attachments[id]
+	return def ~= nil and att ~= nil and table.find(def.Slots, att.Slot) ~= nil and (def.Class ~= "Pistol" or att.Sidearm == true)
+end
 
 -- The three kinds of action (owner, 2026-11-12). Single: one round per working of the action; the shooter racks
 -- it by hand after every shot (BoltAction; selector word "Single"). Semi: the gun loads the next round itself, one

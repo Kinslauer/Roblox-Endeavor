@@ -39,6 +39,10 @@ function IconLibrary.Init()
 					model.Parent = holder
 					model = holder
 				end
+				local device = gun and not GunParts.Guns[gun] and HeldWeapons.Device(gun, attachments, model:GetPivot())
+				if device then
+					device.Parent = model -- the suppressor on a one-piece pistol
+				end
 				Assets.Dress(model)
 				for _, p in model:GetDescendants() do
 					if p:IsA("BasePart") then

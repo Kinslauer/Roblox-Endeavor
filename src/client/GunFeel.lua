@@ -80,6 +80,7 @@ local function build(char, held)
 	local entries = {}
 	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
 	local moving = {}
+	local endZ = -math.huge -- the end of a suppressor on a pistol: it is left out of the pistol's own shape
 	for _, p in held:GetDescendants() do
 		if p:IsA("BasePart") then
 			local weld, q = nil, I
@@ -106,7 +107,10 @@ local function build(char, held)
 			local group = string.split(p.Name, "_")[1]
 			local e = { Part = p, Weld = weld, Base = q, Group = if MOVING[group] then group else nil }
 			table.insert(entries, e)
-			if p:GetAttribute("Component") ~= "Optic" then
+			local component = p:GetAttribute("Component")
+			if component == "Muzzle" and def.Family ~= "Rifle" then
+				endZ = math.max(endZ, at.Z + ext.Z)
+			elseif component ~= "Optic" then
 				lo, hi = vmin(lo, at - ext), vmax(hi, at + ext)
 			end
 			if e.Group then
@@ -161,7 +165,7 @@ local function build(char, held)
 	local g = {
 		Char = char, Held = held, Key = keyOf(held), Primary = primary, Grip = grip, GripC1 = grip.C1, F = F, Finv = Finv,
 		Entries = entries, Moving = moving, Shape = shape, Def = def, Long = long, Size = math.max(length, 0.5),
-		Muzzle = Vector3.new(0, bore, hi.Z), PrimaryGroup = string.split(primary.Name, "_")[1],
+		Muzzle = Vector3.new(0, bore, math.max(hi.Z, endZ)), PrimaryGroup = string.split(primary.Name, "_")[1],
 		Motion = GunMotion.New(shape, M), Kick = spring(), Push = spring(), Idle = true, Hidden = {},
 	}
 	if not MOVING[g.PrimaryGroup] then

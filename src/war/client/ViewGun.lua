@@ -100,9 +100,11 @@ local function build(held)
 		return nil
 	end
 	local origin = primary.CFrame * grip.C1:Inverse()
-	if held:GetAttribute("BarrelY") or math.abs(grip.C0.UpVector.Y) < 0.5 then
+	local whole = held:GetAttribute("BarrelY") or math.abs(grip.C0.UpVector.Y) < 0.5
+	if whole then
 		origin *= PISTOL_TURN
 	end
+	local endZ, topY = -math.huge, -math.huge -- of the suppressor on a pistol: it is left out of the pistol's own shape
 	local id = held:GetAttribute("WeaponId")
 	local spec = GunParts and GunParts.Guns[id]
 	local model = held:Clone()
@@ -139,6 +141,8 @@ local function build(held)
 				d:SetAttribute("ShownT", d.Transparency)
 				opticLo = if opticLo then vmin(opticLo, at - ext) else at - ext
 				opticHi = if opticHi then vmax(opticHi, at + ext) else at + ext
+			elseif whole and d:GetAttribute("Component") == "Muzzle" then
+				endZ, topY = math.max(endZ, at.Z + ext.Z), math.max(topY, at.Y + ext.Y)
 			else
 				lo, hi = vmin(lo, at - ext), vmax(hi, at + ext)
 			end
@@ -163,11 +167,11 @@ local function build(held)
 	local long = length > T.LongGun -- a rifle: butt in the shoulder, the off hand forward
 	local pose = if long then T.Rifle else T.Pistol
 	-- the line of sight: through the middle of a scope, else along the top of the gun (the tip of the front post)
-	local sight = if opticLo then Vector3.new(0, (opticLo.Y + opticHi.Y) / 2, 0) else Vector3.new(0, hi.Y, 0)
+	local sight = if opticLo then Vector3.new(0, (opticLo.Y + opticHi.Y) / 2, 0) else Vector3.new(0, math.max(hi.Y, topY), 0)
 	local option = string.split(tostring(held:GetAttribute("Build") or ""), "|")[1]
 	local barrel = spec and (spec.Barrels[option] or spec.Barrels.Standard)
 	local bore = if barrel then barrel.End.Y * T.GunScale else hi.Y - height * pose.BoreDrop
-	local muzzle = Vector3.new(0, bore, hi.Z)
+	local muzzle = Vector3.new(0, bore, math.max(hi.Z, endZ))
 	-- the firing hand: a rifle's grip is a fixed length ahead of the butt, a pistol's is its rear end
 	local gripAt
 	if long then

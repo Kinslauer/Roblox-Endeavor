@@ -42,6 +42,8 @@ Terminal.Market = {
 	{ Id = "RiotPlate", Price = 600 },
 	{ Id = "Sledge", Price = 450 },
 	{ Id = "WhisperMkIV", Price = 550 },
+	{ Id = "M2011", Price = 800 }, { Id = "M45A1", Price = 500 }, { Id = "M45A1SD", Price = 850 },
+	{ Id = "Round9", Price = 60, Count = 30 }, { Id = "Round45", Price = 70, Count = 24 },
 	{ Id = "BreachingCharge", Price = 150, Count = 2 },
 	{ Id = "FocusChip", Price = 900, Loyalty = 2 }, { Id = "HookChip", Price = 900, Loyalty = 2 }, { Id = "TrailChip", Price = 900, Loyalty = 2 },
 	{ Id = "BreathChip", Price = 700, Loyalty = 2 }, { Id = "MirrorChip", Price = 1000, Loyalty = 3 }, { Id = "ArcChip", Price = 1000, Loyalty = 3 },

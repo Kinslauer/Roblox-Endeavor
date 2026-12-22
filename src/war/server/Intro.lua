@@ -145,6 +145,9 @@ local function refund(player, kit)
 			Recruit.LockerAdd(war, att.Id, att.Condition, 1)
 		end
 	end
+	for _, att in kit.SidearmAttachments or {} do -- never issued: it came out of the locker
+		Recruit.LockerAdd(war, att.Id, att.Condition, 1)
+	end
 	for id, piece in kit.Cyber or {} do
 		Recruit.LockerAdd(war, id, piece.Condition, 1)
 	end
@@ -331,8 +334,8 @@ local function pieceName(kit, piece)
 	if entry and entry.Condition < 100 then
 		name ..= (" (%d%%)"):format(entry.Condition)
 	end
-	if piece == "Primary" then
-		for _, att in kit.Attachments or {} do
+	if piece == "Primary" or piece == "Sidearm" then
+		for _, att in (if piece == "Primary" then kit.Attachments else kit.SidearmAttachments) or {} do
 			local a = Firearms.Attachments[att.Id]
 			if a then
 				name ..= " + " .. a.Name

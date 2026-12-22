@@ -135,6 +135,10 @@ How to read it:
   The sentries' rifle is a 5.56 carbine. The AK-47 fires 7.62x39 and the Garand 7.62x51 (.308): the same old
   patterns the Front is fought with.
   [Andy 2026-11-12]
+- The 2011 (9mm, twenty rounds) and the M45A1 (.45) reach the city too: the Dealer sells them, strongrooms hold them,
+  and rival crews sometimes carry the .45. A suppressed .45 is quieter than any other suppressed gun but the .22s,
+  because its round is slower than sound. Station sentries carry no .45. [Andy 2026-12-22: "add the 2011 to Endeavor
+  too the .45 platforms are quieter when suppressed"; the M45A1 in the city and where they are found are Claude's]
 
 **Hinted**
 - New conduits are themselves the stack hardware Line 9 delivers. (The manifest counts one inbound passenger among
@@ -276,7 +280,7 @@ How to read it:
 - Guns of one pattern take each other's barrels and muzzle devices (AK-74 and AKM; M4A1 and M16A1; M1A and M14). [Front]
 - The Front's guns are real Cold War patterns (AK, AR, Garand and M14, 1911, service revolver), and they come as
   parts: a locker order can fit a different barrel, muzzle device or sight to the same receiver. A few later arms
-  (the Glock 17, the M45A1, the double-stack 2011) are there too, and the Garands there are chambered in 7.62x51; like everything else they arrived by shipment, and neither side makes them.
+  (the Glock 17, the M45A1, the double-stack 2011) are there too, and the Garands there are chambered in 7.62x51; like everything else they arrived by shipment, and neither side makes them. The automatic pistols take the rifles' suppressor. [Claude's, from Andy's .45 line of 2026-12-22]
   [Andy 2026-11-12: "All the cold war era weapons ... should be remade in game, like the glock, ak47, m1 garand"]
 - Modern weapons do reach the Front, by shipment like everything else. The world itself (places, structures, kit
   outside the guns) stays as it has been since the 1970s. [Andy 2026-11-12, choosing "Modern guns shipped to Front"]
@@ -336,6 +340,8 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-22: the 2011 and the .45 in the city, and suppressors on the Front's pistols (Andy's request; places and prices
+  Claude's). Sentries still carry only 9mm and 5.56. Nothing here touches an open question.
 - 2026-12-11: the core's lots filled (Endeavor round "Fill and light the city"): raider camps behind scrap walls in
   the empty lots, ruins and dead cars (Claude, from Andy's "Both" / "Mix of both"). The lift cabs' own lamps follow
   the canon line that the lift's lamps are on another circuit. Nothing here touches an open question.

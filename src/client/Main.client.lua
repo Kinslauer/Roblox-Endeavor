@@ -1777,7 +1777,7 @@ local function renderApp()
 	local s = snapshot
 	addRow(app, ("RECRUIT APP  -  %s  -  %d credits  -  %d deployments, %d kills, %d deaths"):format(s.Faction, s.Credits, s.Deployments, s.Kills, s.Deaths), {}, Config.War.FactionColors[s.Faction])
 	local lo, atts = s.Loadout or {}, (s.Loadout or {}).Attachments or {}
-	addRow(app, ("NEXT ORDER  Primary: %s  Sidearm: %s  Armor: %s  Helmet: %s"):format(lo.Primary or "-", lo.Sidearm or "-", lo.Armor or "-", lo.Helmet or "-"), {})
+	addRow(app, ("NEXT ORDER  Primary: %s  Sidearm: %s  Armor: %s  Helmet: %s"):format(lo.Primary or "-", (lo.Sidearm or "-") .. (if lo.SidearmMuzzle then " + " .. lo.SidearmMuzzle else ""), lo.Armor or "-", lo.Helmet or "-"), {})
 	addRow(app, ("Optic: %s  Muzzle: %s  Grip: %s"):format(atts.Optic or "-", atts.Muzzle or "-", atts.Grip or "-"), {})
 	do
 		local limbs = {}
@@ -1806,6 +1806,10 @@ local function renderApp()
 			table.insert(buttons, { text = if pistol then "Sidearm" else "Primary", fn = function() order({ [if pistol then "Sidearm" else "Primary"] = id }) end })
 		elseif item.Kind == "Attachment" then
 			table.insert(buttons, { text = "Mount", fn = function() order({}, { [item.Slot] = id }) end })
+			if Firearms.Fits(Firearms.Defs[lo.Sidearm or ""], id) then
+				local onPistol = lo.SidearmMuzzle == id
+				table.insert(buttons, { text = if onPistol then "Off pistol" else "On pistol", fn = function() order({ SidearmMuzzle = if onPistol then false else id }) end })
+			end
 		elseif item.Kind == "Cyber" then
 			local fitted = lo.Cyber ~= nil and lo.Cyber[id] == true
 			table.insert(buttons, { text = if fitted then "Remove" else "Fit", fn = function()

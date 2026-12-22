@@ -135,6 +135,28 @@ Weapons.Defs = {
 		},
 		Heavy = frames(24, 8, 5, 3, 13, 150, { Ranged = true, Stamina = 5 }),
 	},
+	-- the double-stack 9mm (Andy, 2026-12-22: "add the 2011 to Endeavor too"): the duty pistol's round, twenty of them,
+	-- and the fastest second shot of any pistol. As loud as any 9mm
+	M2011 = {
+		Name = "2011", Model = { Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.15, ChargeBonus = 1, Caliber = "9mm", Noise = 75,
+		MagSize = 20, ReloadSeconds = 1.7,
+		Attacks = { frames(24, 8, 4, 3, 10, 160, { Ranged = true, Stamina = 5 }) },
+		Heavy = frames(24, 8, 4, 3, 10, 160, { Ranged = true, Stamina = 5 }),
+	},
+	-- the .45 pistol: eight heavy, slow rounds. Bare it is the loudest pistol there is; the SD is the same gun with a
+	-- suppressor, and the .45 is the round that takes to one best (Calibers.Suppressed)
+	M45A1 = {
+		Name = "M45A1", Model = { Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.25, ChargeBonus = 1, Caliber = ".45", Noise = 80,
+		MagSize = 8, ReloadSeconds = 1.7,
+		Attacks = { frames(34, 13, 5, 3, 17, 130, { Ranged = true, Stamina = 6 }) },
+		Heavy = frames(34, 13, 5, 3, 17, 130, { Ranged = true, Stamina = 6 }),
+	},
+	M45A1SD = {
+		Name = "M45A1 SD", Model = { Gun = "M45A1", Attachments = { Muzzle = "Suppressor" }, Grip = "Handgun", Scale = 0.45 }, Family = "Sidearm", ComboReset = 0.5, ComboCooldown = 0.25, ChargeBonus = 1, Caliber = ".45",
+		MagSize = 8, ReloadSeconds = 1.8,
+		Attacks = { frames(33, 12, 6, 3, 18, 125, { Ranged = true, Stamina = 6 }) },
+		Heavy = frames(33, 12, 6, 3, 18, 125, { Ranged = true, Stamina = 6 }),
+	},
 	-- Long guns (owner, 2026-11-12: "a carbine firing 5.56 based off the exploded ar-15 model is next, then the ak-47
 	-- firing 7.62x39. And the garand fires .308 or 7.62x51"). Family "Rifle" = held in two hands (client/Handling:
 	-- Rifle_Ready, Aim_Rifle, Reload_Rifle). Action: see Weapons.ActionOf below. Model = how common/HeldWeapons
@@ -149,7 +171,7 @@ Weapons.Defs = {
 	-- the lift street's kit (server/Street.lua): the same carbine on its short barrel with the suppressor. Still a
 	-- 5.56: quieter, not silent (a guard down the block hears it)
 	CarbineSD = {
-		Name = "Carbine SD", Family = "Rifle", ComboReset = 0.3, ComboCooldown = 0, ChargeBonus = 1, Caliber = "5.56", Noise = 38,
+		Name = "Carbine SD", Family = "Rifle", ComboReset = 0.3, ComboCooldown = 0, ChargeBonus = 1, Caliber = "5.56",
 		MagSize = 30, ReloadSeconds = 2.4,
 		-- the box holographic sight; plain gunmetal (Andy, 2026-12-10: "the AR also shouldnt be pink")
 		Model = { Gun = "M4A1", Attachments = { Barrel = "BarrelShort", Muzzle = "Suppressor", Optic = "Holo" }, Scale = 0.5, Grip = "Shoulder" },
@@ -199,10 +221,14 @@ end
 --   left after it has gone through armour it defeats.
 -- Armour ratings are character attributes (server/NPCs sets them from NPCs.Types[t].Armor): HelmetCover (share of
 -- the head's height the helmet covers, from the top), Helmet, Vest (upper torso), Bracers (lower arms), Shins.
+-- Suppressed = how far a shot carries (Noise) with a suppressor on the gun; a gun with one and no Noise of its own gets
+--   it. The .45 is slower than sound, so nothing cracks past the suppressor and it stays the quieter of the big rounds
+--   (Andy, 2026-12-22: "the .45 platforms are quieter when suppressed").
 Weapons.Calibers = {
 	[".22"] = { Item = "Round22", Name = ".22 LR", Pen = 0, Head = 9, Limb = 0.6, Through = 1 },
-	["9mm"] = { Item = "Round9", Name = "9mm", Pen = 1, Head = 5, Limb = 0.7, Through = 0.6 },
-	["5.56"] = { Item = "Round556", Name = "5.56", Pen = 2, Head = 6, Limb = 0.8, Through = 0.75 },
+	["9mm"] = { Item = "Round9", Name = "9mm", Pen = 1, Head = 5, Limb = 0.7, Through = 0.6, Suppressed = 30 },
+	[".45"] = { Item = "Round45", Name = ".45", Pen = 1, Head = 5, Limb = 0.75, Through = 0.5, Suppressed = 22 },
+	["5.56"] = { Item = "Round556", Name = "5.56", Pen = 2, Head = 6, Limb = 0.8, Through = 0.75, Suppressed = 38 },
 	["7.62x39"] = { Item = "Round762x39", Name = "7.62x39", Pen = 2, Head = 6, Limb = 0.85, Through = 0.8 },
 	["7.62x51"] = { Item = "Round762x51", Name = "7.62x51", Pen = 3, Head = 8, Limb = 0.9, Through = 0.9 }, -- .308: nothing a guard wears stops it
 }
@@ -210,6 +236,10 @@ for _, def in Weapons.Defs do
 	local cal = def.Caliber and Weapons.Calibers[def.Caliber]
 	if cal then
 		def.Ammo = cal.Item -- everything that counts or spends rounds reads Ammo
+		local fitted = def.Model and def.Model.Attachments
+		if not def.Noise and fitted and fitted.Muzzle == "Suppressor" then
+			def.Noise = cal.Suppressed
+		end
 	end
 end
 

@@ -517,6 +517,21 @@ do
 	local bare = {}
 	for id in Firearms.Defs do if not (AssetsG.Weapons[id] and AssetsG.Weapons[id].Id > 0) then table.insert(bare, id) end end
 	check("guns: every gun on the Front has an uploaded model " .. table.concat(bare, " "), #bare == 0)
+	-- a suppressor on a sidearm (Andy, 2026-12-22: "the .45 platforms are quieter when suppressed")
+	do
+		war.Locker.Suppressor = { count = 1, condition = 80 }
+		check("sidearm: the pistols take a suppressor, never a compensator", Firearms.Fits(Firearms.Defs.M45A1, "Suppressor") and Firearms.Fits(Firearms.Defs.Glock17, "Suppressor") and not Firearms.Fits(Firearms.Defs.M45A1, "Compensator") and not Firearms.Fits(Firearms.Defs.Revolver, "Suppressor") and Firearms.Fits(Firearms.Defs.M16A1, "Compensator"))
+		check("sidearm: it goes on the order", Recruit.Order(war, { Sidearm = "M45A1", SidearmMuzzle = "Suppressor" }) == true and war.Loadout.SidearmMuzzle == "Suppressor")
+		check("sidearm: an order that does not name it keeps it", Recruit.Order(war, { Sidearm = "M2011" }) == true and war.Loadout.SidearmMuzzle == "Suppressor")
+		check("sidearm: one suppressor is not on two guns", Recruit.Order(war, { Primary = "M16A1", Sidearm = "M45A1", Attachments = { Muzzle = "Suppressor" }, SidearmMuzzle = "Suppressor" }) == true and war.Loadout.Attachments.Muzzle == "Suppressor" and war.Loadout.SidearmMuzzle == nil)
+		Recruit.Order(war, { Sidearm = "M45A1", SidearmMuzzle = "Suppressor" })
+		check("sidearm: false takes it off", Recruit.Order(war, { Sidearm = "M45A1", SidearmMuzzle = false }) == true and war.Loadout.SidearmMuzzle == nil)
+		local can = { Muzzle = { Id = "Suppressor", Condition = 100 } }
+		local s45, s9, b45, b9 = Guns.Make("M45A1", 100, can), Guns.Make("M2011", 100, can), Guns.Make("M45A1", 100), Guns.Make("M2011", 100)
+		check("sidearm: suppressed, a .45 is quieter than a 9mm", Guns.Loudness(s45) < Guns.Loudness(s9) * 0.7 and Guns.Loudness(s9) < Guns.Loudness(b9))
+		check("sidearm: bare, a .45 is as loud as before", Guns.Loudness(b45) == 1)
+		check("sidearm: a compensator stays off a pistol", next(Guns.Make("M45A1", 100, { Muzzle = { Id = "Compensator", Condition = 100 } }).Attachments) == nil)
+	end
 	check("guns: a one-piece gun is laid in the hand at the size of the others", (function()
 		local rig = M.newInstance("Model"); local hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.CFrame = M.CF.new(0, 5, 0); hand.Parent = rig
 		local held = HeldWeapons.Attach(rig, "M2011", nil, { Scale = 0.55 })

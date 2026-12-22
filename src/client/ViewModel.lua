@@ -129,6 +129,7 @@ local function build(char, held, def)
 	local map, list = {}, {}
 	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
 	local optLo, optHi, trigLo, trigHi
+	local endZ, topY = -math.huge, -math.huge -- of the suppressor on a pistol: it is left out of the pistol's own shape
 	for _, d in held:GetDescendants() do
 		if d:IsA("BasePart") then
 			local c = d:Clone()
@@ -151,7 +152,9 @@ local function build(char, held, def)
 				math.abs(cf.RightVector.Z) * h.X + math.abs(cf.UpVector.Z) * h.Y + math.abs(cf.LookVector.Z) * h.Z
 			)
 			local at = cf.Position
-			if d.Transparency < 0.95 then
+			if not long and d:GetAttribute("Component") == "Muzzle" then
+				endZ, topY = math.max(endZ, at.Z + ext.Z), math.max(topY, at.Y + ext.Y)
+			elseif d.Transparency < 0.95 then
 				lo, hi = vmin(lo, at - ext), vmax(hi, at + ext)
 			end
 			if d:GetAttribute("Component") == "Optic" then
@@ -168,13 +171,13 @@ local function build(char, held, def)
 	local height, length = hi.Y - lo.Y, hi.Z - lo.Z
 	local pose = if long then C.Rifle else C.Pistol
 	-- the line of sight: the window of a sight on the rail, else along the top of the gun
-	local sightY = if optLo then optLo.Y + (optHi.Y - optLo.Y) * C.OpticEye else hi.Y + C.IronAbove
+	local sightY = if optLo then optLo.Y + (optHi.Y - optLo.Y) * C.OpticEye else math.max(hi.Y, topY) + C.IronAbove
 	-- the bore and its end
 	local scale = (def and def.Model and def.Model.Scale) or 1
 	local spec = def and def.Model and GunParts.Guns[def.Model.Gun or ""]
 	local barrel = spec and GunParts.Barrel(def.Model.Gun, def.Model.Attachments)
 	local boreY = if barrel then barrel.End.Y * scale else hi.Y - height * 0.25
-	local muzzle = Vector3.new(0, boreY, hi.Z)
+	local muzzle = Vector3.new(0, boreY, math.max(hi.Z, endZ))
 	-- the firing hand: the middle of its palm from the trigger's face, the forearm back and down
 	local kind = if long then FT.Right.Rifle else FT.Right.Pistol
 	local triggerAt, palmAt

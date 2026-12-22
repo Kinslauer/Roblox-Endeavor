@@ -154,7 +154,7 @@ function Soldiers.Give(player, piece)
 	local kit = s.Kit
 	if piece == "Primary" or piece == "Sidearm" then
 		local entry = kit[piece]
-		local w = entry and Guns.Make(entry.Id, entry.Condition, if piece == "Primary" then kit.Attachments else nil)
+		local w = entry and Guns.Make(entry.Id, entry.Condition, if piece == "Primary" then kit.Attachments else kit.SidearmAttachments)
 		if w then
 			s.Weapons[piece] = w
 			if not s.Weapons[s.Active] or piece == "Primary" then
