@@ -1360,6 +1360,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   part is found or a body was hit). Roblox has no lens warp, so there is no fisheye. Tests: "bodycam:" in client.lua
   and warclient.lua. Unseen in game: all of it.
 ## State (2026-11-13)
+- Endeavor v189 + Front v64 (2026-12-22): the bodycam look in first person and Endeavor's impacts on the Front (block
+  "The bodycam look"). Real servers: Endeavor start 11.9s, Front 6.8s, 0 warnings; both overlay images load. Awaits
+  Andy: docs/TESTING.md "Endeavor and Front: the bodycam look in first person".
 - Endeavor v187 (2026-12-22): Andy: "the recruit menu didnt work, nothing was visible". The app's data only came from a
   terminal's M prompt, so N elsewhere showed an empty tab. `Screen.Shown(tab)` -> Remote "RecruitAsk" -> NeuralNet
   pushes the snapshot (picks the faction like the terminal). Real server: start 13.3s, 0 warnings. Awaits Andy:
