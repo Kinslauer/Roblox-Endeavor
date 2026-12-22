@@ -430,6 +430,13 @@ function Subway.Build(origin)
 		CFrame.lookAt(at(134, -5, -34), at(134, -5, -44)),
 		CFrame.lookAt(at(130, -5, -105), at(130, -5, -115)),
 	}
+	-- the look: tile, grime, water, fixtures, light in pools (server/SubwayDress.lua); the level works without it
+	local okDress, err = pcall(function()
+		require(script.Parent.SubwayDress).Dress(level)
+	end)
+	if not okDress then
+		warn("[Subway] dressing failed:", err)
+	end
 	return level
 end
 

@@ -89,7 +89,7 @@ def make(name):
         b.inputs["Base Color"].default_value = col
         b.inputs["Roughness"].default_value = 0.05
         b.inputs["Alpha"].default_value = 1 - sp["tr"] * 0.8
-    elif sp["mat"] in VARIANT:
+    elif sp["mat"] in VARIANT and os.path.exists(f"{SCAN}/{VARIANT[sp['mat']]}_col.png"):  # plain colour when the scans are not fetched
         scan = VARIANT[sp["mat"]]
         tile = TILE.get(scan, 10)
         tc = nt.nodes.new("ShaderNodeTexCoord")

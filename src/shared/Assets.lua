@@ -282,6 +282,23 @@ Assets.GunKit = { -- ids written by tools/models/gun_ids.py from the uploads
 	Rifle20 = 70474257772945,
 }
 Assets.Subway = { Car = 111234592172091, Door = 71136245040287 } -- tools/models/train.py (2026-11-11, the realistic pass)
+-- The station's dressing (tools/models/station_kit.py; server/SubwayDress.lua places it). 0 = not uploaded.
+Assets.Station = {
+	Trough = 120623940631636,
+	Cage = 89282444071406,
+	Bench = 74515342549820,
+	Bin = 124385213093474,
+	Turnstile = 119426004583549,
+	Track = 76608491236425,
+	ThirdRail = 75151617845351,
+	Booth = 105630418496568,
+	Pipes = 70502781486870,
+	Tray = 118285737721901,
+	Notice = 100902143844859,
+	Stain_1 = 93546462316149,
+	Stain_2 = 119129206327934,
+	Stain_3 = 71536389371077,
+}
 
 -- Weapons held in the right hand (see server/HeldWeapons.lua): [weaponId] = { Id, Grip }
 -- Grip "Melee" (default): business end along Roblox +Z from the grip; "Pistol": grip along -Z, barrel along +Y.

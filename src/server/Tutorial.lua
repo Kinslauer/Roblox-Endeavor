@@ -270,6 +270,11 @@ function Tutorial.Release(player)
 end
 
 function Tutorial.Init()
+	task.spawn(function() -- load the station's models before the first conduit arrives
+		pcall(function()
+			require(script.Parent.SubwayDress).Preload()
+		end)
+	end)
 	Net.On("Intro", { rate = 2, burst = 4, args = { "string" } }, function(player, what)
 		local ctx = contexts[player]
 		if ctx and what == "Done" then

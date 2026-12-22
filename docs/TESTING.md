@@ -1798,3 +1798,12 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 ## Endeavor: the recruit menu opens anywhere (2026-12-22)
 - [ ] Press N away from any terminal: the Recruit tab shows your faction, credits, next order, locker and shop (for a blink it may read "> NEURAL NET . . . LINKING").
 - [ ] Buy, Fix, Primary, Mount and Fit buttons in that tab still work, and the M prompt at a Neural Net terminal still opens the same tab.
+
+## Endeavor: the station rebuilt, and quieter neon (2026-12-22)
+- [ ] F2 → Train intro → Replay. When the doors open, the platform should have tiled walls with a green band, plaster above, benches, bins, notice boards, posters across the track, pipes over it, and real track with sleepers under the car.
+- [ ] Walk the platform and the ticket hall. Each lamp sits in a steel housing and throws a clear pool of light on the floor; between pools it is dark but you can still make out the walls. Amber lamps glow over the doorways.
+- [ ] Stand in a pool, then step out of it: the light meter should drop. Guards should still see you in a pool and lose you in the dark.
+- [ ] The ticket booth is a real booth with windows and a TICKETS sign; the gates have arms. The carbine cache beside the booth is still there.
+- [ ] In the tunnel, the live rail is a steel rail on brown insulators under a yellow board, not a glowing yellow bar. Water drips from the ceiling into puddles; shoot a puddle and it splashes.
+- [ ] Shoot a guard: blood should pool on the floor under him in dark uneven patches, not a flat red circle.
+- [ ] Neon everywhere (the test arena pads, lit city windows, signs, the raid gate) should glow about half as hard as before, with less bloom.

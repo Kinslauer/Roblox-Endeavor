@@ -1330,6 +1330,20 @@ Client tab screenshot, because Andy cannot read logs another way.
   pistol), order field `SidearmMuzzle` (nil keeps the last, false takes it off) -> `kit.SidearmAttachments`,
   `Guns.Loudness(w)` (Ammo `Suppressed` .55 on .45ACP). Tests: "2011:", "45:" in scenario.lua, "sidearm:" in war.lua.
   On this Windows machine put the scratch python3/luau/lint folders on PATH before the tests: exit 49 = python3 missing.
+- The station rebuilt and quieter neon (owner, 2026-12-22, of a clip of the station: "i need better enviornments";
+  cards: "The train station level", "Dark, with lit pools", "Old transit, worn and wet"; then "all the neon is too
+  bright"). `tools/models/station_kit.py` (kitlib) -> `Assets.Station` (Trough and Cage lamp housings, Bench, Bin,
+  Turnstile, Track, ThirdRail, Booth, Pipes, Tray, Notice, Stain_1..3). `src/server/SubwayDress.lua` `Dress(level)`
+  (end of Subway.Build, in a pcall; `Preload` from Tutorial.Init) keeps Subway's blocks as collision and dresses them:
+  CeramicTiles to a green band, Plaster above, tiled pillars and hall floor, ceiling beams clear of lamps, services,
+  grime, puddles (attr Puddle, drips), the old Rail/LiveRail/Turnstile/Booth blocks hidden under meshes. Dressing is
+  CanQuery false (light rays and rounds pass it) except benches, bins, vending machines and puddles. Every lamp gets a
+  SpotLight "Pool" (Face Bottom, SubwayDress.Pool) and a weaker PointLight spill; Stealth.ExposureAt counts both,
+  so standing in a pool lights you more and its edge less (the scenario's body-by-the-fuse-box check needs Angle 130).
+  Lights made by script must set Enabled = true (the mock's default is nil). Amber ExitLamps over doorways are not
+  stealth lights. Config.Tutorial.Sky Ambient raised to (24, 25, 30). Neon: `src/client/Glow.lua` (Start from Main)
+  shows every Neon part at Config.Glow.Scale (0.5) of its server colour and rescales after server changes; CityBloom
+  from Config.Glow.Bloom. Blood pools (Main bloodPool) lie on the floor found by a raycast, in 3-5 dark lobes.
 ## State (2026-11-13)
 - Endeavor v187 (2026-12-22): Andy: "the recruit menu didnt work, nothing was visible". The app's data only came from a
   terminal's M prompt, so N elsewhere showed an empty tab. `Screen.Shown(tab)` -> Remote "RecruitAsk" -> NeuralNet

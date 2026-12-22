@@ -340,7 +340,8 @@ function City.Atmosphere()
 	end
 	if not Lighting:FindFirstChild("CityBloom") then
 		local bloom = Instance.new("BloomEffect")
-		bloom.Name, bloom.Intensity, bloom.Size, bloom.Threshold = "CityBloom", 0.8, 32, 1.4
+		local B = Config.Glow.Bloom -- softer since 2026-12-22 ("all the neon is too bright")
+		bloom.Name, bloom.Intensity, bloom.Size, bloom.Threshold = "CityBloom", B.Intensity, B.Size, B.Threshold
 		bloom.Parent = Lighting
 	end
 	if not Lighting:FindFirstChild("CityGrade") then

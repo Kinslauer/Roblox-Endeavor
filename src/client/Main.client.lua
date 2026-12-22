@@ -26,6 +26,7 @@ require(Shared:WaitForChild("Skin")).Start() -- one-piece bodies follow their li
 task.spawn(require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WoundFx")).Start) -- the wounds seen from inside (shared/WoundFx.lua)
 Movement.Start()
 require(script.Parent:WaitForChild("Air")).Start() -- smog, clean air in the green pockets, the toxic tint
+require(script.Parent:WaitForChild("Glow")).Start() -- neon at a bearable brightness
 -- Sounds for combat events, played at the character they happened to.
 local SOUND = { Hit = "HitFlesh", Block = "BlockThud", Parry = "HitClang", GuardBreak = "GuardBreak", Devour = "Devour", Flick = "FlickerTick" }
 -- Sounds for props breaking, by prop id; anything else is metal. Chunks hitting the ground thud.
@@ -1303,9 +1304,34 @@ local function bloodPool(position, size)
 			oldest:Destroy()
 		end
 	end
-	local pool = make("Part", { Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, Material = Enum.Material.SmoothPlastic,
-		Color = Color3.fromRGB(90, 5, 10), Size = Vector3.new(0.05, 0.5, 0.5), CFrame = CFrame.new(position - Vector3.new(0, 2.3, 0)) * CFrame.Angles(0, 0, math.pi / 2), Transparency = 0.1 }, workspace)
-	TweenService:Create(pool, TweenInfo.new(2.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.05, size * 3, size * 3) }):Play()
+	-- a pool lies on whatever floor is under the body (2026-12-22: it was one flat disc 2.3 below the root, often
+	-- floating) and spreads in a few uneven lobes, dark and wet, not a bright red coin
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip = { workspace.CurrentCamera }
+	for _, plr in Players:GetPlayers() do
+		table.insert(skip, plr.Character)
+	end
+	for _, m in CollectionService:GetTagged("NPC") do
+		table.insert(skip, m)
+	end
+	params.FilterDescendantsInstances = skip
+	local hit = workspace:Raycast(position + Vector3.new(0, 1, 0), Vector3.new(0, -12, 0), params)
+	local floor = if hit then hit.Position else position - Vector3.new(0, 2.3, 0)
+	local pool = Instance.new("Model")
+	pool.Name = "BloodPool"
+	local rng = Random.new()
+	for i = 1, rng:NextInteger(3, 5) do
+		local r = size * 1.5 * (if i == 1 then 1 else rng:NextNumber(0.35, 0.75))
+		local off = if i == 1 then Vector3.zero else Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)) * size * 1.1
+		local lobe = make("Part", { Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
+			Material = Enum.Material.SmoothPlastic, Reflectance = 0.12, CastShadow = false,
+			Color = Color3.fromRGB(58 + rng:NextInteger(0, 10), 3, 6), Size = Vector3.new(0.04, 0.3, 0.3),
+			CFrame = CFrame.new(floor + off + Vector3.new(0, 0.02 + i * 0.003, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi), math.pi / 2), Transparency = 0.05 }, pool)
+		TweenService:Create(lobe, TweenInfo.new(rng:NextNumber(2.5, 5), Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Size = Vector3.new(0.04, r * 2, r * 2 * rng:NextNumber(0.55, 0.9)) }):Play()
+	end
+	pool.Parent = workspace
 	table.insert(pools, pool)
 	Debris:AddItem(pool, Config.Gore.PoolLifetime)
 end

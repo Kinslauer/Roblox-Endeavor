@@ -34,7 +34,7 @@ Config.Tutorial = {
 	-- the station is underground: no sky reaches it, whatever the hour picked (client/Air "Station"). Without this a
 	-- daytime hour lit the car through the sky's ambient and every metal surface mirrored a bright sky.
 	Bounds = { Min = Vector3.new(-100, -120, -220), Max = Vector3.new(400, 160, 220) }, -- from each slot's origin
-	Sky = { Clock = 0, Brightness = 0, Ambient = Color3.fromRGB(10, 11, 14), Outdoor = Color3.fromRGB(8, 9, 12), Fog = Color3.fromRGB(6, 7, 9), FogEnd = 600, Diffuse = 0.15, Specular = 0.12 },
+	Sky = { Clock = 0, Brightness = 0, Ambient = Color3.fromRGB(24, 25, 30), Outdoor = Color3.fromRGB(16, 17, 21), Fog = Color3.fromRGB(6, 7, 9), FogEnd = 600, Diffuse = 0.15, Specular = 0.12 },
 	Air = { Density = 0.18, Offset = 0, Haze = 0.6, Glare = 0, Color = Color3.fromRGB(40, 42, 48), Decay = Color3.fromRGB(14, 15, 18), Tint = Color3.fromRGB(235, 238, 245), Saturation = -0.12 },
 	Manifest = { Name = "LINE 9 MANIFEST", Text = "INBOUND: 1 . OUTBOUND: 0\nCARGO: STACK HARDWARE, 40 CRATES\nDELIVERY: FREIGHT LIFTS, CITY BAYS 01-12\nCONSIGNEE: WHOEVER SIGNS\nNOTE: NOTHING ON THIS LINE COMES BACK DOWN." },
 }
@@ -597,6 +597,9 @@ Config.Dismember = {
 	Piece = { Life = 45, Speed = 13, Lift = 15, Spin = 14, Color = Color3.fromRGB(38, 36, 40) },
 	Limp = { Arm = 0.85, Leg = 0.55 }, -- client: how much of the animation a broken arm ignores / a broken leg keeps
 }
+-- Neon on screen (client/Glow.lua; Andy, 2026-12-22: "all the neon is too bright"): every Neon part is drawn at this
+-- share of its colour. Bloom: server/City.lua CityBloom.
+Config.Glow = { Scale = 0.5, Bloom = { Intensity = 0.35, Size = 24, Threshold = 2.2 } }
 Config.Gore = {
 	BodyCap = 60, -- persistent corpses per server; oldest cleared first
 	PoolCap = 80, -- blood pools per client
