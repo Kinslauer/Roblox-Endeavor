@@ -6,7 +6,7 @@ The game loads them by asset ID (`src/shared/Assets.lua`) and falls back to gene
     BLENDER=/home/user/scratch-blender/blender-4.2.3-linux-x64/blender   # 4.2 LTS linux tarball from download.blender.org
     $BLENDER -b --python tools/models/streetlight.py      # -> tools/models/out/*.fbx (+ *_preview.obj)
     $BLENDER -b --python tools/models/props.py            # nine props x conditions A/B/C
-    $BLENDER -b --python tools/models/weapons.py          # the six held weapons (grip at origin, blade along +Y)
+    $BLENDER -b --python-exit-code 1 --python tools/models/weapons.py -- --sheet  # five melee weapons and Melee.png
     $BLENDER -b --python tools/models/front.py            # the Front's props: sandbags A/B, low sandbags, trucks A/B, hedgehog, ammo crate
     $BLENDER -b --python tools/models/front_world.py      # the Front's open world: calcified bodies A/B, barrows A/B, wire, chimney, smokestack, dugout, field gun, stumps A/B, pylon
     $BLENDER -b --python tools/models/front_buildings.py  # Farmhouse/Hall x 4 stages (intact, damaged, ruined, rubble)
@@ -39,6 +39,16 @@ Rules that matter:
 - Weapons (`Wpn_*`): grip at the origin, business end along Blender +Y (pistols: grip along Y, barrel along +Z).
   Verified on a real server: the FBX import maps Blender +Y -> Roblox +Z and Blender +Z -> Roblox +Y.
   `server/HeldWeapons.lua` welds them into RightHand with `Assets.Weapons[id].Grip` picking the hand offset.
+
+## Melee models
+
+`weapons.py` saves each editable `out/Wpn_<id>_scene.blend` and matching FBX.
+It reimports each export to check the grip centre, radius, tip, UVs and mesh budgets.
+Keep exactly one `Grip_<material>` mesh per weapon so the fingers find the handle.
+The models use studs before the per-weapon scale in `Weapons.Defs`. After uploading,
+update `Assets.Weapons` and check the published models with the following command.
+
+    python3 tools/realserver/run_luau.py 120490278050491 tools/realserver/melee.lua
 
 ## Firearm models
 

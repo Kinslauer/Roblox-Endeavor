@@ -3,6 +3,11 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor melee models (2026-12-22)
+- [ ] Equip the Pipe Club, Rebar Blade, Shock Baton, Scrap Spear and Sledge. Check the wrapped or rubber grip sits in the palm in both views and the pack shows the matching model.
+- [ ] Swing each one. The trail should follow the tip and the head should stay with the handle through impact.
+- [ ] Check that the baton lights up, the spear has its red tie and a brute carries the new striped sledge.
+
 ## Endeavor and Front: the 2011 and the quiet .45 (2026-12-22)
 - [ ] Endeavor, hideout computer, MARKET (the Dealer): 2011 (800 credits), M45A1 (500), M45A1 SD (850), and packs of
       9mm and .45 rounds. F2 gives credits.

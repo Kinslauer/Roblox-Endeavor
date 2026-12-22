@@ -1331,6 +1331,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   `Guns.Loudness(w)` (Ammo `Suppressed` .55 on .45ACP). Tests: "2011:", "45:" in scenario.lua, "sidearm:" in war.lua.
   On this Windows machine put the scratch python3/luau/lint folders on PATH before the tests: exit 49 = python3 missing.
 ## State (2026-11-13)
+- Endeavor v180 (2026-12-22): rebuilt all five melee models in tools/models/weapons.py. Same grip radii, scale
+  and combat data. tools/realserver/melee.lua verified every equipped mesh set, palm, forward reach and icon
+  on v180. Startup 15.6s, 0 warnings. Check swings in play (docs/TESTING.md, Endeavor melee models).
 - Endeavor v179 + Front v62 (2026-12-22): the 2011 and the .45 in Endeavor, suppressors on the Front's pistols (block
   "Suppressed pistols and the .45"). Real servers: Endeavor start 13.8s, Front 7.3s, 0 warnings; the suppressor sits centred
   on the bore, flush with the slide, on all four pistols. Unseen in game: all of it. Awaits Andy: docs/TESTING.md "Endeavor and Front: the

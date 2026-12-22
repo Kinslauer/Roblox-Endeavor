@@ -270,11 +270,11 @@ Assets.Subway = { Car = 111234592172091, Door = 71136245040287 } -- tools/models
 -- Weapons held in the right hand (see server/HeldWeapons.lua): [weaponId] = { Id, Grip }
 -- Grip "Melee" (default): business end along Roblox +Z from the grip; "Pistol": grip along -Z, barrel along +Y.
 Assets.Weapons = {
-	PipeClub = { Id = 98352702068074 },
-	RebarBlade = { Id = 109978068606651 },
-	ShockBaton = { Id = 90209087116064 },
-	ScrapSpear = { Id = 103214457247078 },
-	Sledge = { Id = 140412858794705 },
+	PipeClub = { Id = 132893923937125 },
+	RebarBlade = { Id = 74469518248552 },
+	ShockBaton = { Id = 114931871778789 },
+	ScrapSpear = { Id = 121990089383432 },
+	Sledge = { Id = 121408154271034 },
 	-- every gun is a GunKit model. "Pistol" = authored barrel +Y (Endeavor's are laid in the palm by HandgunGrip);
 	-- "Rifle" = grip at the origin, barrel along Roblox +Z. The part named Slide moves when a gun is racked
 	ArcPistol = { Id = Assets.GunKit.ArcPistol, Grip = "Pistol" },
