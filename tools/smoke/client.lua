@@ -125,6 +125,8 @@ check("anims: a clash stops the swing and recoils", playedId("Recoil", mark) and
 do
 	local moves = M.mockEnv.__require(RS.Shared.Swings)
 	for _, case in {
+		{ "Blade", "SkyHook", "Uppercut", "SkyHook" }, { "Fists", "AirCross", "SlashL", "AirCross" },
+		{ "Hammer", "Breakaway", "SlashR", "Breakaway" }, { "Blade", "Starfall", "Overhead", "Starfall" },
 		{ "Fists", 2, "Jab", "Cross" }, { "Fists", 3, "Jab", "SnapKick" },
 		{ "Fists", "Heavy", "Uppercut", "Breaker" }, { "Blade", 3, "SlashR", "DrawCut" },
 		{ "Blade", 4, "Diagonal", "Splitter" }, { "Blunt", "Heavy", "Overhead", "ClubCrash" },

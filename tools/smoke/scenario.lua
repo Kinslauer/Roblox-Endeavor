@@ -1199,7 +1199,43 @@ do
 	local hover, enemy
 	for i = mark + 1, #M.FireLog do local e = M.FireLog[i]; if e[1] == "CombatEvent" and e[3] == "DodgeMove" then hover, enemy = e[5], e[6] end end
 	check("enemy step: springs you at a juggled enemy and hangs you there", (hover or 0) > 0 and enemy ~= nil)
+	run(0.25)
+	for _, name in { "SkyHook", "AirCross", "Breakaway" } do
+		local before = #M.FireLog
+		CombatG.Attack(player)
+		run(0.45)
+		local played = false
+		for i = before + 1, #M.FireLog do
+			local e = M.FireLog[i]
+			if e[3] == "Swing" and e[4] == player.Character and e[5] == name then played = true end
+		end
+		check("enemy step: " .. name, played)
+	end
+	check("breakaway ends the float", enemy and not enemy:GetAttribute("Juggled") and not enemy.HumanoidRootPart:FindFirstChild("JuggleHang"))
 	for _, m in pack do m:Destroy() end
+	run(1)
+	player.Character:SetAttribute("Stamina", 100)
+	local target = NPCsL.Spawn("Raider", lr.Position + M.V3.new(0, 0, -3), { Parent = game_.Workspace })
+	target.Humanoid.MaxHealth, target.Humanoid.Health = 5000, 5000
+	target.HumanoidRootPart.Anchored = true
+	lr.CFrame = M.CF.lookAt(lr.Position, target.HumanoidRootPart.Position)
+	CombatG.Stun(target, 0.5)
+	CombatG.Damage(player.Character, target, 1, { Launches = true })
+	check("starfall setup launches the raider", CombatG.IsJuggled(target))
+	CombatG.Dodge(player, M.V3.new(0, 0, -1))
+	run(0.3)
+	mark = #M.FireLog
+	CombatG.Heavy(player)
+	run(0.4)
+	local slam = false
+	for i = mark + 1, #M.FireLog do
+		local e = M.FireLog[i]
+		if e[3] == "Swing" and e[5] == "Starfall" then slam = true end
+	end
+	check("heavy after enemy step starts starfall", slam)
+	check("starfall ends the float", not target:GetAttribute("Juggled"))
+	check("starfall drives the enemy down", target.HumanoidRootPart.AssemblyLinearVelocity.Y < -50)
+	target:Destroy()
 	run(2.5)
 end
 

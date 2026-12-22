@@ -1,6 +1,7 @@
 -- Smoke check the published swing clips in a Roblox execution server.
 local assets = require(game:GetService("ReplicatedStorage").Shared.Assets)
-local names = { "Cross", "SnapKick", "Breaker", "DrawCut", "Splitter", "ClubCrash",
+local names = { "SkyHook", "AirCross", "Breakaway", "Starfall",
+	"Cross", "SnapKick", "Breaker", "DrawCut", "Splitter", "ClubCrash",
 	"ReverseArc", "Quake", "SpearDrive", "Lunge", "Rising", "RollDrive" }
 local rig = Instance.new("Model")
 local root = Instance.new("Part")

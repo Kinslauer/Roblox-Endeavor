@@ -271,6 +271,7 @@ Config.Momentum = {
 	AirDamageMult = 1.35, -- damage multiplier against a Juggled target
 	AirPopVelocity = 18, -- upward studs/s each hit gives a Juggled target (it is floating: a little goes far)
 	AirPopExtend = 0.5, -- seconds each pop adds to the juggle
+	AirWindow = 0.58, AirLift = 8, -- matched hover after each confirmed Enemy Step strike
 	MaxJuggleHits = 5, -- pops stop after this many hits
 	-- hang: past the top of the launch a juggled body floats down on HangGravity of normal gravity, so it lingers
 	-- in front of you instead of dropping straight out of the combo

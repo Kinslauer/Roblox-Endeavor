@@ -4,6 +4,9 @@ Grows as features land. Tick what works, note what doesn't (an F9 → Client/Ser
 report).
 
 ## Endeavor combat animations (2026-12-22)
+- [ ] Stagger a raider with a light hit, then right-click to launch. Press Q near the airborne raider and left-click three times in rhythm. Sky Hook and Air Cross should keep you together, then Breakaway should send the raider away and end the hover.
+- [ ] Repeat and right-click after Sky Hook or Air Cross once the heavy cooldown clears. Starfall should drive the raider straight down. Check the next grounded light starts a fresh chain.
+- [ ] Turn away and miss after Q. The hover should expire without another lift. Try a second raider nearby and confirm hitting the bystander alone cannot advance the chain.
 - [ ] In third person with fists, chain three left clicks. The jab leads into a cross and a high snap kick. Right click for a rising punch with a knee lift.
 - [ ] Without flicking the mouse, try the blade's third and fourth hits, the baton's second hit and the spear's second thrust. The blade and baton turn through the recovery.
 - [ ] Compare the club and sledge heavies. The sledge should settle into a deeper crouch. Check that a clash interrupts either attack.

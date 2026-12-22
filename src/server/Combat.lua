@@ -534,7 +534,7 @@ end
 function Combat.NearestJuggled(position, range)
 	local best, bestDist = nil, range
 	for _, model in CollectionService:GetTagged("NPC") do
-		local root = model:GetAttribute("Juggled") and model:FindFirstChild("HumanoidRootPart")
+		local root = model.Parent and model:GetAttribute("Juggled") and isAlive(model) and model:FindFirstChild("HumanoidRootPart")
 		if root then
 			local d = (root.Position - position).Magnitude
 			if d < bestDist then
@@ -688,7 +688,31 @@ local function applyDamage(attacker, victim, amount, opts)
 	local launchOk = opts.Launches and (opts.StartedAt or t) < stunnedBefore + Config.Momentum.LaunchGrace and launchable(victim)
 	if result ~= "blocked" and vhum.Health > 0 then
 		if juggled then
-			pop(victim, vs, t, opts.Shot == true) -- keep it up there
+			local air = opts.Air
+			if air and air.target == victim and vroot and aroot then
+				local owner = Players:GetPlayerFromCharacter(attacker)
+				if air.finish then
+					vs.juggledUntil = nil
+					land(victim, vs)
+					local forward = if away.Magnitude > 0.1 then away.Unit else aroot.CFrame.LookVector
+					if air.slam then
+						vroot.AssemblyLinearVelocity = Vector3.new(0, -85, 0)
+					else
+						knockback(victim, (forward + Vector3.new(0, 0.2, 0)).Unit, 63)
+					end
+				elseif (vs.juggleHits or 0) < Config.Momentum.MaxJuggleHits then
+					pop(victim, vs, t, false)
+					vroot.AssemblyLinearVelocity = Vector3.new(0, Config.Momentum.AirLift, 0)
+					st(attacker).air = { target = victim, step = air.step + 1, expires = t + Config.Momentum.AirWindow }
+				else
+					owner = nil
+				end
+				if owner then
+					Remotes.CombatEvent:FireClient(owner, "AirContact", air.finish, air.slam)
+				end
+			else
+				pop(victim, vs, t, opts.Shot == true)
+			end
 		elseif launchOk then
 			launch(attacker, victim, vs, t, direction) -- a heavy on an open hostile sends it up
 			groupLaunch(attacker, victim, opts, t) -- and a big enough weapon takes the crowd around it too
@@ -749,7 +773,7 @@ local function pulse(char, spec, mods, seen, tracer)
 		damage += s.arcBonus
 	end
 	local opts = { Posture = posture, Type = if mods.hitType and spec.Type ~= "Arc" then mods.hitType else spec.Type, Knockback = spec.Knockback, Stun = spec.Stun, Unblockable = mods.unblockable, GuardBreak = mods.guardBreak,
-		Mass = mods.weapon and mods.weapon.Mass, Launches = (mods.label == "Heavy" or mods.launches == true) and not spec.Ranged and not spec.NoLaunch, StartedAt = mods.startedAt }
+		Air = mods.air, Mass = mods.weapon and mods.weapon.Mass, Launches = (mods.label == "Heavy" or mods.launches == true) and not spec.Ranged and not spec.NoLaunch, StartedAt = mods.startedAt }
 	opts.WoundKind = WoundService.KindOf(mods.weapon and mods.weapon.Family, opts.Type, spec.Ranged)
 	if not spec.Ranged and Players:GetPlayerFromCharacter(char) then
 		damage *= WoundService.Effects(char).Melee -- an arm out or broken swings weaker
@@ -1886,6 +1910,19 @@ local function variant(spec, damage, reach, stamina, posture)
 	return v
 end
 
+-- Enemy Step opens one attack. Only contact with that same floating body earns the next.
+local function airWindow(char, s, t)
+	local air = s.air
+	if not air or t > air.expires or not air.target.Parent or not Combat.IsJuggled(air.target) then
+		return nil
+	end
+	local root, target = char:FindFirstChild("HumanoidRootPart"), air.target:FindFirstChild("HumanoidRootPart")
+	if root and target and (target.Position - root.Position).Magnitude <= Config.Momentum.EnemyStepRange then
+		return air
+	end
+	return nil
+end
+
 function Combat.Attack(player, aim, intent)
 	local char = player.Character
 	setAim(char, aim)
@@ -1910,7 +1947,15 @@ function Combat.Attack(player, aim, intent)
 	local melee = not spec.Ranged
 	local label, shape, launches = combo, Swings.ShapeFor(weapon.Family, combo, false), false
 	local idle = t - s.busyUntil
-	if melee and (intent == "Forward" or intent == "Back") then
+	local air = if melee then airWindow(char, s, t) else nil
+	if air then
+		label = ({ "SkyHook", "AirCross", "Breakaway" })[air.step]
+		shape = ({ "Uppercut", "SlashL", "SlashR" })[air.step]
+		air.finish = air.step == 3
+		spec = variant(weapon.Attacks[1], if air.finish then 1.35 else 0.8, 0)
+		spec.Windup, spec.Active, spec.End = 0.14, 0.13, if air.finish then 0.65 else 0.4
+		combo = 0
+	elseif melee and (intent == "Forward" or intent == "Back") then
 		-- locked on (client/Style): forward lunges in, back cuts upward and lifts an open body
 		if intent == "Forward" then
 			local L = Config.Kit.Lunge
@@ -1932,7 +1977,7 @@ function Combat.Attack(player, aim, intent)
 		-- a held beat before the next press: the chain branches into a heavier blow
 		spec, label = variant(spec, KD.Damage, 0, 1, KD.Posture), "Delay"
 	end
-	if melee and shape and label ~= "Lunge" and label ~= "Rising" and label ~= "Roll" then
+	if melee and not air and shape and label ~= "Lunge" and label ~= "Rising" and label ~= "Roll" then
 		shape = Swings.FlickShape(weapon.Family, intent) or shape -- a flick of the mouse picks the cut
 	end
 	if not Combat.SpendStamina(char, spec.Stamina) or not spendAmmo(player, weapon) then
@@ -1948,6 +1993,7 @@ function Combat.Attack(player, aim, intent)
 		holdForLauncher(char, spec, t)
 	end
 	local mods = { chargeBonus = weapon.ChargeBonus, label = label, weapon = weapon, improvised = improvised, shape = shape, launches = launches, startedAt = t }
+	mods.air, s.air = air, nil
 	if improvised then
 		mods.onHit = function(result)
 			if (result == "hit" or result == "blocked" or result == "guardbreak") and Combat.World then
@@ -1982,10 +2028,18 @@ function Combat.Heavy(player, aim)
 	char:SetAttribute("Blocking", false)
 	-- Heavies are criticals: they crush blocks (extra posture damage).
 	local mods = { chargeBonus = weapon.ChargeBonus, label = "Heavy", postureMult = C.CriticalPostureMult, weapon = weapon, hitType = "Heavy", startedAt = t, shape = Swings.ShapeFor(weapon.Family, 1, true) }
-	if not weapon.Heavy.Ranged and not weapon.Heavy.NoLaunch then
+	local air = if not weapon.Heavy.Ranged then airWindow(char, s, t) else nil
+	s.air = nil
+	local heavy = weapon.Heavy
+	if air then
+		air.finish, air.slam = true, true
+		mods.label, mods.shape, mods.air = "Starfall", "Overhead", air
+		heavy = table.clone(heavy)
+		heavy.Windup, heavy.Active = 0.21, 0.16
+	elseif not weapon.Heavy.Ranged and not weapon.Heavy.NoLaunch then
 		holdForLauncher(char, weapon.Heavy, t)
 	end
-	Combat.Swing(char, weapon.Heavy, mods)
+	Combat.Swing(char, heavy, mods)
 end
 
 -- Sprint: faster while stamina lasts. Blocking, two-handed loads and stun end it.
@@ -2078,6 +2132,7 @@ function Combat.Dodge(player, direction)
 	local velocity = direction.Unit * C.DodgeSpeed
 	local step = root and Combat.NearestJuggled(root.Position, Config.Momentum.EnemyStepRange)
 	local hover = 0
+	s.air = nil
 	if step then
 		-- spring up to its height, landing StepFront in front of it, and keep it up a little longer
 		local M = Config.Momentum
@@ -2095,6 +2150,7 @@ function Combat.Dodge(player, direction)
 		es.juggledUntil = math.max(es.juggledUntil or t, t) + M.StepExtend
 		Combat.Stun(step, (es.juggledUntil - t) + M.LandStun)
 		hover = M.StepHover
+		s.air = { target = step, step = 1, expires = t + tUp + hover }
 		fx("EnemyStep", char, step)
 	end
 	Remotes.CombatEvent:FireClient(player, "DodgeMove", velocity, hover, step)

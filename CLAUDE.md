@@ -1331,6 +1331,10 @@ Client tab screenshot, because Andy cannot read logs another way.
   `Guns.Loudness(w)` (Ammo `Suppressed` .55 on .45ACP). Tests: "2011:", "45:" in scenario.lua, "sidearm:" in war.lua.
   On this Windows machine put the scratch python3/luau/lint folders on PATH before the tests: exit 49 = python3 missing.
 ## State (2026-11-13)
+- Endeavor v182 (2026-12-22) adds four Enemy Step tracks. Q near a launched NPC,
+  then light for Sky Hook, Air Cross and Breakaway, or heavy for Starfall.
+  Only confirmed hits on the stepped target refresh the hover. All five smoke
+  suites passed. Roblox loaded all 16 swing tracks and started in 7s with 0 warnings.
 - Endeavor v181 (2026-12-22): 12 new melee tracks in tools/anims/anims.py SIGNATURES. Swings.Animation selects
   by family, combo label and actual shape. Combat sends the family and Main forwards the range too. The third
   unarmed hit uses the SnapKick body and foot trail over the existing Jab trace. No changes to server hit windows

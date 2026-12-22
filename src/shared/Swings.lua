@@ -58,6 +58,10 @@ local signatures = {
 	Spear = { [2] = "SpearDrive", Heavy = "SpearDrive" },
 }
 local special = {
+	SkyHook = { "Uppercut", "SkyHook" },
+	AirCross = { "SlashL", "AirCross" },
+	Breakaway = { "SlashR", "Breakaway" },
+	Starfall = { "Overhead", "Starfall" },
 	Lunge = { "Thrust", "Lunge" },
 	Rising = { "Uppercut", "Rising" },
 	Roll = { "Thrust", "RollDrive" },

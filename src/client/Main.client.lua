@@ -2818,6 +2818,8 @@ Remotes.CombatEvent.OnClientEvent:Connect(function(kind, a, b, c, d, e, f, g, h)
 		sparks(b, IMP.Block.Sparks)
 		Sounds.Play("HitClang", b)
 		endSwing(a, true)
+	elseif kind == "AirContact" and root then
+		Movement.AirContact(root, a, b)
 	elseif kind == "DodgeMove" or kind == "Knockback" then
 		-- a dodge already moved us (client/Movement); the server only adds Enemy Step's hop
 		if root and not (kind == "DodgeMove" and Movement.ServerDodge(a, b, c)) then
