@@ -18,6 +18,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local Rules = require(Shared:WaitForChild("Stealth"))
 local Sounds = require(Shared:WaitForChild("Sounds"))
 local Anims = require(Shared:WaitForChild("Anims"))
+local Contact = require(script.Parent:WaitForChild("GuardContact"))
 local Kit = require(script.Parent:WaitForChild("UI"))
 
 local UI = Kit.Theme
@@ -40,6 +41,7 @@ local crouched = false
 local asked = {} -- guard model -> true once he has talked (weak keys)
 setmetatable(asked, { __mode = "k" })
 local cinematic = false -- the camera is ours for a takedown
+local heldGuard
 
 local function myRoot()
 	local char = player.Character
@@ -185,7 +187,7 @@ local function findOffer()
 		return nil
 	end
 	if char:GetAttribute("NeckHold") then
-		return { mode = "Hold", asked = asked[Stealth.HeldGuard or false] == true }
+		return { mode = "Hold", asked = asked[heldGuard or false] == true }
 	elseif char:GetAttribute("Carrying") then
 		local dragged = Stealth.DraggedGuard
 		local droot = dragged and dragged:FindFirstChild("HumanoidRootPart")
@@ -268,7 +270,40 @@ local function burst(position, color, count, speed)
 	Debris:AddItem(anchor, 1.5)
 end
 
-local function takedownCamera(char, guard, seconds)
+local function cameraFilter(char, guard)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char, guard, workspace.CurrentCamera }
+	return params
+end
+
+local function clearEye(at, offset, params)
+	local hit = workspace:Raycast(at, offset, params)
+	if hit then return at + offset.Unit * math.max(0.1, hit.Distance - 0.45) end
+	return at + offset
+end
+
+local holdFilter, holdStart
+local function shoulderView()
+	local guard = heldGuard
+	local cam = workspace.CurrentCamera
+	local root, char = myRoot()
+	if not (guard and guard.Parent and root and char:GetAttribute("NeckHold") and cam and holdFilter) or cinematic then return end
+	-- Preserve mouse yaw and pitch while walking. Turning the camera toward the guard
+	-- here would feed that turn back into the player's facing every frame.
+	local at = root.Position + Vector3.new(0, 1.5, 0)
+	local basis = cam.CFrame.Rotation
+	local pull = math.clamp((os.clock() - holdStart) / 0.22, 0, 1)
+	local offset = basis:VectorToWorldSpace(Vector3.new(1.65, 0.45, 3.8)) * (1 - 0.6 * (1 - pull) ^ 3)
+	local eye = clearEye(at, offset, holdFilter)
+	if (eye - at).Magnitude < 1.5 then
+		local other = clearEye(at, basis:VectorToWorldSpace(Vector3.new(-1.65, 0.65, 3.8)), holdFilter)
+		if (other - at).Magnitude > (eye - at).Magnitude then eye = other end
+	end
+	cam.CFrame = basis + eye
+end
+
+local function takedownCamera(char, guard, seconds, rear, fromHold)
 	local cam = workspace.CurrentCamera
 	local root = char:FindFirstChild("HumanoidRootPart")
 	local groot = guard:FindFirstChild("HumanoidRootPart")
@@ -277,56 +312,75 @@ local function takedownCamera(char, guard, seconds)
 	end
 	cinematic = true
 	local oldType = cam.CameraType
-	local mid = (root.Position + groot.Position) / 2 + Vector3.new(0, 1.2, 0)
+	local original = cam.CFrame
+	local mid = (root.Position + groot.Position) / 2 + Vector3.new(0, 0.85, 0)
 	local side = (groot.Position - root.Position):Cross(Vector3.yAxis)
 	side = if side.Magnitude > 0.1 then side.Unit else root.CFrame.RightVector
 	-- whichever side has room
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { char, guard }
-	local dist = 9
-	local function eye(sign)
-		local to = side * sign * dist + Vector3.new(0, 2.5, 0)
-		local hit = workspace:Raycast(mid, to, params)
-		return if hit then mid + to.Unit * math.max(hit.Distance - 0.6, 2) else mid + to, hit and hit.Distance or 99
-	end
-	local a, da = eye(1)
-	local b, db = eye(-1)
-	local from = if da >= db then a else b
+	local params = cameraFilter(char, guard)
+	local dist = if rear then 5.7 else 9
+	local up = Vector3.new(0, 1.6, 0)
+	local a = clearEye(mid, side * dist + up, params)
+	local b = clearEye(mid, -side * dist + up, params)
+	if (b - mid).Magnitude > (a - mid).Magnitude then side = -side end
+	local forward = root.CFrame.LookVector
 	cam.CameraType = Enum.CameraType.Scriptable
-	cam.CFrame = CFrame.lookAt(from, mid)
 	local t0 = os.clock()
-	local conn
-	conn = RunService.RenderStepped:Connect(function()
+	local function update()
 		local u = math.clamp((os.clock() - t0) / seconds, 0, 1)
-		cam.CFrame = CFrame.lookAt(from:Lerp(mid, u * 0.18), mid)
-	end)
-	task.delay(seconds, function()
-		conn:Disconnect()
-		cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
-		cinematic = false
-	end)
+		if u >= 1 or player.Character ~= char or not (root.Parent and groot.Parent) or workspace.CurrentCamera ~= cam then
+			RunService:UnbindFromRenderStep("TakedownCamera")
+			if cam.CameraType == Enum.CameraType.Scriptable then
+				cam.CFrame = original
+				cam.CameraType = oldType
+			end
+			cinematic = false
+			return
+		end
+		local fall = math.clamp((u - 0.45) / 0.52, 0, 1)
+		fall = fall * fall * (3 - 2 * fall)
+		local focus = mid
+		local offset = side * dist + up
+		if rear then
+			focus += forward * (0.35 + 0.8 * fall) - Vector3.yAxis * (1.95 * fall)
+			offset += forward * (1.65 - 2.4 * u) + Vector3.yAxis * (0.85 * fall) - side * (0.6 * math.sin(math.pi * u))
+			if fromHold then
+				local blend = math.clamp(u / 0.24, 0, 1)
+				offset = (original.Position - focus):Lerp(offset, blend * blend * (3 - 2 * blend))
+			end
+		end
+		local shot = CFrame.lookAt(clearEye(focus, offset, params), focus)
+		if rear and u > 0.84 and (original.Position - mid).Magnitude > 2 then
+			local exit = (u - 0.84) / 0.16
+			shot = shot:Lerp(original, exit * exit * (3 - 2 * exit))
+		end
+		cam.CFrame = shot
+	end
+	RunService:BindToRenderStep("TakedownCamera", 205, update)
+	update()
 end
 
 local ATTACK_ANIM = { Rear = "Takedown_Rear", Drop = "Takedown_Drop", Panel = "Takedown_Slam", Rail = "Takedown_Slam", Ledge = "Takedown_Slam", Throw = "Takedown_Throw", Shove = "Takedown_Shove" }
 local VICTIM_ANIM = { Rear = "Takedown_RearVictim", Drop = "Takedown_DropVictim", Panel = "Takedown_SlamVictim", Rail = "Takedown_SlamVictim", Ledge = "Takedown_SlamVictim",
 	Throw = "Takedown_ThrowVictim", Shove = "Takedown_ShoveVictim" }
 
-local function onTakedown(kind, char, guard, spot, seconds)
+local function onTakedown(kind, char, guard, spot, seconds, fromHold)
 	if typeof(char) ~= "Instance" or typeof(guard) ~= "Instance" then
 		return
 	end
 	seconds = seconds or 1.6
 	Anims.Stop(guard, "Held", 0.1)
 	Anims.Stop(guard, "HandsUp", 0.1)
-	local a = Anims.Play(char, ATTACK_ANIM[kind] or "Takedown_Rear", { fade = 0.1 })
-	if a then
-		a:AdjustSpeed(1.6 / seconds) -- authored as 1.6 s of action (tools/anims)
+	Contact.Start(char, guard, kind, seconds, fromHold)
+	-- Both clips have already made contact at 0.24. A choke flows directly from
+	-- the walking hold into this pose without opening the arms for a second grab.
+	local start = if fromHold then 0.24 else 0
+	local function play(body, name)
+		local track = Anims.Play(body, name, { fade = 0.1, speed = (1.6 - start) / seconds })
+		if track and fromHold then track.TimePosition = start end
 	end
-	local v = Anims.Play(guard, VICTIM_ANIM[kind] or "Takedown_RearVictim", { fade = 0.1 })
-	if v then
-		v:AdjustSpeed(1.6 / seconds)
-	end
+	play(char, ATTACK_ANIM[kind] or "Takedown_Rear")
+	play(guard, VICTIM_ANIM[kind] or "Takedown_RearVictim")
 	local groot = guard:FindFirstChild("HumanoidRootPart")
 	if char == player.Character then
 		-- the same place the server stands you (square behind it), set here too so the hold never starts off line
@@ -341,7 +395,7 @@ local function onTakedown(kind, char, guard, spot, seconds)
 				root.CFrame = CFrame.lookAt(Vector3.new(me.X, root.Position.Y, me.Z), Vector3.new(groot.Position.X, root.Position.Y, groot.Position.Z))
 			end
 		end
-		takedownCamera(char, guard, seconds)
+		takedownCamera(char, guard, seconds, kind == "Rear", fromHold)
 	end
 	if groot then
 		task.delay(seconds * 0.55, function()
@@ -448,9 +502,9 @@ function Stealth.Answer(guard, line, crew, crate, seconds)
 end
 
 -- World events the main script forwards here. Returns true when it was one of ours.
-function Stealth.World(kind, a, b, c, d, e)
+function Stealth.World(kind, a, b, c, d, e, f)
 	if kind == "Takedown" then
-		onTakedown(a, b, c, d, e)
+		onTakedown(a, b, c, d, e, f)
 	elseif kind == "Hold" then
 		-- (char, guard, on): he is in someone's arms; the holder's own arms are client/Handling's
 		if typeof(b) == "Instance" then
@@ -462,7 +516,12 @@ function Stealth.World(kind, a, b, c, d, e)
 				root.CFrame = CFrame.new(behind.Position.X, root.Position.Y, behind.Position.Z) * groot.CFrame.Rotation
 			end
 			if a == mine then
-				Stealth.HeldGuard = if c then b else nil
+				heldGuard = if c then b else nil
+				holdFilter = if c then cameraFilter(a, b) else nil
+				holdStart = os.clock()
+			end
+			if typeof(a) == "Instance" then
+				if c then Contact.Start(a, b, "Rear") else Contact.Stop(a) end
 			end
 			if c then
 				Anims.Stop(b, "HandsUp", 0.1)
@@ -586,8 +645,11 @@ function Stealth.KeyUp(key)
 	return false
 end
 
-function Stealth.Init(screenGui)
+function Stealth.Init(screenGui, firstPerson)
 	gui = screenGui
+	RunService:BindToRenderStep("HoldCamera", 205, function()
+		if heldGuard and firstPerson() then shoulderView() end
+	end)
 	glyph = buildMeter()
 	buildPrompt()
 	Remotes.Stealth.OnClientEvent:Connect(function(list, noise)
@@ -614,6 +676,7 @@ function Stealth.Init(screenGui)
 
 	local function onCharacter(char)
 		crouched = false
+		heldGuard, holdFilter = nil, nil
 		char:GetAttributeChangedSignal("Crouched"):Connect(function()
 			crouched = char:GetAttribute("Crouched") == true
 		end)

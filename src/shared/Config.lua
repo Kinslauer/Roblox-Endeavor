@@ -29,6 +29,7 @@ Config.Tutorial = {
 	CleanupSeconds = 12,
 	KitWeapon = "Whisper",
 	Kit = { Whisper = 1, Round22 = 21 }, -- three magazines of .22: the guards carry none of it (darts and bolts: crafted, or off the guards)
+	WeaponsCache = { Carbine = 1, Round556 = 30 }, -- optional detour at the ticket booth
 	Locker = { RebarBlade = 1, ScrapVest = 1, Medkit = 2, Round22 = 28, Round22Emp = 8, Scrap = 4 },
 	-- the station is underground: no sky reaches it, whatever the hour picked (client/Air "Station"). Without this a
 	-- daytime hour lit the car through the sky's ambient and every metal surface mirrored a bright sky.

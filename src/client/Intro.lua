@@ -140,8 +140,16 @@ local function weldTo(model, part, offset)
 	return hold, primary
 end
 
-local function setHeldVisible(char, visible)
+local function ridePistol(char)
 	local held = char:FindFirstChild("HeldWeapon")
+	if held and held:GetAttribute("WeaponId") == Config.Tutorial.KitWeapon and held.PrimaryPart and held:GetAttribute("BarrelY") then
+		return held
+	end
+	return nil
+end
+
+local function setHeldVisible(char, visible)
+	local held = ridePistol(char)
 	if held then
 		for _, p in held:GetDescendants() do
 			if p:IsA("BasePart") then
@@ -152,7 +160,7 @@ local function setHeldVisible(char, visible)
 end
 
 local function rackSlide(char)
-	local held = char:FindFirstChild("HeldWeapon")
+	local held = ridePistol(char)
 	if not held then
 		return
 	end
@@ -299,7 +307,7 @@ local function play(car, seatCF, carCF)
 	local kitFolder = ReplicatedStorage:WaitForChild("IntroKit", 8)
 	while kitFolder and os.clock() < deadline do
 		if kitFolder:FindFirstChild("Cloak") and kitFolder:FindFirstChild("Holster") and kitFolder:FindFirstChild("Back")
-			and char:FindFirstChild("HeldWeapon") then
+			and ridePistol(char) then
 			break
 		end
 		task.wait(0.1)
@@ -342,7 +350,7 @@ local function play(car, seatCF, carCF)
 	-- hangs from the hips, where the hand finds it.
 	local holster = kitPiece("Holster")
 	local gunCopy
-	local held, hand, lower = char:FindFirstChild("HeldWeapon"), char:FindFirstChild("RightHand"), char:FindFirstChild("LowerTorso")
+	local held, hand, lower = ridePistol(char), char:FindFirstChild("RightHand"), char:FindFirstChild("LowerTorso")
 	local thigh = char:FindFirstChild("RightUpperLeg")
 	local gunAt -- the pistol's own origin (the grip it is modelled round) in the LowerTorso's frame while holstered
 	if held and hand and lower and thigh then
@@ -401,7 +409,7 @@ local function play(car, seatCF, carCF)
 				table.clear(keep.List)
 				for _, child in char:GetChildren() do
 					local name = child.Name
-					local kind = if name == "HeldWeapon" then "Held"
+					local kind = if name == "HeldWeapon" then (if child == ridePistol(char) then "Held" else "Hidden")
 						elseif name == "StowedWeapon" or name == "KitWorn" or name:match("^Worn_") then "Kit"
 						elseif child == cloak or child == holster or child == back or child == gunCopy then "Prop"
 						else "Body" -- the body itself: always drawn (a first-person view left on from before the ride,

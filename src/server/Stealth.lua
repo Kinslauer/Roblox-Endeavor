@@ -1099,7 +1099,7 @@ function Stealth.Takedown(player, model, forced)
 			spot:SetAttribute("Used", true)
 		end
 	end
-	Remotes.World:FireAllClients("Takedown", kind, char, g.model, spot, seconds)
+	Remotes.World:FireAllClients("Takedown", kind, char, g.model, spot, seconds, forced == true)
 	task.delay(seconds, function()
 		if root.Parent then
 			root.Anchored = false

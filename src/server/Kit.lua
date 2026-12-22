@@ -175,9 +175,7 @@ function Kit.Apply(player, char)
 	local holder = mount and char:FindFirstChild(HOLDER[mount])
 	local stowed = char:FindFirstChild("StowedWeapon")
 	if not holder then
-		if stowed then
-			stowed:Destroy()
-		end
+		HeldWeapons.Clear(char, "StowedWeapon")
 		return
 	end
 	if stowed and stowed:GetAttribute("WeaponId") == second and stowed:GetAttribute("Mount") == mount then
@@ -210,7 +208,7 @@ function Kit.Swap(player)
 	if not (data and char and data.Second and data.Second ~= "") then
 		return false
 	end
-	if not Combat.CanSwap(char) then
+	if char:GetAttribute("Cutscene") or not Combat.CanSwap(char) then
 		return false
 	end
 	local held, carried = data.Equipped, data.Second

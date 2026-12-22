@@ -40,10 +40,15 @@ local SEATS = {
 	M1Garand = Vector3.new(0.0109, 0.1853, 0.9975),
 }
 
+-- Loading a model can yield through another equip or stats update. Only the last request
+-- for each mount may parent its result, even if the older asset finishes loading last.
+local pending = setmetatable({}, { __mode = "k" })
 function HeldWeapons.Clear(char, name)
-	local held = char and char:FindFirstChild(name or "HeldWeapon")
-	if held then
-		held:Destroy()
+	if not char then return end
+	name = name or "HeldWeapon"
+	if pending[char] then pending[char][name] = nil end
+	for _, child in char:GetChildren() do
+		if child.Name == name then child:Destroy() end
 	end
 end
 
@@ -216,6 +221,9 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 	if not ((entry or spec) and hand) then
 		return nil
 	end
+	local request = {}
+	pending[char] = pending[char] or {}
+	pending[char][name] = request
 	local model = spec and HeldWeapons.Assemble(weaponId, attachments)
 	local assembled = model ~= nil
 	if not model then
@@ -318,6 +326,11 @@ function HeldWeapons.Attach(char, weaponId, attachments, opts)
 		model:SetAttribute("GripRadius", radius) -- how thick the handle is: the fingers close round this
 	end
 	grip.Parent = primary
+	if pending[char][name] ~= request or hand.Parent ~= char then
+		model:Destroy()
+		return nil
+	end
+	pending[char][name] = nil
 	model.Parent = char
 	return model
 end

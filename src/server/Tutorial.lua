@@ -10,12 +10,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Remotes = require(Shared.Remotes)
-local Gear = require(script.Parent.Gear)
 local Inventory = require(script.Parent.Inventory)
 local Loot = require(script.Parent.Loot)
 local Net = require(script.Parent.Common.Net)
 local PlayerData = require(script.Parent.Common.PlayerData)
-local Stats = require(script.Parent.Stats)
 local Stealth = require(script.Parent.Stealth)
 local Subway = require(script.Parent.Subway)
 local WorldPhase = require(script.Parent.WorldPhase)
@@ -78,6 +76,14 @@ local function build(player)
 		locker.Anchored = true
 		locker.Parent = level.Model
 		ctx.locker = locker
+	end
+	local cache = Loot.Spawn(level.WeaponsCFrame, T.WeaponsCache, {
+		Label = "Weapons Cache", Action = "Search", Hold = 1, Lifetime = 7200, Size = Vector3.new(4, 3, 3),
+	})
+	if cache then
+		cache.Anchored = true
+		cache.Name = "WeaponsCache"
+		cache.Parent = level.Model
 	end
 	level.Breaker:FindFirstChildOfClass("ProximityPrompt").Triggered:Connect(function(who)
 		if who == player then
@@ -169,28 +175,24 @@ local function watch(ctx)
 	end
 end
 
+-- Run before the first gear update. A checkpoint keeps whatever was found in the station.
+function Tutorial.Prepare(player)
+	local ctx = contexts[player]
+	if not ctx or ctx.finished or ctx.introDone then
+		return false
+	end
+	player.Character:SetAttribute("Cutscene", true)
+	Inventory.TrainKit(player)
+	require(script.Parent.Combat).ResetMags(player)
+	return true
+end
+
 -- Called after every (re)spawn while the station has the player.
 function Tutorial.Start(player)
 	local ctx = contexts[player]
 	local data = PlayerData.Get(player)
 	if not (ctx and data) or ctx.finished then
 		return
-	end
-	local intro = introOf(data)
-	-- The ride always ends with the Whisper in hand: the kit is topped up to T.Kit whenever the train is ridden
-	-- (first time, a replay, a new life in the station before the doors have opened), never beyond it.
-	if not intro.Kit or not ctx.introDone then
-		intro.Kit = true
-		for id, count in pairs(T.Kit) do
-			local short = count - Inventory.Count(player, id)
-			if short > 0 then
-				Inventory.Add(player, id, short, true)
-			end
-		end
-		Gear.EquipWeapon(player, T.KitWeapon)
-		require(script.Parent.Combat).ResetMags(player) -- a full magazine in it
-		Stats.Apply(player)
-		Inventory.Push(player)
 	end
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -200,7 +202,6 @@ function Tutorial.Start(player)
 	end
 	if not ctx.introDone then
 		if char and root then
-			char:SetAttribute("Cutscene", true)
 			root.Anchored = true
 			char:PivotTo(ctx.level.Seat)
 		end
@@ -226,6 +227,10 @@ function Tutorial.Finish(player)
 	if data then
 		introOf(data).Done = true
 		data.TutorialDone = true
+		Inventory.Push(player)
+		if data.TrainStorage then
+			Remotes.Announce:FireClient(player, "Make room in your pack to get the rest of your stored gear back.", "Info")
+		end
 	end
 	Stealth.Leave(player)
 	Remotes.Intro:FireClient(player, "End")

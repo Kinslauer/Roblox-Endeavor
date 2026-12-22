@@ -3,6 +3,13 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Line 9 draw and guard holds (Endeavor v184, 2026-12-22)
+
+- [ ] Equip a carbine, then use F2 → Train intro → Replay. The compact Whisper should come out of the hip holster and stay in hand when the doors open. Check Tab and key 1 for either carbine variant.
+- [ ] In first person, approach the first guard from behind. Hold X and turn while walking. Check that the camera clears the helmet, the forearm follows the collar and neither weapon sticks through the pair.
+- [ ] Press X again. Both bodies should stay visible as the guard drops, then the original view and gun should return. Try a direct tap on another guard and G to throw from a hold.
+- [ ] Search the weapons cache beside the ticket booth. The carbine and 30 rounds should survive a checkpoint restart. At the lift, check that saved gear returns as pack space allows.
+
 ## Endeavor combat animations (2026-12-22)
 - [ ] Stagger a raider with a light hit, then right-click to launch. Press Q near the airborne raider and left-click three times in rhythm. Sky Hook and Air Cross should keep you together, then Breakaway should send the raider away and end the hover.
 - [ ] Repeat and right-click after Sky Hook or Air Cross once the heavy cooldown clears. Starfall should drive the raider straight down. Check the next grounded light starts a fresh chain.

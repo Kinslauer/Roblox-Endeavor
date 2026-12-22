@@ -140,7 +140,9 @@ function Lifecycle.Spawn(player)
 			root.Anchored = false
 		end
 	end)
-	Gear.Recompute(player) -- fresh derived stats (important after a permadeath wipe)
+	if not (arriving and Tutorial.Prepare(player)) then
+		Gear.Recompute(player) -- the train has already validated and recomputed its kit
+	end
 	Stats.Apply(player, true)
 	Stats.Push(player)
 	Inventory.Push(player)

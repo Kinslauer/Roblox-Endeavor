@@ -117,7 +117,7 @@ local function solve(char, arm, rootCF, dt)
 	local G = rootCF:PointToWorldSpace(arm.grip)
 	local aim = arm.aim and rootCF:VectorToWorldSpace(arm.aim).Unit
 	local pole = rootCF:VectorToWorldSpace(arm.pole or POLE[arm.side])
-	local off = gripOffset(char, arm)
+	local off = if arm.bare then Vector3.new(0, -0.22, 0) else gripOffset(char, arm)
 	-- the wrist sits a little off the grip: solve twice, the second time with the hand's own frame
 	local W = G
 	local E, upperCF, lowerCF, handCF
@@ -168,6 +168,7 @@ function ArmIK.Hold(char, side, grip, aim, opts)
 	arm.grip, arm.aim = grip, aim
 	arm.pole = opts and opts.Pole
 	arm.optional = opts and opts.Optional
+	arm.bare = opts and opts.Bare
 	arm.want = (opts and opts.Weight) or 1
 	arm.at = os.clock()
 	return true

@@ -204,7 +204,7 @@ local function choose(char, b)
 	local aim = char:GetAttribute("Aiming") == true
 	local right, left = "Open", "Open"
 	local radius -- a melee handle's own thickness
-	if char:GetAttribute("Carrying") or char:GetAttribute("NeckHold") then
+	if char:GetAttribute("Carrying") or char:GetAttribute("NeckHold") or char:GetAttribute("Takedown") or char:GetAttribute("StealthState") == "Held" then
 		return "Grab", "Grab", false
 	end
 	if def and Weapons.IsGun(def) and held then

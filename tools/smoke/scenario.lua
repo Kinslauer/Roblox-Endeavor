@@ -73,13 +73,49 @@ local lvl = Tutorial_.Level(player)
 local function sawIntro(what) for _, e in M.FireLog do if e[1] == "Intro" and e[3] == what then return true end end return false end
 check("arrival: the ride plays (seated, held, doors shut)", sawIntro("Play") and char():GetAttribute("Cutscene") == true and root().Anchored == true and lvl.Doors[1].CanCollide == true)
 check("arrival: the kit is the silenced pistol", PlayerData_.Get(player).Equipped == "Whisper" and Inventory0.Count(player, "Round22") == 21)
+check("arrival: neither carbine starts in the pack", Inventory0.Count(player, "Carbine") == 0 and Inventory0.Count(player, "CarbineSD") == 0)
 check("arrival: nobody notices a rider", player:GetAttribute("Stealth") == nil)
 -- a ride with the pistol gone and rounds spent (a replay): it is back in hand with three magazines, never more
 do
 	local prof = PlayerData_.Get(player)
 	Inventory0.Remove(player, "Round22", 6); Inventory0.Remove(player, "Whisper", 1); prof.Equipped = "Fists"
+	Inventory0.Add(player, "Carbine", 1, true); Inventory0.Add(player, "CarbineSD", 1, true)
+	prof.Equipped, prof.Second = "Carbine", "CarbineSD"
+	prof.Condition.Carbine, prof.Upgrades.CarbineSD = 73, 2
+	local hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.Size = M.V3.new(0.4, 0.4, 0.4); hand.Parent = char()
+	Tutorial_.Prepare(player)
 	Tutorial_.Start(player); run(0.2)
 	check("arrival: every ride ends armed (pistol back, three magazines, no more)", prof.Equipped == "Whisper" and Inventory0.Count(player, "Whisper") == 1 and Inventory0.Count(player, "Round22") == 21)
+	check("arrival: replay with both carbines clears the grid and swap slot", not prof.Inventory.Carbine and not prof.Inventory.CarbineSD
+		and prof.Second == "PipeClub" and not Inventory0.CountsOf(prof.Grid).Carbine and not Inventory0.CountsOf(prof.Grid).CarbineSD)
+	local gun = char():FindFirstChild("HeldWeapon")
+	check("arrival: draw and rack use the Whisper model", char():GetAttribute("Weapon") == "Whisper" and gun and gun:GetAttribute("WeaponId") == "Whisper" and gun:GetAttribute("BarrelY"))
+	Inventory0.Equip(player, "PipeClub")
+	check("arrival: cannot switch during the draw", not M.mockEnv.__require(SSS.Server.Kit).Swap(player) and prof.Equipped == "Whisper")
+	-- Simulate an old request finishing after another equip ran inside LoadAsset.
+	local models = M.mockEnv.__require(SSS.Server.Common.ModelAssets)
+	local attach = M.mockEnv.__require(SSS.Server.Common.HeldWeapons).Attach
+	local template = models.Template
+	models.Template = function(id)
+		models.Template = template
+		attach(char(), "Whisper", nil, { Grip = "Handgun", Scale = 0.45 })
+		return template(id)
+	end
+	attach(char(), "M4A1")
+	local count = 0
+	for _, child in char():GetChildren() do if child.Name == "HeldWeapon" then count += 1 end end
+	check("arrival: a late carbine load cannot create a second weapon", count == 1 and char().HeldWeapon:GetAttribute("WeaponId") == "Whisper")
+	local grid, inventory, stored = prof.Grid, prof.Inventory, prof.TrainStorage
+	prof.Grid, prof.Inventory, prof.TrainStorage = { Items = {} }, {}, nil
+	local box = Inventory0.Box(prof)
+	local full = box.W * box.H
+	Inventory0.PlaceIn(box, "Manifest", full)
+	prof.Inventory.Manifest = full
+	Inventory0.TrainKit(player)
+	check("arrival: a full pack still fits the pistol and ammunition without losing the displaced stacks",
+		prof.Inventory.Whisper == 1 and prof.Inventory.Round22 == 21 and prof.Inventory.Manifest + prof.TrainStorage.Manifest.Count == full)
+	prof.Grid, prof.Inventory, prof.TrainStorage = grid, inventory, stored
+	Inventory0.TrainKit(player)
 end
 Remotes.Intro:FireServer("Done"); run(0.5)
 check("arrival: the ride ends: free, doors open, the station is live", char():GetAttribute("Cutscene") == nil and root().Anchored == false and lvl.Doors[1].CanCollide == false and player:GetAttribute("Stealth") == true)
@@ -141,10 +177,20 @@ local alerted = run(6, function() return Stealth.StateOf(g2) == "Alert" end)
 check("stealth: lit and in front of him, he makes you (by degrees)", st1 ~= "Alert" and alerted)
 check("takedown: not on an alerted guard", (function() Remotes.Takedown:FireServer(g2); run(0.2); return char():GetAttribute("Takedown") == nil end)())
 -- caught: back to the last checkpoint, he goes back to his post, the downed one stays down
+do
+	local cache = station:FindFirstChild("WeaponsCache")
+	local loot = M.mockEnv.__require(SSS.Server.Loot)
+	root().CFrame = M.CF.new(cache.Position + M.V3.new(3, 0, 0))
+	loot.RevealAll(cache, player)
+	Remotes.ContainerTake:FireServer(cache:GetAttribute("ContainerKey"), 0); run(0.2)
+	check("arrival: a carbine with ammunition can be found at the booth", Inventory0.Count(player, "Carbine") == 1 and Inventory0.Count(player, "Round556") == 30)
+end
 root().CFrame = M.CF.new(O + M.V3.new(40, 3, 30)); run(1)
 char().Humanoid.Health = 0; run(5)
 check("arrival: caught, you restart at the checkpoint with nothing lost", (root().Position - (O + M.V3.new(40, 3, 30))).Magnitude < 6 and PlayerData_.Get(player).Equipped == "Whisper" and not sawIntro("End"))
 check("stealth: the guards go back to their rounds", Stealth.StateOf(g2) == "Patrol" and Stealth.StateOf(g1) == "Down")
+check("arrival: checkpoint keeps the found gun", Inventory0.Count(player, "Carbine") == 1)
+Inventory0.Remove(player, "Carbine", 1); Inventory0.Remove(player, "Round556", 30)
 -- the fuse box: the hall goes dark, he walks over to fix it, and his face is in it
 local hallLamp
 for _, l in lvl.Lamps do if l:GetAttribute("Circuit") == "Hall" then hallLamp = l end end
@@ -385,6 +431,10 @@ check("world opens after tutorial", run(60, function() return workspace_:GetAttr
 -- the rest of the scenario hands out piles of materials; give the pockets room for them (the grid has its own tests)
 local ConfigM = M.mockEnv.__require(RS.Shared.Config)
 ConfigM.Inventory.Pockets[1], ConfigM.Inventory.Pockets[2] = 30, 30
+Inventory0.Push(player)
+check("arrival: stored city gear returns when it fits, once and with its wear and upgrades", prof0.TrainStorage == nil and prof0.Inventory.Carbine == 1
+	and prof0.Inventory.CarbineSD == 1 and prof0.Condition.Carbine == 73 and prof0.Upgrades.CarbineSD == 2)
+Inventory0.Remove(player, "Carbine", 1); Inventory0.Remove(player, "CarbineSD", 1)
 run(8)
 local pos = root().CFrame.Position
 check("player teleported into the arena", math.abs(pos.Y - 6.9) < 3 or pos.Y < 100)

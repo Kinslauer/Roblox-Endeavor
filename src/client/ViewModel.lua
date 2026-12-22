@@ -259,7 +259,9 @@ local function gunOut(char)
 	local held = char:FindFirstChild("HeldWeapon")
 	if not (held and held:IsA("Model")) then return nil end
 	-- the weapon's id is the character's "Weapon"; the model's WeaponId is the gun model's (the Carbine is an "M4A1")
-	local def = Weapons.Defs[char:GetAttribute("Weapon") or ""] or Weapons.Defs[held:GetAttribute("WeaponId") or ""]
+	local id = char:GetAttribute("Weapon")
+	if not id or held:GetAttribute("WeaponId") ~= Weapons.Held(id) then return nil end
+	local def = Weapons.Defs[id]
 	if def and Weapons.IsGun(def) then return held, def end
 	return nil
 end
@@ -314,6 +316,7 @@ function ViewModel.Step(dt)
 		and root ~= nil
 		and hum.Health > 0
 		and held ~= nil
+		and not (char:GetAttribute("NeckHold") or char:GetAttribute("Carrying"))
 		and not (char:GetAttribute("Cutscene") or char:GetAttribute("Takedown") or char:GetAttribute("Hidden") or char:GetAttribute("Knocked"))
 	if not want then
 		if active then

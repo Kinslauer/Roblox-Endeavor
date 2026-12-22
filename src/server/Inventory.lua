@@ -263,6 +263,83 @@ local function ensureGrid(player, profile)
 	end
 end
 
+-- A replay can start with a full city pack. Keep stored gear on this life's profile across
+-- disconnects. Change the grid and both weapon slots together before anyone draws a model.
+function Inventory.TrainKit(player)
+	local profile = PlayerData.Get(player)
+	ensureGrid(player, profile)
+	recount(profile)
+	local kit = Config.Tutorial
+	local box = Inventory.Box(profile)
+	local function store(index)
+		local item = table.remove(box.Items, index)
+		local id = item.Id
+		profile.TrainStorage = profile.TrainStorage or {}
+		local saved = profile.TrainStorage[id] or { Count = 0, Condition = profile.Condition[id], Upgrade = profile.Upgrades[id] }
+		saved.Count += item.Count
+		profile.TrainStorage[id] = saved
+		profile.Inventory[id] -= item.Count
+		if profile.Inventory[id] == 0 then
+			profile.Inventory[id], profile.Condition[id], profile.Upgrades[id] = nil, nil, nil
+		end
+	end
+	for i = #box.Items, 1, -1 do
+		local id = box.Items[i].Id
+		if id == "Carbine" or id == "CarbineSD" then
+			store(i)
+		end
+	end
+	local worn = {}
+	for _, slots in { profile.Armor, profile.Cyber } do
+		for _, id in slots do
+			worn[id] = true
+		end
+	end
+	for id, count in kit.Kit do
+		local left = count - (profile.Inventory[id] or 0)
+		while left > 0 do
+			left = placeIn(box, id, left)
+			profile.Inventory[id] = count - left
+			if left == 0 then break end
+			-- Prefer loose stacks. Even a pack filled with worn gear needs to
+			-- leave room for the draw. Gear.Validate frees any displaced slot.
+			local index, fallback
+			for i, item in box.Items do
+				if not kit.Kit[item.Id] then
+					fallback = i
+					if not worn[item.Id] then index = i end
+				elseif item.Id ~= id and profile.Inventory[item.Id] - item.Count >= kit.Kit[item.Id] then
+					fallback = fallback or i
+				end
+			end
+			index = index or fallback
+			if not index then break end
+			store(index)
+		end
+	end
+	recount(profile)
+	profile.Equipped = kit.KitWeapon
+	profile.Second = if profile.Inventory.PipeClub then "PipeClub" else nil
+	profile.Intro.Kit = true
+	Gear.Validate(player)
+end
+
+-- Retry on pack changes if station loot took up the space the stored items used to occupy.
+local function returnStored(profile)
+	local box = Inventory.Box(profile)
+	for id, saved in profile.TrainStorage do
+		local left = placeIn(box, id, saved.Count)
+		if left < saved.Count then
+			if saved.Condition then profile.Condition[id] = math.min(saved.Condition, profile.Condition[id] or 100) end
+			if saved.Upgrade then profile.Upgrades[id] = math.max(saved.Upgrade, profile.Upgrades[id] or 0) end
+			saved.Count = left
+			if left == 0 then profile.TrainStorage[id] = nil end
+		end
+	end
+	if not next(profile.TrainStorage) then profile.TrainStorage = nil end
+	recount(profile)
+end
+
 -- ===== public API (same names as before, now capacity-aware) =====
 
 function Inventory.Snapshot(profile)
@@ -274,6 +351,9 @@ function Inventory.Push(player)
 	local profile = PlayerData.Get(player)
 	if profile then
 		ensureGrid(player, profile)
+		if profile.TrainStorage and profile.Intro.Done then
+			returnStored(profile)
+		end
 		Remotes.InventoryChanged:FireClient(player, profile.Inventory, profile.Equipped, profile.Armor, profile.Cyber, Inventory.Snapshot(profile))
 	end
 end
@@ -352,6 +432,7 @@ end
 
 -- Drops a stack (or part of one) at the player's feet.
 function Inventory.Drop(player, index, count)
+	if player.Character and player.Character:GetAttribute("Cutscene") then return end
 	local profile = PlayerData.Get(player)
 	local item = profile and profile.Grid.Items[index]
 	if not item or not Inventory.Overflow then
@@ -533,6 +614,7 @@ function Inventory.Use(player, itemId, direction)
 end
 
 function Inventory.Equip(player, itemId)
+	if player.Character and player.Character:GetAttribute("Cutscene") then return end
 	local def = type(itemId) == "string" and Items.Defs[itemId]
 	if def and def.Type == "Weapon" then
 		Gear.EquipWeapon(player, itemId)

@@ -266,6 +266,7 @@ function Subway.Build(origin)
 	end
 	local booth = box("Booth", 76, 86, 0, 10, 2, 12, Enum.Material.Metal, Color3.fromRGB(46, 52, 60))
 	sign(booth, Enum.NormalId.Back, "TICKETS", Color3.fromRGB(120, 130, 140))
+	level.WeaponsCFrame = CFrame.new(at(88.5, 1.5, 6))
 	for _, p in { { 58, 15 }, { 58, 45 }, { 90, 15 }, { 90, 45 } } do
 		box("Pillar", p[1] - 1.5, p[1] + 1.5, 0, 14, p[2] - 1.5, p[2] + 1.5, Enum.Material.Concrete, CONCRETE)
 	end

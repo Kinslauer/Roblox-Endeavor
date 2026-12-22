@@ -1388,8 +1388,8 @@ task.spawn(function()
 	end
 end)
 
-Remotes.World.OnClientEvent:Connect(function(kind, a, b, c, d, e)
-	if Stealth.World(kind, a, b, c, d, e) then
+Remotes.World.OnClientEvent:Connect(function(kind, a, b, c, d, e, f)
+	if Stealth.World(kind, a, b, c, d, e, f) then
 		return
 	end
 	if kind == "Blood" then
@@ -1632,11 +1632,12 @@ end
 -- writes these values every frame.
 do
 local fpParts = { Char = nil, List = {}, At = 0 }
-local function fpShown(char, p, viewGun)
+local function fpShown(char, p, viewGun, external)
 	local inHeld, inSkin = false, false
 	local a = p.Parent
 	while a and a ~= char do
 		if a.Name == "HeldWeapon" then
+			if a:GetAttribute("WeaponId") ~= Weapons.Held(char:GetAttribute("Weapon")) then return false end
 			inHeld = true
 		elseif a:IsA("Model") and (a.Name == "Skin" or a:GetAttribute("Kind") ~= nil) then
 			inSkin = true
@@ -1644,8 +1645,9 @@ local function fpShown(char, p, viewGun)
 		a = a.Parent
 	end
 	if inHeld then
-		return not viewGun and not Handling.GunFeel.Hides(char, p)
+		return not external and not char:GetAttribute("Carrying") and not viewGun and not Handling.GunFeel.Hides(char, p)
 	end
+	if external then return not p:GetAttribute("JointedHands") end
 	if viewGun or p:GetAttribute("JointedHands") then
 		return false
 	end
@@ -1665,6 +1667,7 @@ RunService:BindToRenderStep("EndeavorFirstPerson", 201 --[[ just after the camer
 		return
 	end
 	local viewGun = Handling.ViewModel.Active()
+	local external = char:GetAttribute("NeckHold") or char:GetAttribute("Takedown")
 	local hum, root = char:FindFirstChildOfClass("Humanoid"), char:FindFirstChild("HumanoidRootPart")
 	if hum and root and not char:GetAttribute("Cutscene") then
 		local want = FP.Eye
@@ -1686,7 +1689,7 @@ RunService:BindToRenderStep("EndeavorFirstPerson", 201 --[[ just after the camer
 	end
 	for _, p in fpParts.List do
 		if p.Parent then
-			p.LocalTransparencyModifier = if fpShown(char, p, viewGun) then 0 else 1
+			p.LocalTransparencyModifier = if fpShown(char, p, viewGun, external) then 0 else 1
 		end
 	end
 end)
@@ -1731,7 +1734,7 @@ do
 	end)
 end
 
-Stealth.Init(gui)
+Stealth.Init(gui, function() return helmetcam end)
 Intro.Init({ Hud = gui, SetFirstPerson = setHelmetcam })
 Handling.Init({ SetFirstPerson = setHelmetcam, FirstPerson = function() return helmetcam end })
 

@@ -739,7 +739,7 @@ do
 			hand = M.newInstance("Part"); hand.Name = "RightHand"; hand.Size = M.V3.new(0.4, 0.4, 0.4); hand.Parent = char
 		end
 		hand.CFrame = root.CFrame * M.CF.new(0.8, 0.6, -0.6)
-		held:SetAttribute("WeaponId", "CarbineSD")
+		held:SetAttribute("WeaponId", "M4A1")
 		char:SetAttribute("Weapon", "CarbineSD")
 		local function piece(name, size, at)
 			local p = M.newInstance("Part"); p.Name = name; p.Size = size; p.Transparency = 0; p.CFrame = hand.CFrame * M.CF.new(at); p.Parent = held
@@ -767,6 +767,35 @@ do
 			and rel.X > 0 and rel.X < 1.2 and rel.Y < 0 and rel.Y > -1.2)
 		local state = VM.State()
 		check("view gun: both sleeves and the sight's red dot are built", state and state.Sleeves == 2 and state.Dot ~= nil)
+		char:SetAttribute("Weapon", "Whisper")
+		wait(0.1)
+		check("view gun: a late rifle model cannot stand in for the Whisper", not VM.Active())
+		char:SetAttribute("Weapon", "CarbineSD")
+		wait(0.2)
+		local stealth = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Stealth)
+		local guard = M.newInstance("Model"); guard.Name = "G"; guard.Parent = workspace_
+		local gr = M.newInstance("Part"); gr.Name = "HumanoidRootPart"; gr.CFrame = root.CFrame * M.CF.new(0, 0, -0.95); gr.Parent = guard
+		local chest = M.newInstance("Part"); chest.Name = "UpperTorso"; chest.Size = M.V3.new(2, 1.6, 1)
+		chest.CFrame = gr.CFrame * M.CF.new(0, 0.65, 0); chest.Parent = guard
+		local cam = workspace_.CurrentCamera
+		local previous = cam.CameraType
+		char:SetAttribute("NeckHold", true)
+		stealth.World("Hold", char, guard, true)
+		wait(0.45)
+		check("hold: a clear shoulder view and both arms on the guard", not VM.Active() and receiver.LocalTransparencyModifier == 1
+			and (cam.CFrame.Position - gr.Position).Magnitude > 2 and ArmIK.Active(char, "Left") and ArmIK.Active(char, "Right"))
+		char:SetAttribute("NeckHold", nil)
+		stealth.World("Hold", char, guard, false)
+		char:SetAttribute("Takedown", "Rear")
+		stealth.World("Takedown", "Rear", char, guard, nil, 1.7, true)
+		wait(0.25)
+		check("hold: finish starts in contact with both bodies visible", cam.CameraType == "CameraType.Scriptable" and plate.LocalTransparencyModifier == 0
+			and Anims.Track(char, "Takedown_Rear").TimePosition == 0.24 and receiver.LocalTransparencyModifier == 1)
+		wait(1.5)
+		char:SetAttribute("Takedown", nil)
+		wait(0.4)
+		check("hold: release returns the camera, arms and gun", cam.CameraType == previous and VM.Active() and not ArmIK.Active(char, "Left") and not ArmIK.Active(char, "Right"))
+		guard:Destroy()
 		UIS.InputChanged:Fire({ UserInputType = "UserInputType.MouseWheel", Position = M.V3.new(0, 0, -1) }, false)
 		wait(0.6)
 		check("view gun: the wheel out leaves first person", not VM.Active() and #M.errors == 0)

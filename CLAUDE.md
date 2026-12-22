@@ -1331,6 +1331,16 @@ Client tab screenshot, because Andy cannot read logs another way.
   `Guns.Loudness(w)` (Ammo `Suppressed` .55 on .45ACP). Tests: "2011:", "45:" in scenario.lua, "sidearm:" in war.lua.
   On this Windows machine put the scratch python3/luau/lint folders on PATH before the tests: exit 49 = python3 missing.
 ## State (2026-11-13)
+- Endeavor v184 + Front v63 (2026-12-22): Andy: "the unholster displays a carbine instead of the handgun, there shouldnt
+  be a carbine in your inventory for the train mission at all. you can find one", "refine that grab and takedown
+  animation". `Tutorial.Prepare` (Lifecycle.Spawn, before the first gear update) -> `Inventory.TrainKit`: carbines and
+  whatever blocks the kit go to `profile.TrainStorage` (returned by Inventory.Push once Intro.Done, as space allows), the
+  Whisper is equipped; no equip, swap or drop while `Cutscene`. "WeaponsCache" (Config.Tutorial.WeaponsCache) beside the
+  ticket booth. HeldWeapons.Attach keeps only the last request per mount (a late load made a second weapon).
+  `src/client/GuardContact.lua` fits both bodies' arms to the guard's collar through ArmIK (opts.Bare = no weapon
+  grip) and hides weapons during a hold or takedown; the hold uses a shoulder camera, also from first person. Real servers:
+  start 8.7s / 5.7s, 0 warnings; Whisper alone in the hand with a Carbine loading. Unseen in game: the grab in motion.
+  Awaits Andy: docs/TESTING.md "Line 9 draw and guard holds".
 - Endeavor v182 (2026-12-22) adds four Enemy Step tracks. Q near a launched NPC,
   then light for Sky Hook, Air Cross and Breakaway, or heavy for Starfall.
   Only confirmed hits on the stepped target refresh the hover. All five smoke
