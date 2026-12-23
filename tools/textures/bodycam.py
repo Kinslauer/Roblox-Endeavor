@@ -28,6 +28,32 @@ def vignette(n=512):
 	img[..., 3] = (a * 255).astype(np.uint8)
 	return Image.fromarray(img, "RGBA").filter(ImageFilter.GaussianBlur(2))
 
+def glare(n=512, seed=11):
+	# glare round a bright light seen by an eye: a soft core, a wide veil, and faint fine rays (the lashes and the
+	# eye's own lens), white with a warm edge; drawn additive-looking on black-free alpha
+	rng = np.random.default_rng(seed)
+	y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+	dx, dy = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+	r = np.hypot(dx, dy)
+	ang = np.arctan2(dy, dx)
+	core = np.exp(-(r / 0.06) ** 2)
+	veil = np.exp(-(r / 0.42) ** 2) * 0.35 + np.exp(-r / 0.25) * 0.25
+	rays = np.zeros_like(r)
+	for _ in range(90):
+		a0 = rng.uniform(-np.pi, np.pi)
+		w = rng.uniform(0.004, 0.012)
+		d = np.angle(np.exp(1j * (ang - a0)))
+		rays += np.exp(-(d / w) ** 2) * rng.uniform(0.3, 1.0)
+	rays = rays / rays.max() * np.exp(-r / 0.32) * 0.18
+	a = np.clip(core + veil + rays, 0, 1) * np.clip((1 - r) / 0.25, 0, 1)
+	img = np.zeros((n, n, 4), np.uint8)
+	warm = np.clip(r / 0.6, 0, 1)
+	img[..., 0] = 255
+	img[..., 1] = (250 - 22 * warm).astype(np.uint8)
+	img[..., 2] = (240 - 60 * warm).astype(np.uint8)
+	img[..., 3] = (a * 255).astype(np.uint8)
+	return Image.fromarray(img, "RGBA").filter(ImageFilter.GaussianBlur(1))
+
 def upload(name, path):
 	key = os.environ["ROBLOX_API_KEY"]
 	def req(method, url, body=None, ctype=None):
@@ -54,8 +80,11 @@ def upload(name, path):
 	return "FAILED timeout"
 
 if __name__ == "__main__":
-	files = {"BodycamGrain": grain(), "BodycamVignette": vignette()}
+	files = {"BodycamGrain": grain(), "BodycamVignette": vignette(), "BodycamGlare": glare()}
+	only = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")]
 	for name, img in files.items():
+		if only and name not in only:
+			continue
 		path = os.path.join(OUT, name + ".png")
 		img.save(path)
 		print(name, upload(name, path) if "--upload" in sys.argv else path)

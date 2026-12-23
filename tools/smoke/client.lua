@@ -1092,9 +1092,32 @@ do
 	BC.Unsway()
 	check("bodycam: the sway comes off before the camera, so it never adds up", (camera.CFrame.Position - before.Position).Magnitude < 1e-4 and camera.CFrame.LookVector:Dot(before.LookVector) > 0.99999)
 	check("bodycam: the eyes' share rides on the base exposure", math.abs(Lighting.ExposureCompensation - (0.2 + BC.Elements().Exposure)) < 1e-4)
+	-- the eye (owner, 2026-12-23: the backyard film's fidelity; blinks, head, glare, far background)
+	check("eye: a blink closes fast, stays shut a moment, opens slower", BC.Lids(0.02) > 0 and BC.Lids(0.02) < 1 and BC.Lids(0.07) == 1 and BC.Lids(0.12) > 0 and BC.Lids(1) == 0)
+	local rollL, _ = BC.Head(300, 300)
+	local rollR, _ = BC.Head(-300, -300)
+	local rollHuge, _ = BC.Head(5000, 5000)
+	check("eye: the head rolls into a turn, both ways, and never far", rollL > 0 and rollR < 0 and rollHuge <= 2.2 + 1e-6)
+	local _, steady = BC.Head(200, 200)
+	local _, carry = BC.Head(0, 200)
+	check("eye: a fast look that stops carries on a little, a steady turn does not", math.abs(steady) < 1e-6 and carry > 0 and carry <= 1.4 + 1e-6)
+	local sunUp = M.V3.new(0, 0.5, -0.866)
+	check("eye: the sun glares when looked at, not when behind or blocked or set",
+		BC.SunGlare(M.V3.new(0, 0.5, -0.866), sunUp, true) > 0.9 and BC.SunGlare(M.V3.new(0, 0, 1), sunUp, true) == 0
+		and BC.SunGlare(M.V3.new(0, 0.5, -0.866), sunUp, false) == 0 and BC.SunGlare(M.V3.new(0, -0.5, -0.866), M.V3.new(0, -0.5, -0.866), true) == 0)
+	local ee = BC.Elements()
+	check("eye: the far background goes soft in first person", ee.Depth ~= nil and ee.Depth.Enabled == true and ee.Depth.NearIntensity == 0 and ee.Depth.FocusDistance + ee.Depth.InFocusRadius >= 150)
+	check("eye: lids and glare sprites are built", ee.Lids.Top ~= nil and ee.Lids.Bottom ~= nil and #ee.Glares >= 2)
+	M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Vitals).Fight(-1e6) -- no fight lately
+	BC.Step(1 / 60, 300)
+	local shut = ee.Lids.Top.Visible == true and ee.Lids.Bottom.Visible == true
+	BC.Step(1 / 60, 300.5)
+	check("eye: a blink comes, and is gone half a second later", shut and ee.Lids.Top.Visible == false)
+	local depthPart = ee.Depth
 	UIS.InputBegan:Fire({ KeyCode = "KeyCode.P", UserInputType = "UserInputType.Keyboard" }, false)
 	wait(0.1)
 	BC.Step(1 / 60, 102)
+	check("eye: back in third person the far background is sharp again", depthPart.Enabled == false or depthPart.FarIntensity ~= 0.18)
 	check("bodycam: back in third person the base exposure is put back", math.abs(Lighting.ExposureCompensation - 0.2) < 1e-4 and BC.Elements().Gui.Enabled == false)
 	root.AssemblyLinearVelocity = M.V3.new(0, 0, 0)
 	check("bodycam: no errors", #M.errors == 0)

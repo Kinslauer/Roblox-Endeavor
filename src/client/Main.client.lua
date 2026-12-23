@@ -1767,7 +1767,7 @@ Stealth.Init(gui, function() return helmetcam end)
 Intro.Init({ Hud = gui, SetFirstPerson = setHelmetcam })
 Handling.Init({ SetFirstPerson = setHelmetcam, FirstPerson = function() return helmetcam end })
 -- the first-person camera's image: grain, dark edges, sway, eyes that adapt, the corner line (shared/BodyCam.lua)
-require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BodyCam")).Start({ Label = "STACK", Active = function() return helmetcam end, Aiming = Handling.Aiming })
+require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BodyCam")).Start({ Label = "STACK", Active = function() return helmetcam end, Aiming = Handling.Aiming, Busy = function() return Vitals.InFight(os.clock(), 4) end })
 
 -- ===== Neural Net uplink (tapping into the Front) =====
 local uplinkFrame = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 20 })

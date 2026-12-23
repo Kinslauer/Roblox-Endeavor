@@ -661,7 +661,7 @@ Assets.Surfaces = {
 	Flesh = { Id = 82690410050469, Tile = 2, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(168, 153, 145), Base = 0.485 }, -- the clone body (tinted)
 }
 -- The first-person camera's image (shared/BodyCam.lua; tools/textures/bodycam.py): tiled grain and the lens's dark edges
-Assets.BodyCam = { Grain = 94676677624728, Vignette = 92891686091655 }
+Assets.BodyCam = { Grain = 94676677624728, Vignette = 92891686091655, Glare = 129784199598033 }
 Assets.SurfaceFor = nil -- function(name) -> SurfaceAppearance template; set by common/SurfaceLibrary on the server
 
 -- Colours a part that wears a library texture. `color` is the look wanted; a neutral texture (Surfaces[name].Base)

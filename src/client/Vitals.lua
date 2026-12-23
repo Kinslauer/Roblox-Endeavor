@@ -107,6 +107,7 @@ end
 
 -- Something hit me, I hit something, I guarded: the skill slots come up.
 function Vitals.Fight(now) lastFight = now or os.clock() end
+function Vitals.InFight(now, seconds) return (now or os.clock()) - lastFight < (seconds or 4) end
 
 function Vitals.Gem(frame) gem = frame end
 

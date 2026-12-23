@@ -1217,6 +1217,22 @@ Config.BodyCam = {
 	-- change that follows slowly into the dark (Dark seconds) and quickly into light (Bright seconds)
 	Exposure = { Ref = 0.6, Gain = 0.35, Min = -0.5, Max = 0.25, Dark = 3.5, Bright = 0.8, Every = 0.25, Radius = 40, Rays = 300 },
 	Stamp = { Size = 13, Transparency = 0.45, Color = Color3.fromRGB(214, 220, 214) }, -- the corner line
+	-- The eye (owner, 2026-12-23, after the backyard first-person film: "this kind of fidelity"; picks: the eye first,
+	-- rare quick blinks, only the far background soft). Head: the view rolls into a turn (Lean degrees per degree a
+	-- second, at most MaxLean) and, after a fast look stops, carries on a little and settles back (a spring on the
+	-- turn rate: Frequency, Damping; Gain degrees per degree a second, at most Max).
+	Head = { Lean = 0.006, MaxLean = 2.2, Frequency = 2.4, Damping = 0.42, Gain = 0.006, Max = 1.4 },
+	-- Blinks: every Min..Max seconds, never while aiming or within Busy seconds of a fight or a wound; lids close from
+	-- above (to Cover of the screen) and below (Bottom) with a soft edge (Soft), dark red in bright light, black in the dark
+	Blink = { Min = 5, Max = 11, Close = 0.055, Hold = 0.03, Open = 0.11, Cover = 0.7, Bottom = 0.56, Soft = 0.12, Busy = 4,
+		Lit = Color3.fromRGB(46, 14, 11), Dark = Color3.fromRGB(4, 2, 2) },
+	-- Glare: the sun seen with nothing in the way (Sun = most opacity, Size = viewport heights; Cone = how far off the
+	-- view's middle it still spills, as a dot product), and lamps on screen within Range (at most Lamps sprites); the
+	-- sun near the middle also lifts and flattens the whole image a little (Veil)
+	Glare = { Sun = 0.6, Size = 1.25, Cone = 0.55, Lamp = 0.4, LampSize = 0.2, Lamps = 4, Range = 36, MinBrightness = 0.8,
+		Veil = { Brightness = 0.05, Contrast = -0.08 } },
+	-- only the far background goes soft (Andy's pick): sharp out to FocusDistance + InFocusRadius studs
+	Depth = { FarIntensity = 0.18, FocusDistance = 110, InFocusRadius = 100 },
 }
 
 -- Jointed fingers on every body (client/Hands.lua; the finger rules are Config.WarMovement.Fingers)

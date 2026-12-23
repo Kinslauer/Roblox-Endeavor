@@ -354,6 +354,7 @@ do
 	local e = BC.Elements()
 	check("bodycam: the Front is always first person, so the image is on", e.Gui ~= nil and e.Gui.Enabled == true and e.Active == true)
 	check("bodycam: the Front's corner line says LINK", BC.StampText(0):match("^> LINK ") ~= nil)
+	check("eye: the Front has lids, glare and a soft far background", e.Lids.Top ~= nil and #e.Glares >= 2 and e.Depth ~= nil and e.Depth.Enabled == true)
 	local Imp = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Impacts)
 	check("impacts: a Front round with nothing under it is left to the old puff", Imp.At(M.V3.new(0, -50, 0), M.V3.new(0, 1, 0)) == nil and Imp.At(nil) == nil)
 end

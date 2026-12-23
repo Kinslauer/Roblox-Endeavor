@@ -1355,7 +1355,16 @@ Client tab screenshot, because Andy cannot read logs another way.
   left on adds up. Eyes: `Light(position)` = open sky by rays + the hour + lamps within Exposure.Radius, `TargetFor`
   -> an exposure change followed slowly into the dark, quickly into light; it rides on the base exposure (a write by
   anyone else becomes the new base) and Lighting attribute `BodyCamExposure` holds its share (LowLight saves the base
-  without it). Endeavor: Active = helmetcam; Front: always. `src/client/Impacts.lua` moved to `src/shared/Impacts.lua`
+  without it).
+  The eye (owner, 2026-12-23, of github.com/RezAIT00/agent-demos prompts/backyard-pov, a first-person film path traced
+  in Blender: "this kind of fidelity"; Claude explained a live game cannot match that; picks: "Its methods, live in
+  game" and "both actually" (a pre-rendered cutscene test after), the eye first, rare quick blinks, only the far
+  background soft). BodyCam also: `Head(rate, lag)` (roll into a turn, a spring on the clean camera's yaw rate carries a
+  fast look on and settles; added to the sway, so Unsway takes it off), blinks (`Lids(t)`, Frames LidTop/LidBottom with
+  soft UIGradient edges; not while aiming, LMB held, Blink.Busy after a health drop, or opts.Busy: Endeavor passes
+  `Vitals.InFight`), glare (`SunGlare`, Assets.BodyCam.Glare sprites on the sun with a clear ray and on up to
+  Glare.Lamps lamps found by Light()'s scan, the grade's Brightness/Contrast veil), far background (Config.BodyCam.Depth;
+  borrows Lighting's DepthOfFieldEffect, e.g. CityDepth, and puts it back). Tests: "eye:" in client.lua, warclient.lua. Endeavor: Active = helmetcam; Front: always. `src/client/Impacts.lua` moved to `src/shared/Impacts.lua`
   (`Start(air)`; the Front's "Impact" event lands through `Impacts.At(position, normal)`, the old puff only when no
   part is found or a body was hit). Roblox has no lens warp, so there is no fisheye. Tests: "bodycam:" in client.lua
   and warclient.lua. Unseen in game: all of it.

@@ -1876,3 +1876,15 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 - [ ] Front: the same grain, edges and sway always; the corner line reads "> LINK . REC . hh:mm:ss".
 - [ ] Front: shoot a wall, a truck, wood, glass and the ground: each throws its own dust, sparks, splinters or glitter
       and leaves a small hole, like Endeavor's.
+
+## Endeavor and Front: the eye in first person (2026-12-23, Endeavor v__E__, Front v__F__)
+- [ ] First person (Endeavor P, or the Front): every 5 to 11 seconds the view blinks, very quickly, with soft lids
+      from above and below (dark red outside in daylight, black in the dark). No blink while aiming, holding the left
+      mouse button, or for a few seconds after a fight or a wound.
+- [ ] Turn quickly left and right: the view tilts a little into the turn. Flick and stop: the view carries on a hair
+      and settles back. Aiming makes both smaller. Shots still go where the reticle is.
+- [ ] Look toward the sun with open sky between: a soft glow with faint rays sits on it, and the whole picture goes a
+      little lighter and flatter. A building in the way takes it off.
+- [ ] Look at a bright lamp close by (station or lift street): a small soft glow on it, gone when a wall hides it.
+- [ ] Far away things (past about 200 studs) are slightly soft; anything at fighting range is sharp. Endeavor third
+      person: the city's own soft distance as before.
