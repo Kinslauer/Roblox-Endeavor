@@ -238,6 +238,7 @@ local function carLights(car, on)
 end
 
 -- ===== the ride =====
+local recover, ride
 local function finish(char, standCF, fast)
 	local cam = workspace.CurrentCamera
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -755,6 +756,39 @@ function Intro.GuardCamera()
 	end
 end
 
+-- The ride must always hand the screen back. If building it fails, or it never reaches its end, drop to the
+-- standing player: the token change makes a running ride clean itself up on its next frame.
+function recover(why)
+	warn("[Intro] the ride was cut short:", why)
+	token += 1
+	pcall(function()
+		RunService:UnbindFromRenderStep("IntroKeep")
+	end)
+	local ok = pcall(finish, player.Character, nil, true)
+	if not ok then
+		active = false
+		cover.BackgroundTransparency = 1
+		if hud then
+			hud.Enabled = true
+		end
+		Remotes.Intro:FireServer("Done")
+	end
+end
+
+function ride(car, seatCF, carCF)
+	local ok, err = pcall(play, car, seatCF, carCF)
+	if not ok then
+		recover(err)
+		return
+	end
+	local mine = token
+	task.delay(T.End + 12, function()
+		if active and mine == token then
+			recover("it did not end")
+		end
+	end)
+end
+
 function Intro.Init(opts)
 	hud, setFirstPerson = opts.Hud, opts.SetFirstPerson
 	buildScreen()
@@ -775,7 +809,12 @@ function Intro.Init(opts)
 	Remotes.Intro.OnClientEvent:Connect(function(what, car, seatCF, carCF)
 		if what == "Play" then
 			started = true
-			task.spawn(play, car, seatCF, carCF)
+			task.spawn(ride, car, seatCF, carCF)
+		elseif what == "Timeout" then
+			-- the server gave the ride up and freed the body: never leave the screen dark over it
+			if active then
+				recover("the server ended the ride")
+			end
 		elseif what == "Resume" then
 			started = true
 			cover.BackgroundTransparency = 0

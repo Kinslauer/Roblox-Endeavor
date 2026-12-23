@@ -207,7 +207,12 @@ function Tutorial.Start(player)
 		end
 		Subway.SetDoors(ctx.level, false)
 		Remotes.Intro:FireClient(player, "Play", ctx.level.Car, ctx.level.Seat, ctx.level.CarCFrame)
-		task.delay(T.IntroTimeout, endIntro, ctx)
+		task.delay(T.IntroTimeout, function()
+			if ctx.alive and not ctx.introDone then
+				endIntro(ctx)
+				Remotes.Intro:FireClient(player, "Timeout") -- its screen may still be on the ride
+			end
+		end)
 	else
 		-- back at the last checkpoint: whoever is still standing has gone back to their round
 		Stealth.Reset(ctx.level.Model)
@@ -235,7 +240,13 @@ function Tutorial.Finish(player)
 	Stealth.Leave(player)
 	Remotes.Intro:FireClient(player, "End")
 	local level = ctx.level
-	task.delay(T.CleanupSeconds, function()
+	task.spawn(function()
+		-- the station stands until its rider is out of it: the city may not be open yet (WorldPhase.Emerge moves them)
+		local waited = 0
+		while player.Parent and not WorldPhase.IsOpen() and waited < 660 do
+			waited += task.wait(1)
+		end
+		task.wait(T.CleanupSeconds)
 		level.Model:Destroy()
 		if contexts[player] == ctx then
 			contexts[player] = nil

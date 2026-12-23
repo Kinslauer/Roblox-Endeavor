@@ -1091,6 +1091,16 @@ function Soldiers.FatigueTick(dt)
 end
 
 function Soldiers.Init()
+	-- a teleport home that Roblox accepted and then dropped: the conduit is still here with no body
+	game:GetService("TeleportService").TeleportInitFailed:Connect(function(player, result)
+		if not unlinking[player] then
+			return
+		end
+		warn("[Soldiers] unlink teleport did not start:", tostring(result))
+		unlinking[player] = nil
+		Remotes.Soldier:FireClient(player, "UnlinkFailed")
+		Soldiers.Spawn(player)
+	end)
 	-- the locker terminal at each base opens the recruit app (M does too, anywhere)
 	for _, locker in Battlefield.Lockers do
 		local target = if locker:IsA("Model") then locker.PrimaryPart else locker

@@ -388,6 +388,8 @@ function methods.GetService(self, name)
 		function s.GetPlayers() local out = {} for _, c in s._children do if c.ClassName == "Player" then table.insert(out, c) end end return out end
 		function s.GetPlayerFromCharacter(_, char) for _, p in s:GetPlayers() do if p.Character == char then return p end end return nil end
 		function s.GetPlayerByUserId(_, id) for _, p in s:GetPlayers() do if p.UserId == id then return p end end return nil end
+	elseif name == "TeleportService" and not s._init then
+		s._init = true; rawset(s, "TeleportInitFailed", Signal.new())
 	elseif name == "CollectionService" and not s._init then
 		s._init = true; local tags = {}
 		function s.AddTag(_, inst, tag) tags[tag] = tags[tag] or {}; table.insert(tags[tag], inst) end

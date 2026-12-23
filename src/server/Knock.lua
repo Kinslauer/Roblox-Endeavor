@@ -44,6 +44,9 @@ function Knock.Try(victim, attacker)
 	if not (player and hum and hum.Health > 0) or victim:GetAttribute("Knocked") then
 		return false
 	end
+	if player:GetAttribute("Stealth") then
+		return false -- alone in a stealth level (the station, the lift street) nobody can pick you up: the reboot is quicker
+	end
 	local t = os.clock()
 	if lastKnock[player] and t - lastKnock[player] < KN.Again then
 		return false

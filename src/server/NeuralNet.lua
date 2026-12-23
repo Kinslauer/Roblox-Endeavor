@@ -21,6 +21,7 @@ local WorldPhase = require(script.Parent.WorldPhase)
 local W = Config.War
 local NeuralNet = {}
 local uplinking = {}
+local pendingTeleport = setmetatable({}, { __mode = "k" })
 local terminals = {} -- [label] = where a conduit stands when the link drops them back here
 local lastTerminal = {} -- player -> label of the terminal they last used
 
@@ -90,8 +91,21 @@ local function uplink(player)
 			warn("[NeuralNet] teleport failed:", err)
 			Remotes.Uplink:FireClient(player, "Failed")
 			Combat.Stun(char, 0.1)
+		else
+			pendingTeleport[player] = true -- TeleportInitFailed (Init) clears the screen if Roblox gives up later
 		end
 	end)
+end
+
+-- A teleport Roblox accepted can still fail on the way (full server, a dropped join): the player is still here,
+-- behind the uplink screen. Give the screen back.
+local function teleportFailed(player, result)
+	if not pendingTeleport[player] then
+		return
+	end
+	pendingTeleport[player] = nil
+	warn("[NeuralNet] teleport did not start:", tostring(result))
+	Remotes.Uplink:FireClient(player, "Failed")
 end
 
 local function buildTerminal(position, label)
@@ -179,6 +193,7 @@ function NeuralNet.Returned(player)
 end
 
 function NeuralNet.Init()
+	TeleportService.TeleportInitFailed:Connect(teleportFailed)
 	-- one terminal per district plaza, plus one by the test armory
 	for _, district in City.Districts do
 		buildTerminal(district.Center + Vector3.new(0, 2, 30), district.Name)

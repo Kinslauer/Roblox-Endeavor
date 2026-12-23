@@ -20,12 +20,12 @@ local WorldPhase = require(script.Parent.WorldPhase)
 
 local Lifecycle = {}
 
-local function onDied(player, char)
+local function consequences(player, char)
 	if char and player.Character ~= char then
-		return -- round 7: a body already replaced (a link to or from the drone, server/Proxy) ends with no consequence
+		return false -- round 7: a body already replaced (a link to or from the drone, server/Proxy) ends with no consequence
 	end
 	if player:GetAttribute("Proxy") and require(script.Parent.Proxy).Lost(player, player.Character) then
-		return -- the drone was lost, not the conduit: it wakes in its frame
+		return false -- the drone was lost, not the conduit: it wakes in its frame
 	end
 	if require(script.Parent.Street).Caught(player, char) then
 		task.wait(Config.Street.RebootSeconds) -- the lift street: a reboot in the last freight-lift cab passed, kit and all
@@ -36,6 +36,19 @@ local function onDied(player, char)
 		task.wait(Config.RespawnDelay)
 	else
 		task.wait(3) -- prologue deaths are free
+	end
+	return true
+end
+
+-- Whatever goes wrong in what a death costs, the conduit gets its next body (CharacterAutoLoads is off: nothing
+-- else would ever load one).
+local function onDied(player, char)
+	local ok, again = pcall(consequences, player, char)
+	if not ok then
+		warn("[Lifecycle] death handling failed:", again)
+		task.wait(Config.RespawnDelay)
+	elseif not again then
+		return
 	end
 	Lifecycle.Spawn(player)
 end
@@ -128,37 +141,48 @@ function Lifecycle.Spawn(player)
 	local root = char and char:WaitForChild("HumanoidRootPart", 10)
 	local hum = char and char:WaitForChild("Humanoid", 10)
 	if not (root and hum) then
+		warn("[Lifecycle] the body did not arrive; trying again")
+		task.delay(3, Lifecycle.Spawn, player)
 		return
 	end
-	char:PivotTo(spawnAt)
-	-- The client owns its character's physics and may not have the floor yet: hold the character
-	-- on the server for a moment so it cannot fall through ground it hasn't received.
-	root.Anchored = true
-	task.delay(Config.SpawnSettle, function()
-		if root.Parent and not char:GetAttribute("Cutscene") then
-			char:PivotTo(spawnAt)
-			root.Anchored = false
-		end
-	end)
-	if not (arriving and Tutorial.Prepare(player)) then
-		Gear.Recompute(player) -- the train has already validated and recomputed its kit
-	end
-	Stats.Apply(player, true)
-	Stats.Push(player)
-	Inventory.Push(player)
-	if arriving then
-		Tutorial.Start(player)
-	elseif WorldPhase.IsOpen() then
-		arrive(player, char)
-		announceArrival(player, how)
-	else
-		Remotes.Announce:FireClient(player, "> STACK RESIDENT . . . LINKING", "Info")
-		WorldPhase.MarkReady(player, "returning") -- nothing to learn; the city opens as soon as everyone here is ready
-	end
-	Quests.Push(player)
+	-- First of all: the death that ends this body always brings the next one, whatever fails below.
 	hum.Died:Once(function()
 		onDied(player, char)
 	end)
+	local ok, err = pcall(function()
+		char:PivotTo(spawnAt)
+		-- The client owns its character's physics and may not have the floor yet: hold the character
+		-- on the server for a moment so it cannot fall through ground it hasn't received.
+		root.Anchored = true
+		task.delay(Config.SpawnSettle, function()
+			if root.Parent and not char:GetAttribute("Cutscene") then
+				char:PivotTo(spawnAt)
+				root.Anchored = false
+			end
+		end)
+		if not (arriving and Tutorial.Prepare(player)) then
+			Gear.Recompute(player) -- the train has already validated and recomputed its kit
+		end
+		Stats.Apply(player, true)
+		Stats.Push(player)
+		Inventory.Push(player)
+		if arriving then
+			Tutorial.Start(player)
+		elseif WorldPhase.IsOpen() then
+			arrive(player, char)
+			announceArrival(player, how)
+		else
+			Remotes.Announce:FireClient(player, "> STACK RESIDENT . . . LINKING", "Info")
+			WorldPhase.MarkReady(player, "returning") -- nothing to learn; the city opens as soon as everyone here is ready
+		end
+		Quests.Push(player)
+	end)
+	if not ok then
+		warn("[Lifecycle] spawn failed part way:", err)
+		if root.Parent and not char:GetAttribute("Cutscene") then
+			root.Anchored = false -- never leave a body frozen
+		end
+	end
 end
 
 local function onPlayerAdded(player)
@@ -196,6 +220,14 @@ function Lifecycle.Init()
 	WorldPhase.Place = function(player)
 		local cf, how = placeFor(player)
 		announceArrival(player, how)
+		-- the first bodies up when the world opens arrive like every later one (a task, spawn protection)
+		local char = player.Character
+		if char then
+			task.defer(function()
+				arrive(player, char)
+				Quests.Push(player)
+			end)
+		end
 		return cf
 	end
 	-- up through the lift: into the city if it is open, else the world opens for them (WorldPhase.Emerge moves them)
