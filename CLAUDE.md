@@ -1364,7 +1364,14 @@ Client tab screenshot, because Andy cannot read logs another way.
   soft UIGradient edges; not while aiming, LMB held, Blink.Busy after a health drop, or opts.Busy: Endeavor passes
   `Vitals.InFight`), glare (`SunGlare`, Assets.BodyCam.Glare sprites on the sun with a clear ray and on up to
   Glare.Lamps lamps found by Light()'s scan, the grade's Brightness/Contrast veil), far background (Config.BodyCam.Depth;
-  borrows Lighting's DepthOfFieldEffect, e.g. CityDepth, and puts it back). Tests: "eye:" in client.lua, warclient.lua. Endeavor: Active = helmetcam; Front: always. `src/client/Impacts.lua` moved to `src/shared/Impacts.lua`
+  borrows Lighting's DepthOfFieldEffect, e.g. CityDepth, and puts it back). Tests: "eye:" in client.lua, warclient.lua.
+  Flipbook (Andy's card: "No, use a free picture flipbook"; a video upload costs 2,000 Robux each): pre-rendered shots
+  as uploaded pictures. `tools/models/render_flipbook.py` (Cycles, imports render_intro; after train.py car door and
+  tools/textures/gen.py; ~50 s a 960x540 frame on 4 cores) -> out/flipbook/f_###.png; `tools/textures/flipbook_upload.py`
+  (ids kept in out/flipbook/ids.json) -> `Assets.Flipbook.Opening`; `src/client/Flipbook.lua` `Play(parent, name)`
+  (preload up to Config.Flipbook.Preload, Fps 12, fades, Space skips) runs at the start of client/Intro's play(),
+  before the title and the timeline. GIF for Andy: /mnt/project-files/flipbook-test/opening.gif. Tests: "flipbook:" in
+  client.lua. Endeavor: Active = helmetcam; Front: always. `src/client/Impacts.lua` moved to `src/shared/Impacts.lua`
   (`Start(air)`; the Front's "Impact" event lands through `Impacts.At(position, normal)`, the old puff only when no
   part is found or a body was hit). Roblox has no lens warp, so there is no fisheye. Tests: "bodycam:" in client.lua
   and warclient.lua. Unseen in game: all of it.

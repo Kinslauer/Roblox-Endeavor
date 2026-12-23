@@ -25,6 +25,7 @@ local Megacity = require(Shared:WaitForChild("Megacity"))
 local Kit = require(script.Parent:WaitForChild("UI"))
 local Cloth = require(script.Parent:WaitForChild("Cloth"))
 local GunFeel = require(script.Parent:WaitForChild("GunFeel"))
+local Flipbook = require(script.Parent:WaitForChild("Flipbook"))
 
 local UI = Kit.Theme
 local player = Players.LocalPlayer
@@ -290,6 +291,11 @@ local function play(car, seatCF, carCF)
 	end
 	cover.BackgroundTransparency = 0
 	letterbox(true)
+	-- the pre-rendered opening (a flipbook test of Blender frames; it plays before the timeline starts)
+	pcall(Flipbook.Play, screen, "Opening")
+	if mine ~= token then
+		return
+	end
 	showTitle(T.TitleOut - T.TitleIn)
 
 	-- where the figure ends up: in the aisle, facing down the car toward the doors

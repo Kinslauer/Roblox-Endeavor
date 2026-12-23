@@ -1235,6 +1235,10 @@ Config.BodyCam = {
 	Depth = { FarIntensity = 0.18, FocusDistance = 110, InFocusRadius = 100 },
 }
 
+-- A pre-rendered shot played as pictures at the start of the train ride (client/Flipbook.lua; owner, 2026-12-23: a
+-- free test of pre-rendered scenes). Preload = the longest wait for the frames before the ride goes on without them.
+Config.Flipbook = { Enabled = true, Fps = 12, Fade = 0.45, Preload = 6 }
+
 -- Jointed fingers on every body (client/Hands.lua; the finger rules are Config.WarMovement.Fingers)
 -- The gun in Endeavor's first-person view (client/ViewModel.lua; owner, 2026-12-10, after his reference clip of a
 -- night street shooter: a big gun low in the right of the frame, gloved hands, knit sleeves, a box sight at the eye).

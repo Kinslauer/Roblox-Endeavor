@@ -1122,6 +1122,14 @@ do
 	root.AssemblyLinearVelocity = M.V3.new(0, 0, 0)
 	check("bodycam: no errors", #M.errors == 0)
 end
+-- the pre-rendered flipbook (owner, 2026-12-23; client/Flipbook.lua)
+do
+	local FB = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Flipbook)
+	check("flipbook: frames step at the book's pace and end after the last", FB.FrameAt(0, 48) == 1 and FB.FrameAt(1, 48) == 13 and FB.FrameAt(3.99, 48) == 48 and FB.FrameAt(4.01, 48) == nil)
+	check("flipbook: it fades in and out, and holds clear between", FB.Fade(0, 4) == 1 and FB.Fade(2, 4) == 0 and FB.Fade(4, 4) == 1)
+	check("flipbook: the opening has frames", #FB.Frames("Opening") > 0)
+	check("flipbook: an unknown book does not play", FB.Play(game_:GetService("Players").LocalPlayer.PlayerGui, "Nothing") == false)
+end
 -- the flashlight's key (client/Flashlight): F with a gun out or the pack open, F still blocks with a blade, a rebound key always
 do
 	local FLC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Flashlight)

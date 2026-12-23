@@ -1888,3 +1888,10 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 - [ ] Look at a bright lamp close by (station or lift street): a small soft glow on it, gone when a wall hides it.
 - [ ] Far away things (past about 200 studs) are slightly soft; anything at fighting range is sharp. Endeavor third
       person: the city's own soft distance as before.
+
+## Endeavor: a pre-rendered opening for the train ride (2026-12-23, Endeavor v__E__)
+- [ ] Start the train ride (a new character, or F2 > Train intro > Replay): before the title, a 4-second shot of the
+      empty car plays, rendered in Blender: the camera drifts down the aisle while warm tunnel lamps sweep past the
+      windows. It fades in and out, then the live ride starts as before. Space skips it.
+- [ ] Judge: is the rendered look worth more scenes like it, even at 12 pictures a second? If the pictures load
+      slowly, the shot is left out (after at most 6 seconds) and the ride still starts.
