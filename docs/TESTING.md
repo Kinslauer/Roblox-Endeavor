@@ -3,6 +3,17 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor and Front: no more stuck players (2026-12-23, Endeavor v192, Front v65)
+
+- [ ] Start a new character alone on a server and finish the station. In the city, a task line shows once (before,
+      the first player on a server got no task at all).
+- [ ] Die to a guard in the station. You are back at the checkpoint in about 2 seconds, with no 30 second crawl first.
+- [ ] Tap in to the Front from a Neural Net terminal several times over a few days. If the trip ever fails, the dark
+      uplink screen clears by itself and you can move (before, it stayed dark until you rejoined).
+- [ ] On the Front, unlink at your locker (hold X) or with U. If the trip home ever fails, you get a new recruit
+      (before, you were left with no body).
+- [ ] If the train ride ever breaks, the screen comes back within about 40 seconds with you standing in the car.
+
 ## Endeavor: the flashlight (2026-12-22, Endeavor v190)
 
 - [ ] Start a new character (or F2 → Train intro → Replay). Once the cloak is off, a small olive torch is clipped on

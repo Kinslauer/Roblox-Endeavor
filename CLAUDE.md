@@ -1380,6 +1380,18 @@ Client tab screenshot, because Andy cannot read logs another way.
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
+- Endeavor v192 + Front v65 (2026-12-23): Andy: "GET THE GAME TO A PLAYABLE STATE"; his card pick: "No clear loop to
+  play" (the loop work follows; this round is the stuck spots a read-through of the new-player path found, none seen
+  by the mock). Lifecycle.Spawn connects `Died` before anything else and protects the rest (a failed body retries
+  after 3 s); `onDied` protects its consequences, so the next body always loads. WorldPhase.Place (the first bodies up
+  through Emerge) now runs `arrive` (task, spawn protection): before, the first solo player on a server had no task.
+  Tutorial.Finish keeps the station until the world is open. Both servers listen to TeleportService.TeleportInitFailed
+  (NeuralNet `pendingTeleport` -> Uplink "Failed"; Soldiers `unlinking` -> a new recruit). client/Intro `ride` =
+  pcall(play) + a watchdog at T.End + 12 -> `recover`; the server's IntroTimeout sends Intro "Timeout". Knock.Try
+  refuses while the player attribute `Stealth` is set (alone in a level nobody can pick you up). The linked skills
+  (github.com/AshExplained/roblox-skills, 40 generic guides) are reference only: Andy's decisions win over them, and
+  its setup step (it rewrites CLAUDE.md) is never run. Not fixed, known: Roblox's Reset Character is a permadeath in
+  the city; fast F taps can drop a block release at the rate limit; the title cover can lift before a slow first spawn.
 - Endeavor v190 (2026-12-22): the flashlight (block "The flashlight"). Real server: start 10.7s, 0 warnings; both
   Whispers carry Light_Polymer + LightLens_GlassDark and the beam frame lies along the bore. Unseen in game: all of
   it, most of all the beam's look and brightness in the station. Awaits Andy: docs/TESTING.md "Endeavor: the flashlight".
