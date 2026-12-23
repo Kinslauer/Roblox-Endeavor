@@ -527,6 +527,32 @@ do
 	local text = table.concat(rows, "|")
 	check("make: the computer lists the holding frame and who is out", okRows and text:find("UNIT 4471", 1, true) ~= nil and text:find("1 OUT", 1, true) ~= nil and #M.errors == 0)
 end
+-- the loop's way signs: the nearest Line 9 posts light an arrow down the street grid toward the next step
+do
+	local WS = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Waysigns)
+	local CS = game_:GetService("CollectionService")
+	local made = {}
+	local function post(x, z)
+		local m = M.newInstance("Model"); m.Name = "Line9Post"
+		local head = M.newInstance("Part"); head.Name = "Head"; head.Position = M.V3.new(x, 11, z); head.Parent = m
+		m.Parent = workspace_; CS:AddTag(m, "Line9Post")
+		table.insert(made, m)
+		return m
+	end
+	local a, b, c, d, far = post(20, 0), post(60, 10), post(100, 0), post(380, 0), post(900, 0)
+	local from, target = M.V3.new(0, 3, 0), M.V3.new(400, 0, 120)
+	local okLook = pcall(WS.Look, from, target)
+	local n = 0
+	for _ in WS.Lit do n += 1 end
+	check("waysigns: the nearest posts light, far ones and ones at the step stay dark", okLook and n == 3 and WS.Lit[a] ~= nil and WS.Lit[c] ~= nil and WS.Lit[d] == nil and WS.Lit[far] == nil)
+	check("waysigns: the arrow points down the longer street leg", WS.Lit[a] ~= nil and WS.Lit[a].Dir == M.V3.new(1, 0, 0) and WS.Direction(M.V3.new(0, 0, 0), M.V3.new(10, 0, -90)) == M.V3.new(0, 0, -1)
+		and WS.Lit[a].Arrow:FindFirstChild("ArrowBar") ~= nil)
+	pcall(WS.Look, M.V3.new(390, 3, 100), target)
+	n = 0
+	for _ in WS.Lit do n += 1 end
+	check("waysigns: all go dark on arrival, and with no step", n == 0 and (function() pcall(WS.Look, from, target); pcall(WS.Look, from, nil); for _ in WS.Lit do return false end return true end)() and #M.errors == 0)
+	for _, m in made do m:Destroy() end
+end
 -- world and money (round 6): the party list, the invite, the run clock, the computer's economy rows
 do
 	local BayC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Bay)

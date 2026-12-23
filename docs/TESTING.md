@@ -3,6 +3,20 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor: Line 9 signs and the first job (2026-12-23, Endeavor v194)
+
+- [ ] Old "LINE 9" posts stand at street corners all over the city. They are dark until you have a next step.
+- [ ] With the manifest and no bay: the two or three posts nearest you carry a lit amber arrow. Follow the arrows
+      and you reach a free bay. The posts close to the bay are dark, and all go dark when you are about there.
+- [ ] Claim the bay and log in at its computer. A freight job for the bay's own district is already on the board
+      ("> LINE 9 . FREIGHT HELD . <district> . . . ASSIGNED"). You did not have to pick one.
+- [ ] Walk out: the arrows now lead to that district. Finish the job: the arrows lead back to your bay.
+- [ ] Die and come back with the bay still yours: the line reads "> BAY nn . TERMINAL . WORK ASSIGNED" and the
+      arrows lead home. Open the computer and the first job is on the board again. No claiming a second time.
+- [ ] After that first job, the jobs are yours to pick (FREIGHT, four open).
+- [ ] Another player does not see your arrows. Nothing shows through walls.
+- [ ] Say if the arrows are too bright, too few, or point into a wall (they follow the street grid, not a route).
+
 ## Endeavor: a clear loop (2026-12-23, Endeavor v193)
 
 - [ ] New character: after the station you come up a freight lift in a free bay with the manifest. A line fades in

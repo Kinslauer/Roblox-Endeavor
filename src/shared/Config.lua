@@ -600,6 +600,21 @@ Config.Dismember = {
 }
 -- Neon on screen (client/Glow.lua; Andy, 2026-12-22: "all the neon is too bright"): every Neon part is drawn at this
 -- share of its colour. Bloom: server/City.lua CityBloom.
+-- The loop's way signs (server/Waysigns, client/Waysigns): Line 9 posts at street corners; a conduit's own client
+-- lights the nearest ones with an arrow toward its next step.
+Config.Path = {
+	Signs = {
+		Step = 140, Bounds = 630, Jitter = 14, Seed = 909, -- a post near every node of this grid over the core
+		Search = 4, SearchStep = 7, -- rings looked at for open ground round a node
+		Ground = 2, Height = 9,
+		PostColor = Color3.fromRGB(58, 60, 64), PlateColor = Color3.fromRGB(34, 36, 38), TextColor = Color3.fromRGB(150, 140, 110),
+		Range = 240, -- posts this near the conduit may light
+		Max = 3, -- how many light at once (the nearest)
+		Arrive = 60, -- posts this near the step stay dark, and all go dark once the conduit is this near it
+		Every = 0.4, -- seconds between looks
+		Lit = Color3.fromRGB(255, 176, 64), LightRange = 16, LightBrightness = 1.4,
+	},
+}
 Config.Glow = { Scale = 0.5, Bloom = { Intensity = 0.35, Size = 24, Threshold = 2.2 } }
 Config.Gore = {
 	BodyCap = 60, -- persistent corpses per server; oldest cleared first

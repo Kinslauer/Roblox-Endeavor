@@ -340,6 +340,10 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-23: Line 9 way posts (Andy's card picks "Both" and "A fixed first job"; the links are Claude's, Andy may
+  revise). Old freight way posts marked "LINE 9" stand at the city's street corners, dead. They light only for the
+  conduit they are routing, toward its bay or its freight work. A new body's first freight job is assigned by the
+  bay's terminal, for the bay's own district. Who routes or assigns is never said (open question 2 untouched).
 - 2026-12-23: FREIGHT on the bay computer (Andy: "No clear loop to play"; the link is Claude's, Andy may revise). The
   computer is built from Line 9 crates, so it lists the line's freight from the first log-in, with no contact:
   "LINE 9 . FREIGHT HELD . <district>", one per core district. Whoever lives there holds the crates; putting four of

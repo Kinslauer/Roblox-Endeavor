@@ -1652,6 +1652,35 @@ do
 			pd.Carried = nil
 			local fid
 			for id, d in board do if d.Kind == "Freight" and d.Target == "Transit Hub" then fid = id end end
+			-- the first job is set, not chosen: the log-in above put the freight of the bay's own district on the board
+			local firstId, firstN = nil, 0
+			for id in pd.Knowledge.Contracts do if board[id] and board[id].Kind == "Freight" then firstId = id; firstN += 1 end end
+			local City_ = M.mockEnv.__require(SSS.Server.City)
+			local Hideouts_ = M.mockEnv.__require(SSS.Server.Hideouts)
+			local mySite = Hideouts_.SiteOf(player)
+			local nearest, nearestD
+			for _, d in City_.Districts do
+				if not d.Outer and mySite then
+					local dist = (d.Center - mySite.Position).Magnitude
+					if not nearestD or dist < nearestD then nearest, nearestD = d, dist end
+				end
+			end
+			check("loop: a life's first log-in puts the freight of the bay's own district on the board", pd.FirstJob == true and firstN == 1 and nearest ~= nil and board[firstId].Target == nearest.Name)
+			local stepF, _, targetF = Path.Step(player)
+			check("loop: the step's place is the district of the job", stepF == "Work" and targetF == nearest.Center)
+			run(1.2)
+			check("loop: the place reaches the client's way signs", player:GetAttribute("PathTarget") == nearest.Center)
+			Terminal.Open(player)
+			local again = 0
+			for id in pd.Knowledge.Contracts do if board[id] and board[id].Kind == "Freight" then again += 1 end end
+			check("loop: the first job is given once a life", again == 1)
+			Terminal.Abandon(player, firstId)
+			pd.FirstJob = nil
+			local stepR, lineR, targetR = Path.Step(player)
+			check("loop: a new body with a bay is sent to its terminal for work", stepR == "Report" and lineR:find("TERMINAL . WORK ASSIGNED", 1, true) ~= nil and targetR == mySite.Position)
+			pd.FirstJob = true
+			local Waysigns_ = M.mockEnv.__require(SSS.Server.Waysigns)
+			check("loop: Line 9 posts stand at the street corners", #Waysigns_.Posts() >= 40 and Waysigns_.Posts()[1].Model:FindFirstChild("Head") ~= nil)
 			local step0, line0 = Path.Step(player)
 			check("loop: with a stack and no job, the line counts the open freight", step0 == "Board" and line0 ~= nil and line0:find("FREIGHT . 4 OPEN", 1, true) ~= nil)
 			check("loop: the computer gives freight work with no contact met", fid ~= nil and pd.Knowledge.Contacts.Broker == nil and Terminal.Accept(player, fid) == true)

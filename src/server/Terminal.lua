@@ -53,6 +53,14 @@ local function knowledge(player)
 	return data.Knowledge, data
 end
 
+local function activeCount(k)
+	local n = 0
+	for _ in k.Contracts do
+		n += 1
+	end
+	return n
+end
+
 -- ===== the board =====
 -- Rolled once the frontier layout exists: a Clear per site, a Bounty per bounty cell, the raid.
 function Terminal.BuildBoard()
@@ -221,12 +229,51 @@ function Terminal.Upload(player)
 	return true
 end
 
+-- A new body's first job is set, not chosen (owner, 2026-12-23, card pick "A fixed first job"): the first time a
+-- life opens its bay's computer, the freight work of the bay's own district is already on the board. Once a
+-- life (data.FirstJob goes with the body); a conduit already holding freight work keeps that instead.
+function Terminal.FirstJob(player)
+	local k, data = knowledge(player)
+	if not k or not data or not k.Uploaded or data.FirstJob then
+		return nil
+	end
+	data.FirstJob = true
+	for id in k.Contracts do
+		if board[id] and board[id].Kind == "Freight" then
+			return nil
+		end
+	end
+	if activeCount(k) >= T.MaxActive then
+		return nil
+	end
+	local name = "Hideouts"
+	local site = require(script.Parent[name]).SiteOf(player)
+	local at = site and site.Position
+	local best, bestD
+	for id, def in board do
+		if def.Kind == "Freight" then
+			local d = city().GetDistrict(def.Target)
+			local dist = (d and at) and (d.Center - at).Magnitude or math.huge
+			if not best or dist < bestD or (dist == bestD and id < best) then
+				best, bestD = id, dist
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	k.Contracts[best] = { Done = 0 }
+	announce(player, "> " .. board[best].Title .. " . . . ASSIGNED", "Info")
+	return best
+end
+
 function Terminal.Open(player)
 	open[player] = true
 	local k = knowledge(player)
 	if k and not k.Uploaded then
 		Terminal.Upload(player)
 	end
+	Terminal.FirstJob(player)
 	Terminal.Push(player)
 end
 
@@ -256,13 +303,6 @@ function Terminal.Meet(player, contactId)
 end
 
 -- ===== contracts =====
-local function activeCount(k)
-	local n = 0
-	for _ in k.Contracts do
-		n += 1
-	end
-	return n
-end
 
 function Terminal.Accept(player, id)
 	local k = knowledge(player)

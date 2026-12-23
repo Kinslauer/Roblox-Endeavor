@@ -74,6 +74,12 @@ local ok, err = pcall(function()
 	if not lotsOk then
 		warn("[Lots] failed:", lotsErr)
 	end
+	do -- Line 9 way posts at the street corners (after the lots, so they stand on what is still open ground)
+		local okSigns, errSigns = pcall(require(Server.Waysigns).Init)
+		if not okSigns then
+			warn("[Waysigns] failed:", errSigns)
+		end
+	end
 	Population.Init()
 	-- the way down: the Sumps shaft and the barrens hall (isolated: the underground must not stop the city)
 	local barrensOk, barrensErr = pcall(require(Server.Barrens).Init)

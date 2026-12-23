@@ -77,6 +77,7 @@ local Handling = require(script.Parent:WaitForChild("Handling")) -- stances, aim
 local Style = require(script.Parent:WaitForChild("Style")) -- lock-on, two weapons, the combo count, knocked (client/Style.lua)
 Style.Start(gui)
 require(script.Parent:WaitForChild("Bay")).Start(gui) -- round 6: the party list, the work-order clock, dark bays
+require(script.Parent:WaitForChild("Waysigns")).Start() -- the loop: Line 9 posts light toward the next step
 require(script.Parent:WaitForChild("Make")).Start() -- round 7: K held fires the arm; the cable; a dog's nose
 require(script.Parent:WaitForChild("Limbs")).Start() -- limbs that break and come off: blood, the reaction, the limp
 require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the core's active; the open book vow

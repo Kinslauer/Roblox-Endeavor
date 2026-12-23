@@ -1380,6 +1380,18 @@ Client tab screenshot, because Andy cannot read logs another way.
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
+- Endeavor v194 (2026-12-23): the way to the job and the first job (Andy's card picks: main loop "Contract runs",
+  pointing the way "Both", first minutes "A fixed first job"). `Path.Step` returns a third value, the step's place
+  (free bay / own bay / the freight district's centre) -> player attribute `PathTarget`. `src/server/Waysigns.lua`
+  (Init from Main after Lots, in a pcall; Config.Path.Signs): dead "LINE 9" posts near every 140-stud grid node of
+  the core on open ground, tag "Line9Post", part "Head". `src/client/Waysigns.lua` (`Look(from, target)`,
+  `Direction`, `Lit`): the Max nearest posts within Range get a client-only Neon arrow + PointLight pointing down
+  the longer street leg; posts within Arrive of the step stay dark and all go dark on arrival. `Terminal.FirstJob`
+  (from Terminal.Open): once a life (`data.FirstJob`, wiped with the body) the freight of the district nearest the
+  bay is put on the board; Path step "Report" ("> BAY nn . TERMINAL . WORK ASSIGNED") until then. Not done: the
+  arrows follow the grid, not a walked route; no signs for raid, clear or bounty contracts. Tests: "loop:" in
+  scenario.lua, "waysigns:" in client.lua. Real server: start 12.0s, 0 warnings, 71 posts, none inside another part.
+  Unseen in game: all of it. Awaits Andy: docs/TESTING.md "Endeavor: Line 9 signs and the first job".
 - Endeavor v193 (2026-12-23): the clear loop, first cut (Andy's card pick "No clear loop to play"; built on the
   recommended picks while his three loop cards were open: contract runs, a terse line, a first-job chain).
   Terminal board Kind "Freight" (`Freight_<i>` per core district, T.Rewards.Freight by Danger, T.FreightNeed 4;
