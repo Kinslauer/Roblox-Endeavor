@@ -318,6 +318,9 @@ function Inventory.TrainKit(player)
 		end
 	end
 	recount(profile)
+	if kit.Clip and not profile.Clipped then
+		profile.Clipped = kit.Clip -- the flashlight rides on the chest, not in the pockets (server/Flashlight)
+	end
 	profile.Equipped = kit.KitWeapon
 	profile.Second = if profile.Inventory.PipeClub then "PipeClub" else nil
 	profile.Intro.Kit = true
@@ -565,6 +568,17 @@ function Inventory.Use(player, itemId, direction)
 	end
 	if def and def.Type == "Companion" and hum and hum.Health > 0 and Inventory.Count(player, itemId) > 0 then
 		require(script.Parent.Companions).UseItem(player, itemId, def)
+		return
+	end
+	-- the flashlight (server/Flashlight): Use switches the chest light; a cell loads the light in use
+	if def and def.Flashlight and hum and hum.Health > 0 and Inventory.Count(player, itemId) > 0 then
+		(require :: any)(script.Parent.Flashlight).Toggle(player, "Clip") -- a spare in the pack: clip it on (if none is worn)
+		return
+	end
+	if def and def.Cell and hum and hum.Health > 0 and Inventory.Count(player, itemId) > 0 then
+		if (require :: any)(script.Parent.Flashlight).Recharge(player) then
+			Inventory.Remove(player, itemId, 1)
+		end
 		return
 	end
 	if not (def and def.Type == "Consumable" and hum and hum.Health > 0) then

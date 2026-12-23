@@ -326,7 +326,13 @@ MT.__index = function(self, k)
 	local cls = rawget(self, "ClassName")
 	if PARTS[cls] then
 		if k == "CFrame" then return rawget(self, "_cf") elseif k == "Position" then return rawget(self, "_cf").Position end
-	elseif cls == "Humanoid" and k == "Health" then return rawget(self, "_Health") end
+	elseif cls == "Humanoid" and k == "Health" then return rawget(self, "_Health")
+	elseif cls == "Attachment" and k == "WorldCFrame" then
+		local p = rawget(self, "_parent")
+		local cf = rawget(self, "CFrame")
+		if p and PARTS[rawget(p, "ClassName")] and cf then return rawget(p, "_cf") * cf end
+		return nil
+	end
 	if k == "Parent" then return rawget(self, "_parent") end
 	if cls == "Folder" then -- a folder's children win over method names (a remote called "Fire")
 		for _, c in rawget(self, "_children") do if c.Name == k then return c end end

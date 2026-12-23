@@ -672,6 +672,26 @@ local function think(g, now, dt)
 		end
 	end
 
+	-- A flashlight's beam across him (server/Flashlight): he goes to look where it came from.
+	if (g.state == "Patrol" or g.state == "Suspicious") and now >= (g.beamAt or 0) then
+		local okL, Flashlight = pcall(require, script.Parent.Flashlight)
+		for player, level in levels do
+			local char = player.Character
+			local beam = okL and level == g.level and char and Flashlight.Beam(char)
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if beam and root then
+				local origin, look = lightFrame(beam)
+				local chest = g.root.Position + Vector3.new(0, 1, 0)
+				if Rules.LightAt(beam, origin, look, chest) >= Config.Light.Notice and clearLine(origin, chest, { char, g.model }) then
+					g.beamAt = now + Config.Light.NoticeEvery
+					g.aware[player] = math.max(g.aware[player] or 0, S.SuspectAt or 0.3)
+					investigate(g, root.Position)
+					break
+				end
+			end
+		end
+	end
+
 	-- The second before he shouts: he stares at you; when it runs out the alarm goes up.
 	if g.state == "Spotted" then
 		local target = g.target
@@ -1998,6 +2018,9 @@ function Stealth.Init()
 				if root then
 					local e = Stealth.ExposureAt(level, root.Position + Vector3.new(0, 0.8, 0), { char })
 					e *= 1 - math.clamp(char:GetAttribute("Conceal") or 0, 0, 0.9) -- the soot poncho
+					if char:GetAttribute("LightOn") then
+						e = math.max(e, Config.Light.Exposure) -- your own flashlight: a lamp they can see you by
+					end
 					if hiding[player] then
 						e = 0
 					end

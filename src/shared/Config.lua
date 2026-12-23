@@ -29,6 +29,7 @@ Config.Tutorial = {
 	CleanupSeconds = 12,
 	KitWeapon = "Whisper",
 	Kit = { Whisper = 1, Round22 = 21 }, -- three magazines of .22: the guards carry none of it (darts and bolts: crafted, or off the guards)
+	Clip = "Flashlight", -- clipped to the chest, off the grid, with a full cell (server/Flashlight; spare cells: loot, the Dealer)
 	WeaponsCache = { Carbine = 1, Round556 = 30 }, -- optional detour at the ticket booth
 	Locker = { RebarBlade = 1, ScrapVest = 1, Medkit = 2, Round22 = 28, Round22Emp = 8, Scrap = 4 },
 	-- the station is underground: no sky reaches it, whatever the hour picked (client/Air "Station"). Without this a
@@ -1098,6 +1099,29 @@ Config.Wounds = {
 }
 
 -- The kit and two weapons (round 2 of docs/Reference-Picks-Plan.md; server/Kit.lua, Combat, client/Style.lua)
+-- The flashlight (owner, 2026-12-22: "a flashlight, prefereably on f when in the inventory, and bindable when mounted on
+-- a weapon"; his card picks: F with a gun out, clipped to the chest otherwise, the light key can be rebound, guards see
+-- the beam, batteries drain, in the train kit). server/Flashlight, client/Flashlight.
+-- A gun with a light on its rail (a part group "Light"/"LightLens" in its model, like the Whisper's) lights from the
+-- rail; any other time the flashlight in the pack is clipped to the chest and lights where the body faces.
+Config.Light = {
+	Item = "Flashlight",
+	Cell = "LightCell",
+	Key = "F", -- the default key: with a gun out only (F is block and parry with a blade); a rebound key works any time
+	Seconds = 300, -- a fresh cell, on the whole time
+	Dim = 0.25, -- below this share of the cell the beam fades toward DimFloor of its brightness
+	DimFloor = 0.3,
+	Tick = 0.25,
+	Chest = { Brightness = 3.2, Range = 46, Angle = 52, Offset = Vector3.new(-0.42, 0.28, -0.12), Tilt = 6 }, -- Offset from the chest's front face
+	Gun = { Brightness = 4.5, Range = 60, Angle = 34 },
+	Color = Color3.fromRGB(255, 244, 222),
+	-- stealth (server/Stealth): the lamp on you shows you like a lit doorway; a beam across a guard sends him to look
+	Exposure = 0.8,
+	Notice = 0.08, -- Rules.LightAt at the guard's chest that he notices
+	NoticeEvery = 2.5, -- seconds between a guard's looks at the same beam
+	Keys = { "F", "Four", "Five", "Six", "I", "Comma", "Period", "CapsLock" }, -- what the light may be bound to (the rest are taken)
+}
+
 Config.Kit = {
 	SwapSeconds = 0.3, -- drawing the other weapon: the hand goes to its mount and back
 	-- where a carried second weapon rides: long ones across the back (a sling, always there), short ones need a place

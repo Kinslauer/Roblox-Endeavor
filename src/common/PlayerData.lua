@@ -97,6 +97,7 @@ end
 -- because a recruit is a thing the conduit owns, not the conduit itself.
 local function wipe(data)
 	local war, hideout, frontier, knowledge, intro = data.War, data.Hideout, data.Frontier, data.Knowledge, data.Intro
+	local settings = data.Settings -- the player's own key choices (server/Flashlight), not the body's
 	for key in data do
 		data[key] = nil
 	end
@@ -107,6 +108,7 @@ local function wipe(data)
 	data.Hideout = hideout or deepCopy(TEMPLATE.Hideout)
 	data.Frontier = frontier or deepCopy(TEMPLATE.Frontier)
 	data.Intro = intro or deepCopy(TEMPLATE.Intro)
+	data.Settings = settings
 	-- the stack: what was uploaded survives the reboot; a conduit who never uploaded starts from nothing
 	data.Knowledge = if knowledge and knowledge.Uploaded then knowledge else deepCopy(TEMPLATE.Knowledge)
 	newCharacter(data)

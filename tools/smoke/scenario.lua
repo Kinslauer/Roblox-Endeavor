@@ -422,6 +422,7 @@ local sawManifest = false
 for _, e in M.FireLog do if e[1] == "World" and e[3] == "Fragment" and e[4] == "Manifest" then sawManifest = true end end
 check("arrival: the manifest is copied and the lift wakes", sawManifest and lvl.LiftPrompt.Enabled == true and prof0.Intro.Intel == true)
 check("story: a copy of the Line 9 manifest goes in the pack", Inventory0.Count(player, "Manifest") == 1 and prof0.Consigned == true)
+check("flashlight: the train kit clipped one to the chest, off the pockets", prof0.Clipped == "Flashlight" and Inventory0.Count(player, "Flashlight") == 0)
 lvl.LiftPrompt.Triggered:Fire(player); run(0.3)
 check("arrival: the lift ends it", sawIntro("End") and prof0.Intro.Done == true and player:GetAttribute("Stealth") == nil)
 
@@ -3259,6 +3260,105 @@ do
 		if f:FindFirstChildWhichIsA("PointLight") then fires += 1 end
 	end
 	check("lots: the camps' burn barrels give the lots their warm light", fires >= 8)
+end
+
+-- the flashlight (Andy, 2026-12-22): chest clip, the gun's rail light, cells that drain, a key that can move, guards that see it
+do
+	as(player)
+	mendMe()
+	local LC = M.mockEnv.__require(RS.Shared.Config).Light
+	local ConfigL = M.mockEnv.__require(RS.Shared.Config)
+	local ItemsL = M.mockEnv.__require(RS.Shared.Items)
+	local FL = M.mockEnv.__require(SSS.Server.Flashlight)
+	local InvL = M.mockEnv.__require(SSS.Server.Inventory)
+	local pd = PlayerData_.Get(player)
+	local sold, cells, kit = {}, 0, ConfigL.Tutorial.Kit
+	for _, m in M.mockEnv.__require(RS.Shared.Terminal).Market do sold[m.Id] = true end
+	for _, t in { "Sentry", "Barrens", "Vault", "StreetStash", "Crate" } do
+		for _, e in ItemsL.LootTables[t] do if e[1] == "LightCell" then cells += 1 end end
+	end
+	check("flashlight: it comes in the train kit, the Dealer sells both, cells are loot", ConfigL.Tutorial.Clip == "Flashlight"
+		and sold.Flashlight and sold.LightCell and cells == 5 and ItemsL.Defs.LightCell.Cell and ItemsL.Defs.Flashlight.Flashlight)
+	-- with a blade in hand the flashlight is clipped to the chest
+	InvL.Add(player, "PipeClub", 1); Remotes.EquipItem:FireServer("PipeClub"); run(1)
+	InvL.Remove(player, "Flashlight", InvL.Count(player, "Flashlight"))
+	pd.Light, pd.Clipped, pd.NoClip = nil, nil, nil
+	Remotes.Light:FireServer(); run(0.4)
+	check("flashlight: no light without one", char():GetAttribute("LightOn") == nil)
+	InvL.Add(player, "Flashlight", 1); run(0.4)
+	check("flashlight: picked up, it clips itself to the chest and leaves the pockets", char():FindFirstChild("ChestTorch") ~= nil and char():GetAttribute("LightOn") == nil
+		and pd.Clipped == "Flashlight" and InvL.Count(player, "Flashlight") == 0)
+	Remotes.Light:FireServer(); run(0.4)
+	local beam = FL.Beam(char())
+	check("flashlight: switched on, the chest lamp lights", char():GetAttribute("LightOn") == true and char():GetAttribute("LightSource") == "Chest"
+		and beam ~= nil and beam:IsA("SpotLight") and beam:IsDescendantOf(char().ChestTorch))
+	local full = beam.Brightness
+	run(3)
+	check("flashlight: the cell drains while it is on", pd.Light.Charge.Chest < 1 and pd.Light.Charge.Chest > 0.9)
+	pd.Light.Charge.Chest = 0.05; run(0.4)
+	check("flashlight: a weak cell dims the beam", FL.Beam(char()) and FL.Beam(char()).Brightness < full * 0.6)
+	pd.Light.Charge.Chest = 0.0005; run(0.6)
+	check("flashlight: an empty cell puts it out", char():GetAttribute("LightOn") == nil and pd.Light.On == false)
+	Remotes.Light:FireServer(); run(0.3)
+	check("flashlight: a dead cell will not switch on", char():GetAttribute("LightOn") == nil)
+	InvL.Add(player, "LightCell", 2); local before = InvL.Count(player, "LightCell")
+	Remotes.UseItem:FireServer("LightCell"); run(0.3)
+	check("flashlight: a cell from the pack loads it", pd.Light.Charge.Chest == 1 and InvL.Count(player, "LightCell") == before - 1)
+	Remotes.UseItem:FireServer("LightCell"); run(0.3)
+	check("flashlight: a full light does not take another", InvL.Count(player, "LightCell") == before - 1)
+	Remotes.Light:FireServer("Unclip"); run(0.4)
+	check("flashlight: unclipped, it goes back in the pack and stays there", pd.Clipped == nil and InvL.Count(player, "Flashlight") == 1 and char():FindFirstChild("ChestTorch") == nil)
+	Remotes.UseItem:FireServer("Flashlight"); run(0.4)
+	check("flashlight: used from the pack, it clips back on", pd.Clipped == "Flashlight" and InvL.Count(player, "Flashlight") == 0)
+	Remotes.Light:FireServer(); run(0.4)
+	check("flashlight: and switches on", char():GetAttribute("LightOn") == true)
+	-- the gun's rail light: a held gun whose model carries a Light part shines from there instead
+	InvL.Add(player, "Whisper", 1); Remotes.EquipItem:FireServer("Whisper"); run(1.5)
+	local held = char():FindFirstChild("HeldWeapon")
+	if not held then -- the mock has no gun models: a stand-in with the Whisper's lamp parts
+		held = M.newInstance("Model"); held.Name = "HeldWeapon"; held:SetAttribute("WeaponId", "Whisper"); held:SetAttribute("BarrelY", true)
+		local body = M.newInstance("Part"); body.Name = "Slide_Gunmetal"; body.Size = M.V3.new(0.2, 1, 0.3); body.Parent = held
+		held.PrimaryPart = body
+		local grip = M.newInstance("Weld"); grip.Name = "Grip"; grip.Part0, grip.Part1 = char():FindFirstChild("RightHand") or root(), body; grip.Parent = body
+		held.Parent = char()
+	end
+	if not FL.Source(player):find("Whisper") then
+		local lens = M.newInstance("Part"); lens.Name = "LightLens_GlassDark"; lens.Size = M.V3.new(0.1, 0.1, 0.1)
+		local w = M.newInstance("Weld"); w.Part0, w.Part1 = held.PrimaryPart, lens; w.Parent = lens
+		lens.Parent = held
+	end
+	run(0.5)
+	check("flashlight: a gun with a rail light lights from the rail", char():GetAttribute("LightSource") == "Gun" and FL.Source(player) == "Whisper"
+		and FL.Beam(char()) ~= nil and FL.Beam(char()):IsDescendantOf(char().HeldWeapon))
+	check("flashlight: the rail light has its own cell", pd.Light.Charge.Whisper ~= nil and pd.Light.Charge.Chest == 1 or pd.Light.Charge.Chest > 0.95)
+	Remotes.EquipItem:FireServer("PipeClub"); run(1)
+	local stand = char():FindFirstChild("HeldWeapon"); if stand then stand:Destroy() end
+	run(0.4)
+	check("flashlight: a blade back in hand, the chest lamp takes over", char():GetAttribute("LightSource") == "Chest")
+	-- the key
+	Remotes.Setting:FireServer("LightKey", "W"); run(0.1)
+	check("flashlight: the light cannot take a key the game uses", player:GetAttribute("LightKey") ~= "W")
+	Remotes.Setting:FireServer("LightKey", "Four"); run(0.1)
+	check("flashlight: the light key can be moved and is kept", player:GetAttribute("LightKey") == "Four" and pd.Settings.LightKey == "Four")
+	Remotes.Setting:FireServer("LightKey", "F"); run(0.1)
+	-- stealth: the beam shows you and draws a guard
+	local SSL = Stealth
+	local lvl = M.newInstance("Model"); lvl.Name = "LightLevel"; lvl:SetAttribute("Ambient", 0); lvl.Parent = workspace_
+	SSL.Enter(player, lvl)
+	local base = M.V3.new(-2200, 3, 2200)
+	root().CFrame = M.CF.lookAt(base, base + M.V3.new(0, 0, -1)); run(0.5)
+	check("stealth: your own light shows you in the dark", (char():GetAttribute("Exposure") or 0) >= LC.Exposure)
+	local gAt = base + M.V3.new(0, 0, -30)
+	local g = SSL.SpawnGuard(gAt, { Level = lvl, Post = M.CF.lookAt(gAt, gAt + M.V3.new(0, 0, -10)) }) -- his back to you
+	root().CFrame = M.CF.lookAt(base, gAt); run(0.1)
+	char().ChestTorch:Destroy(); run(0.4) -- the mock does not carry welded parts with the body: draw the torch where it stands now
+	run(3, function() return SSL.StateOf(g) == "Search" end)
+	check("stealth: a beam across a guard's back sends him to look", SSL.StateOf(g) == "Search")
+	Remotes.Light:FireServer(); run(0.3)
+	check("flashlight: switched off", char():GetAttribute("LightOn") == nil)
+	SSL.Leave(player)
+	g:Destroy()
+	run(0.2)
 end
 
 for _, e in M.errors do print("SCRIPTERR", e) end

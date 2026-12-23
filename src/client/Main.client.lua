@@ -825,6 +825,7 @@ local function renderLoadout()
 	BuildUI.Rows(loadoutPanel, addRow, loadout)
 	require(script.Parent:WaitForChild("Bay")).Rows(loadoutPanel, addRow) -- round 6: the party
 	require(script.Parent:WaitForChild("Make")).Rows(loadoutPanel, addRow) -- round 7: the companion, the drone
+	require(script.Parent:WaitForChild("Flashlight")).Rows(loadoutPanel, addRow) -- the light key, the cell left
 end
 Remotes.LoadoutChanged.OnClientEvent:Connect(function(data)
 	loadout = data
@@ -3811,6 +3812,9 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		drag.rot = 1 - drag.rot -- rotate the stack you are carrying
 		clearPreview()
 		return
+	end
+	if require(script.Parent:WaitForChild("Flashlight")).Began(key, late.screen and late.screen.IsOpen() and late.screen.Tab == "Pack") then
+		return -- the light: F with a gun out or the pack open, or whatever key it was rebound to (client/Flashlight)
 	end
 	if Style.Began(input, key) then
 		return -- middle mouse lock-on, 1 swap weapons, 2 a quick dressing from the pouches

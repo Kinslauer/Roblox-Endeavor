@@ -410,7 +410,7 @@ local function play(car, seatCF, carCF)
 				for _, child in char:GetChildren() do
 					local name = child.Name
 					local kind = if name == "HeldWeapon" then (if child == ridePistol(char) then "Held" else "Hidden")
-						elseif name == "StowedWeapon" or name == "KitWorn" or name:match("^Worn_") then "Kit"
+						elseif name == "StowedWeapon" or name == "KitWorn" or name == "ChestTorch" or name:match("^Worn_") then "Kit"
 						elseif child == cloak or child == holster or child == back or child == gunCopy then "Prop"
 						else "Body" -- the body itself: always drawn (a first-person view left on from before the ride,
 						-- or Roblox's own close-camera fade, hid it: Andy, 2026-12-10, "the model is invisible")

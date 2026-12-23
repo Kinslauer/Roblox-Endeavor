@@ -31,7 +31,7 @@ Ported from Roblox's Platformer template: momentum, gravity 160, jump height 8, 
 The dodge keeps its stamina cost and i-frames on the server.
 
 ## Controls (Cursed Gear layout)
-`LMB` attack (your weapon's combo) · `RMB` heavy/critical · `F` block (tap just before a hit to parry) · `Q` dodge ·
+`LMB` attack (your weapon's combo) · `RMB` heavy/critical · `F` block (tap just before a hit to parry; with a gun out or the pack open: the flashlight, rebindable on L) · `Q` dodge ·
 **`E` flicker** · `Z` feint (cancel a swing's windup) · `R` / `Y` / `V` skill slots 1-3 · `X` interact (loot, armory) ·
 `C` crouch (hold: prone; sprinting: dive) · `Space` up a stance · `B` whistle (stealth) · `X` close quarters (tap behind a guard: takedown; tap in front: throw; hold behind: neck grab, then `X` choke or `G` shove; hold over a body: carry) ·
 With a gun out: `RMB` aim over the shoulder (an unaware guard up close puts his hands up) · `V` sights · `R` reload · `Q` back to a wall (hold `RMB` at its end to lean out; prone: roll) ·

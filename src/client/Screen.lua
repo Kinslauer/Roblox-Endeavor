@@ -221,6 +221,8 @@ function Screen.Choices(item, index, source, ctx)
 			text = if def.Throwable then "Throw" elseif def.Plantable then "Plant" else "Use",
 			fn = function() Remotes.UseItem:FireServer(id, deps and deps.cameraDirection()) end,
 		})
+	elseif def.Flashlight then
+		table.insert(out, { text = "Clip on", fn = function() Remotes.Light:FireServer("Clip") end }) -- worn on the chest (server/Flashlight)
 	elseif def.Type == "Ammo" and def.Caliber then
 		table.insert(out, { text = "Load next", fn = function() Remotes.UseItem:FireServer(id) end })
 	elseif def.Type == "Weapon" then

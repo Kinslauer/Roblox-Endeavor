@@ -3,6 +3,23 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor: the flashlight (2026-12-22)
+
+- [ ] Start a new character (or F2 → Train intro → Replay). Once the cloak is off, a small olive torch is clipped on
+      the left of your chest. It is not in the pockets (Tab).
+- [ ] In the dark station, with the Whisper out, press F. The light on the Whisper's rail comes on and points where
+      the gun points. Press F again: off.
+- [ ] Put the gun away (melee weapon or fists). F blocks and parries as before. Open the pack (Tab) and press F: the
+      chest torch lights where you face. Close the pack and fight: the light stays on, F blocks.
+- [ ] L (loadout): the "LIGHT KEY" line. Press Change to move the light to 4. Now 4 switches the light with anything
+      in hand, and F only blocks. Change it back to F. The key is kept after a death.
+- [ ] Leave a light on for about four minutes: it fades in the last minute and goes out at five. F then only clicks.
+      Use a Light Cell from the pack: it comes back full. (The gun's light and the chest torch each have their own cell.)
+- [ ] With the light on, walk up behind a guard and shine it on his back: he turns and comes to look. With it on,
+      guards see you from much further away in the dark.
+- [ ] L → Unclip puts the torch in the pack; right-click it → Clip on puts it back. The Dealer sells the flashlight
+      and cells; guards and stores drop cells.
+
 ## Line 9 draw and guard holds (Endeavor v184, 2026-12-22)
 
 - [ ] Equip a carbine, then use F2 → Train intro → Replay. The compact Whisper should come out of the hip holster and stay in hand when the doors open. Check Tab and key 1 for either carbine variant.

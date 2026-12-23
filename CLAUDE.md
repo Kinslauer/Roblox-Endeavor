@@ -1359,6 +1359,26 @@ Client tab screenshot, because Andy cannot read logs another way.
   (`Start(air)`; the Front's "Impact" event lands through `Impacts.At(position, normal)`, the old puff only when no
   part is found or a body was hit). Roblox has no lens warp, so there is no fisheye. Tests: "bodycam:" in client.lua
   and warclient.lua. Unseen in game: all of it.
+- The flashlight (owner, 2026-12-22: "a flashlight, prefereably on f when in the inventory, and bindable when mounted
+  on a weapon"; card picks: F with a gun out (melee keeps F for block/parry), clipped to the chest otherwise, rebind the
+  light key only, guards see the beam, batteries drain, in the train kit, Endeavor only). Tuning `Config.Light`.
+  `src/server/Flashlight.lua`: one light on or off (`data.Light` {On, Charge[Chest | weapon id]}); `Source` = the
+  held gun's rail light (a HeldWeapon part named "LightLens_*" / "Light_*": the Whisper models carry one) else the
+  chest torch. The torch is worn OFF the grid (`data.Clipped`, like a worn pack; the pockets were full at the
+  manifest otherwise): a Flashlight entering the pack clips itself on (`AutoClip`) unless taken off by hand
+  (`Unclip` -> data.NoClip; Use or Remote Light("Clip") puts it back); `Config.Tutorial.Clip` clips one on in
+  Inventory.TrainKit; Permadeath drops it with the remains. The chest torch is parts ("ChestTorch" model, IntroKeep
+  hides it under the cloak). Beam = Attachment "FlashlightBeam" + SpotLight (Shadows) + PointLight spill; the gun's
+  beam is aimed along the bore from the GripC1 frame (BarrelY turn, as GunFeel). Drain every Tick; under Dim the
+  beam fades, at 0 it goes out (DryClick at pitch 1.8 = the switch). Item `LightCell` (Consumable, Cell) loads the
+  light in use; Dealer sells Flashlight and cells, loot tables carry cells. Remote "Light"(nil | "Chest" | "Clip" |
+  "Unclip"), Remote "Setting"("LightKey", name in Config.Light.Keys) -> data.Settings (kept through wipe) + player
+  attr LightKey. Char attrs LightOn, LightSource, LightCharge. Stealth: Exposure >= Config.Light.Exposure while on;
+  a beam on a Patrol/Suspicious guard's chest (LightAt >= Notice, clear line) -> investigate the player's spot,
+  every NoticeEvery. Client `src/client/Flashlight.lua`: `Began(key, packOpen)` before Style.Began in Main (F: gun
+  out or pack open, else falls through to block; a rebound key always), `Rows` on the L panel (Change cycles the
+  key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
+  Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
 - Endeavor v189 + Front v64 (2026-12-22): the bodycam look in first person and Endeavor's impacts on the Front (block
   "The bodycam look"). Real servers: Endeavor start 11.9s, Front 6.8s, 0 warnings; both overlay images load. Awaits

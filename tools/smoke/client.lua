@@ -1073,5 +1073,28 @@ do
 	root.AssemblyLinearVelocity = M.V3.new(0, 0, 0)
 	check("bodycam: no errors", #M.errors == 0)
 end
+-- the flashlight's key (client/Flashlight): F with a gun out or the pack open, F still blocks with a blade, a rebound key always
+do
+	local FLC = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Flashlight)
+	local RemotesC = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Remotes)
+	local sent = {}
+	RemotesC.Light.OnServerEvent:Connect(function(_, which) table.insert(sent, which or "auto") end)
+	local me = game_:GetService("Players").LocalPlayer
+	local body = me.Character
+	me:SetAttribute("LightKey", nil)
+	body:SetAttribute("Weapon", "PipeClub")
+	check("flashlight: F with a blade is still block and parry", FLC.Began("KeyCode.F", false) == false and #sent == 0)
+	check("flashlight: F with the pack open switches the chest light", FLC.Began("KeyCode.F", true) == true and sent[1] == "Chest")
+	body:SetAttribute("Weapon", "Whisper")
+	check("flashlight: F with a gun out switches the light", FLC.Began("KeyCode.F", false) == true and sent[2] == "auto")
+	me:SetAttribute("LightKey", "Four")
+	body:SetAttribute("Weapon", "PipeClub")
+	check("flashlight: rebound, F blocks again and the new key works with anything in hand", FLC.Began("KeyCode.F", false) == false and FLC.Began("KeyCode.Four", false) == true and #sent == 3)
+	me:SetAttribute("LightKey", nil)
+	local rows = {}
+	FLC.Rows(nil, function(_, text, buttons) table.insert(rows, { text, buttons }) end)
+	check("flashlight: the loadout panel shows the key and lets it change", #rows == 1 and rows[1][1]:find("LIGHT KEY") ~= nil and rows[1][2][1].text == "Change")
+	check("flashlight: no errors", #M.errors == 0)
+end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

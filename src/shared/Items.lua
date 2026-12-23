@@ -78,6 +78,9 @@ Items.Defs = {
 	Cyberdog = { Name = "Cyberdog Frame", Type = "Companion", Companion = "Cyberdog" },
 	DroneShell = { Name = "Drone Shell", Type = "Companion", Companion = "Drone" },
 	CyberGraft = { Name = "Cyber Graft", Type = "Companion", Graft = true },
+	-- the flashlight (server/Flashlight): carried, it rides clipped to the chest; a cell loads whichever light is in use
+	Flashlight = { Name = "Flashlight", Type = "Tool", Flashlight = true },
+	LightCell = { Name = "Light Cell", Type = "Consumable", Cell = true },
 	Manifest = { Name = "Line 9 Manifest", Type = "Material", Size = { 1, 1 }, Weight = 0.05, Stack = 1 },
 }
 
@@ -110,6 +113,8 @@ local SHAPES = {
 	Cyberdog = { Size = { 2, 2 }, Weight = 6, Stack = 1 },
 	DroneShell = { Size = { 2, 1 }, Weight = 3, Stack = 1 },
 	CyberGraft = { Size = { 1, 1 }, Weight = 0.8, Stack = 1 },
+	Flashlight = { Size = { 1, 1 }, Weight = 0.35, Stack = 1 },
+	LightCell = { Size = { 1, 1 }, Weight = 0.06, Stack = 6 },
 	CageCell = { Size = { 1, 1 }, Weight = 1.5, Stack = 3 },
 	SootPoncho = { Size = { 2, 2 }, Weight = 0.8 },
 	SentryUniform = { Size = { 2, 2 }, Weight = 1.2 },
@@ -269,7 +274,7 @@ Items.LootTables = {
 	},
 	Vault = {
 		{ "Scrap", 1, 6, 12 }, { "Wire", 1, 3, 6 }, { "Battery", 0.8, 1, 3 }, { "Powder", 0.7, 2, 4 }, { "ArcCell", 0.8, 6, 12 },
-		{ "Medkit", 0.8, 1, 3 }, { "BreachingCharge", 0.5, 1, 1 }, { "PipeGrenade", 0.5, 1, 3 },
+		{ "Medkit", 0.8, 1, 3 }, { "BreachingCharge", 0.5, 1, 1 }, { "PipeGrenade", 0.5, 1, 3 }, { "LightCell", 0.5, 2, 4 }, { "Flashlight", 0.2, 1, 1 },
 		{ "Hemostat", 0.4, 1, 2 }, { "SurgeryKit", 0.2, 1, 1 }, { "Painkillers", 0.4, 1, 2 }, { "PlateCarrier", 0.2, 1, 1 },
 		{ "Sledge", 0.2, 1, 1 }, { "ArcPistol", 0.2, 1, 1 }, { "WhisperMkIV", 0.15, 1, 1 }, { "M2011", 0.12, 1, 1 }, { "M45A1SD", 0.1, 1, 1 }, { "Round45", 0.4, 8, 16 }, { "RiotPlate", 0.15, 1, 1 }, { "ConduitHarness", 0.12, 1, 1 },
 		{ "ReflexOptic", 0.12, 1, 1 }, { "ServoArm", 0.12, 1, 1 }, { "NeuralCore", 0.1, 1, 1 }, { "OverclockCore", 0.05, 1, 1 },
@@ -287,7 +292,7 @@ Items.LootTables = {
 	-- salvage from broken props
 	Streetlight = { { "Pipe", 1, 1, 2 }, { "Battery", 0.8, 1, 1 }, { "Glass", 0.6, 1, 2 } },
 	Sign = { { "SheetMetal", 1, 1, 2 }, { "Pipe", 0.6, 1, 1 } },
-	Crate = { { "Scrap", 0.8, 1, 3 }, { "Cloth", 0.6, 1, 2 }, { "Ration", 0.3, 1, 1 } },
+	Crate = { { "Scrap", 0.8, 1, 3 }, { "LightCell", 0.2, 1, 1 }, { "Cloth", 0.6, 1, 2 }, { "Ration", 0.3, 1, 1 } },
 	Barrel = { { "Scrap", 0.8, 1, 2 }, { "Powder", 0.35, 1, 2 } },
 	Fence = { { "Pipe", 0.9, 1, 2 }, { "SheetMetal", 0.5, 1, 1 } },
 	Vending = { { "Glass", 0.9, 1, 3 }, { "Battery", 0.7, 1, 1 }, { "Ration", 0.6, 1, 2 }, { "SheetMetal", 0.4, 1, 1 } },
@@ -299,7 +304,7 @@ Items.LootTables = {
 		{ "Scrap", 0.8, 1, 3 }, { "Wire", 0.6, 1, 3 }, { "Medkit", 0.45, 1, 1 }, { "ArcCell", 0.5, 4, 8 }, { "Ration", 0.4, 1, 2 },
 		{ "RebarBlade", 0.1, 1, 1 }, { "PlatedHelm", 0.08, 1, 1 }, { "ConduitHarness", 0.05, 1, 1 }, { "ReflexOptic", 0.05, 1, 1 }, { "PipeGrenade", 0.2, 1, 1 },
 		{ "Round762x51", 0.3, 5, 16 }, { "M1Garand", 0.08, 1, 1 }, { "Round45", 0.25, 6, 12 }, { "M45A1", 0.06, 1, 1 },
-		{ "DataShard", 0.25, 1, 1 }, { "TrailChip", 0.03, 1, 1 }, { "FocusChip", 0.03, 1, 1 }, { "StrongroomKey", 0.06, 1, 1 }, -- a crew that works the valley keeps a long rifle
+		{ "DataShard", 0.25, 1, 1 }, { "LightCell", 0.3, 1, 2 }, { "TrailChip", 0.03, 1, 1 }, { "FocusChip", 0.03, 1, 1 }, { "StrongroomKey", 0.06, 1, 1 }, -- a crew that works the valley keeps a long rifle
 	},
 	-- station sentries carry what security carries: 9mm for a sidearm (sometimes the sidearm itself) or 5.56 for a
 	-- rifle (sometimes the carbine itself), never the .22 a conduit's quiet pistol takes (owner, 2026-11-12)
@@ -311,11 +316,11 @@ Items.LootTables = {
 		{ "Scrap", 0.8, 1, 2 }, { "Ration", 0.45, 1, 1 }, { "Cloth", 0.4, 1, 2 }, { "Wire", 0.3, 1, 2 },
 		{ "Medkit", 0.15, 1, 1 }, { "ShockBaton", 0.08, 1, 1 }, { "Bandage", 0.35, 1, 2 }, { "Tourniquet", 0.12, 1, 1 },
 		{ "PlateCarrier", 0.06, 1, 1 }, { "DutyBelt", 0.12, 1, 1 }, -- security's own kit
-		{ "SentryUniform", 0.1, 1, 1 }, { "Bolt", 0.3, 1, 3 }, { "StrongroomKey", 0.04, 1, 1 },
+		{ "SentryUniform", 0.1, 1, 1 }, { "Bolt", 0.3, 1, 3 }, { "LightCell", 0.4, 1, 2 }, { "Flashlight", 0.08, 1, 1 }, { "StrongroomKey", 0.04, 1, 1 },
 	},
 	-- the barrens under the Sumps (server/Barrens.lua): the stores of the hall, rich in implants and cells
 	Barrens = {
-		{ "ArcCell", 1, 10, 20 }, { "Battery", 0.9, 2, 4 }, { "Wire", 0.8, 3, 6 }, { "Medkit", 0.6, 1, 2 },
+		{ "ArcCell", 1, 10, 20 }, { "Battery", 0.9, 2, 4 }, { "Wire", 0.8, 3, 6 }, { "Medkit", 0.6, 1, 2 }, { "LightCell", 0.6, 2, 4 },
 		{ "SurgeryKit", 0.25, 1, 1 }, { "Hemostat", 0.4, 1, 1 }, { "Splint", 0.3, 1, 1 },
 		{ "ReflexOptic", 0.3, 1, 1 }, { "TargetingLens", 0.3, 1, 1 }, { "AudioPickup", 0.3, 1, 1 }, { "ChemSniffer", 0.3, 1, 1 },
 		{ "ServoArm", 0.3, 1, 1 }, { "ArcGauntlet", 0.25, 1, 1 }, { "NeuralCore", 0.3, 1, 1 }, { "OverclockCore", 0.2, 1, 1 },
@@ -326,6 +331,7 @@ Items.LootTables = {
 	StreetStash = {
 		{ "Round556", 1, 30, 60 }, { "Round556AP", 0.6, 10, 20 }, { "Medkit", 0.8, 1, 2 }, { "Hemostat", 0.5, 1, 1 }, { "SurgeryKit", 0.25, 1, 1 },
 		{ "DataShard", 0.7, 1, 2 }, { "Battery", 0.6, 2, 3 }, { "TargetingLens", 0.2, 1, 1 }, { "NeuralCore", 0.15, 1, 1 }, { "PlateCarrier", 0.2, 1, 1 },
+		{ "LightCell", 0.6, 2, 3 },
 	},
 	-- the hall's overseers' pockets
 	Overseer = {

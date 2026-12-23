@@ -142,6 +142,11 @@ local ok, err = pcall(function()
 		end
 	end
 	-- wounds on every player body (isolated: a fault here must not stop the city)
+	-- the flashlight on the chest or the gun's rail (isolated like the rest of the late systems)
+	local lightOk, lightErr = pcall(require(Server.Flashlight).Init)
+	if not lightOk then
+		warn("[Flashlight] failed:", lightErr)
+	end
 	local medOk, medErr = pcall(require(Server.Medicine).Init)
 	if not medOk then
 		warn("[Medicine] failed:", medErr)
