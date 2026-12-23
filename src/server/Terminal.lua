@@ -29,6 +29,11 @@ local function builds()
 	return require(script.Parent.Builds)
 end
 
+local function city() -- by name: City's own requires lead back here, and the type checker refuses the circle
+	local name = "City"
+	return require(script.Parent[name])
+end
+
 local Terminal = {}
 local board = {} -- [id] = { Id, Kind, Title, Target, Need, Reward, Danger }
 local open = {} -- player -> true while the console is open
@@ -70,6 +75,16 @@ function Terminal.BuildBoard()
 			if e and e.Kind == "Bounty" then
 				board["Bounty_" .. e.Boss:gsub("%s", "")] = { Id = "Bounty_" .. e.Boss:gsub("%s", ""), Kind = "Bounty", Title = ("Bounty: %s, somewhere in the valley"):format(e.Boss), Target = e.Boss, Need = 1, Reward = T.Rewards.Bounty, Danger = "Severe" }
 			end
+		end
+	end
+	-- FREIGHT (owner, 2026-12-23: "No clear loop to play"): work every bay computer offers from the first log-in,
+	-- no contact needed. Line 9 freight is held in each core district by whoever lives there; take it back.
+	for i, d in city().Districts do
+		if not d.Outer then
+			local reward = T.Rewards.Freight[d.Danger] or T.Rewards.Freight.Medium
+			local name = string.upper(d.Name)
+			board["Freight_" .. i] = { Id = "Freight_" .. i, Kind = "Freight", Target = d.Name, Need = T.FreightNeed, Reward = reward, Danger = d.Danger,
+				Title = ("LINE 9 . FREIGHT HELD . %s"):format(name), Line = ("FREIGHT HELD . %s"):format(name) }
 		end
 	end
 	board.Raid = { Id = "Raid", Kind = "Raid", Title = "Clear the Blackout raid", Target = "Any", Need = 1, Reward = T.Rewards.Raid, Danger = "High" }
@@ -255,7 +270,7 @@ function Terminal.Accept(player, id)
 	if not k or not def then
 		return false, "No such contract"
 	end
-	if not k.Contacts.Broker then
+	if def.Kind ~= "Freight" and not k.Contacts.Broker then
 		return false, "RAIDS is locked: find the Broker"
 	end
 	if k.Contracts[id] then
@@ -272,7 +287,7 @@ function Terminal.Accept(player, id)
 		return false, ("You can hold %d contracts"):format(T.MaxActive)
 	end
 	k.Contracts[id] = { Done = 0 }
-	announce(player, "Contract accepted: " .. def.Title, "Info")
+	announce(player, if def.Kind == "Freight" then "> " .. def.Title .. " . . . TAKEN" else "Contract accepted: " .. def.Title, "Info")
 	Terminal.Push(player)
 	return true
 end
@@ -296,7 +311,7 @@ function Terminal.Intel(player)
 	end
 	local candidates = {}
 	for id, def in board do
-		if not k.Contracts[id] and not def.Trial then
+		if not k.Contracts[id] and not def.Trial and def.Kind ~= "Freight" then
 			table.insert(candidates, id)
 		end
 	end
@@ -316,9 +331,17 @@ local function complete(player, k, id)
 	k.Completed = (k.Completed or 0) + 1
 	-- the pay rides with the body until it is home (round 5: server/Builds)
 	builds().Earn(player, 0, def.Reward.Credits)
-	economy().AddLoyalty(player, "Broker", Config.World.Loyalty.PerContract)
+	if def.Kind ~= "Freight" then
+		economy().AddLoyalty(player, "Broker", Config.World.Loyalty.PerContract)
+	end
 	for itemId, n in def.Reward.Items or {} do
 		Inventory.Add(player, itemId, n)
+	end
+	if def.Kind == "Freight" then
+		-- the machine's own work: a terse line to the one who did it, nothing to the server
+		announce(player, ("> %s . . . CLEARED . %d CR HELD"):format(def.Line, def.Reward.Credits), "Reward")
+		Terminal.Push(player)
+		return
 	end
 	if def.Trial then
 		k.Grade = def.Trial
@@ -341,7 +364,7 @@ local function progress(player, kind, target, n)
 			state.Done = (state.Done or 0) + n
 			if state.Done >= def.Need then
 				complete(player, k, id)
-			else
+			elseif def.Kind ~= "Freight" then -- freight counts on the goal line (server/Path)
 				announce(player, ("%s: %d/%d"):format(def.Title, state.Done, def.Need), "Info")
 			end
 		end
@@ -474,7 +497,12 @@ function Terminal.Init()
 				end
 			end
 		end
+		local at = model:GetPivot().Position
+		local district = city().DistrictAt(at)
 		for _, p in who do
+			if district and not model:GetAttribute("Owner") then
+				progress(p, "Freight", district.Name, 1)
+			end
 			local site = model:GetAttribute("Site")
 			if site then
 				progress(p, "Clear", site, 1)

@@ -1642,6 +1642,46 @@ do
 		Terminal.Open(player)
 		check("computer: the first log-in uploads the stack", pd.Knowledge.Uploaded == true)
 		pd.Knowledge.Grade = 0 -- every contract open to a SPECIAL grade (the grade gates have their own checks)
+		-- the loop (2026-12-23): freight work from the first log-in, said on one goal line, paid at home
+		do
+			local Path = M.mockEnv.__require(SSS.Server.Path)
+			local Builds_ = M.mockEnv.__require(SSS.Server.Builds)
+			local NPCs_ = M.mockEnv.__require(SSS.Server.NPCs)
+			local hadComputer = pd.Hideout.Modules.Computer
+			pd.Hideout.Modules.Computer = true
+			pd.Carried = nil
+			local fid
+			for id, d in board do if d.Kind == "Freight" and d.Target == "Transit Hub" then fid = id end end
+			local step0, line0 = Path.Step(player)
+			check("loop: with a stack and no job, the line counts the open freight", step0 == "Board" and line0 ~= nil and line0:find("FREIGHT . 4 OPEN", 1, true) ~= nil)
+			check("loop: the computer gives freight work with no contact met", fid ~= nil and pd.Knowledge.Contacts.Broker == nil and Terminal.Accept(player, fid) == true)
+			local step1, line1 = Path.Step(player)
+			check("loop: the line names the job and its count", step1 == "Work" and line1:find("FREIGHT HELD . TRANSIT HUB . 0/4", 1, true) ~= nil)
+			local hand = M.newInstance("Model"); hand.Name = "Raider"
+			local body = M.newInstance("Part"); body.CFrame = M.CF.new(20, 3, -420); body.Parent = hand; hand.PrimaryPart = body
+			local elsewhere = M.newInstance("Model"); elsewhere.Name = "Raider"
+			local body2 = M.newInstance("Part"); body2.CFrame = M.CF.new(420, 3, 0); body2.Parent = elsewhere; elsewhere.PrimaryPart = body2
+			NPCs_.Killed:Fire("Raider", elsewhere, player); run(0.1)
+			check("loop: a kill in another district does not count", pd.Knowledge.Contracts[fid] ~= nil and pd.Knowledge.Contracts[fid].Done == 0)
+			for _ = 1, board[fid].Need do NPCs_.Killed:Fire("Raider", hand, player) end
+			run(0.2)
+			local step2, line2 = Path.Step(player)
+			check("loop: the job done, the pay is carried and the line sends you home", pd.Knowledge.Contracts[fid] == nil and pd.Carried ~= nil and pd.Carried.Credits == board[fid].Reward.Credits and step2 == "Home" and line2:find("PAY HELD . 60 CR", 1, true) ~= nil)
+			local sent = false
+			run(1.2)
+			for _, e in M.FireLog do if e[1] == "QuestChanged" and type(e[3]) == "string" and e[3]:find("PAY HELD", 1, true) then sent = true end end
+			check("loop: the line reaches the client when it changes", sent)
+			Builds_.Bank(player)
+			check("loop: banked at home, the line is back at the board", (Path.Step(player)) == "Board" and Terminal.Accept(player, fid) == true)
+			Terminal.Abandon(player, fid)
+			pd.Knowledge.Uploaded = false
+			check("loop: a bay with no stack says to log in", (Path.Step(player)) == "Login")
+			pd.Knowledge.Uploaded = true
+			pd.Hideout.Modules.Computer = hadComputer
+			pd.Knowledge.Completed = 0
+			pd.Carried = nil
+			pd.War.Credits = 0
+		end
 		check("computer: RAIDS is locked until the Broker is met", Terminal.Accept(player, cid) == false)
 		Terminal.Meet(player, "Broker"); run(0.1)
 		check("computer: meeting the Broker unlocks RAIDS", pd.Knowledge.Contacts.Broker == true and Terminal.Accept(player, cid) == true)

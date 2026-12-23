@@ -3,10 +3,25 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor: a clear loop (2026-12-23, Endeavor v193)
+
+- [ ] New character: after the station you come up a freight lift in a free bay with the manifest. A line fades in
+      low on the screen: "> LINE 9 . MANIFEST . UNSIGNED". Claim the bay.
+- [ ] The line changes to "> BAY nn . TERMINAL . NO STACK". Log in at the bay's computer (X).
+- [ ] The computer now has a FREIGHT section at the top with four jobs, one per city district, with no contact to
+      find first. The line reads "> BAY nn . FREIGHT . 4 OPEN". Accept the Transit Hub one (the easiest).
+- [ ] The line reads "> FREIGHT HELD . TRANSIT HUB . 0/4". Put down four hostiles inside the Transit Hub. The count
+      on the line goes up with each one. A kill in another district does not count.
+- [ ] After the fourth: "> PAY HELD . 60 CR . BAY nn". Die now and the pay is lost. Get home to your bay and the
+      credits are banked, and the line goes back to "FREIGHT . 4 OPEN". Take the next job.
+- [ ] The line only shows when it changes, then fades (the quiet HUD). RAIDS, HOUSE and MARKET are still locked
+      until you find their contacts.
+- [ ] A character whose bay has no computer still gets the old random task line.
+
 ## Endeavor and Front: no more stuck players (2026-12-23, Endeavor v192, Front v65)
 
-- [ ] Start a new character alone on a server and finish the station. In the city, a task line shows once (before,
-      the first player on a server got no task at all).
+- [ ] Start a new character alone on a server and finish the station. In the city, a goal line shows once (before,
+      the first player on a server got no line at all).
 - [ ] Die to a guard in the station. You are back at the checkpoint in about 2 seconds, with no 30 second crawl first.
 - [ ] Tap in to the Front from a Neural Net terminal several times over a few days. If the trip ever fails, the dark
       uplink screen clears by itself and you can move (before, it stayed dark until you rejoined).

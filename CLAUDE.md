@@ -1380,6 +1380,19 @@ Client tab screenshot, because Andy cannot read logs another way.
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
+- Endeavor v193 (2026-12-23): the clear loop, first cut (Andy's card pick "No clear loop to play"; built on the
+  recommended picks while his three loop cards were open: contract runs, a terse line, a first-job chain).
+  Terminal board Kind "Freight" (`Freight_<i>` per core district, T.Rewards.Freight by Danger, T.FreightNeed 4;
+  `def.Line` = the short form): accepted with no contact, counted from NPCs.Killed by City.DistrictAt(the body) (not
+  `Owner` models), paid through Builds.Earn (carried until home), repeatable, quiet (no server-wide line, no Broker
+  trust, never given as rival intel). Client: FREIGHT rows above RAIDS in renderTerminal. `src/server/Path.lua`
+  (Init from Main in a pcall): `Path.Step(player)` reads the step from the profile, never stores it: Sign (manifest,
+  no bay) -> Login (bay computer, no stack) -> Board (n open) -> Work (the held contract, d/n) -> Home (carried
+  credits) -> Board; nil in the station or with no computer. A 1 s loop sends the line when it changes over
+  Remotes.QuestChanged with no count (the client shows it as is in the quiet "Quest" note); Quests.Push defers to
+  it, so the random task only shows when the loop has no line. Terminal requires City by name (`city()`): a plain
+  require is a circle the type check refuses. Not done: lit Line 9 signs leading to the job (card open), a bay
+  claimed with scrap has no computer and so no loop line. Tests: "loop:" in scenario.lua.
 - Endeavor v192 + Front v65 (2026-12-23): Andy: "GET THE GAME TO A PLAYABLE STATE"; his card pick: "No clear loop to
   play" (the loop work follows; this round is the stuck spots a read-through of the new-player path found, none seen
   by the mock). Lifecycle.Spawn connects `Died` before anything else and protects the rest (a failed body retries

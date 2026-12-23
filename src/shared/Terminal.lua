@@ -74,6 +74,14 @@ Terminal.Rewards = {
 	Street = { Credits = 380, Items = { Round556 = 30, Bandage = 2 } }, -- the lift street (server/Street.lua)
 	Trial = { Credits = 150, Items = { DataShard = 1 } }, -- a passed trial raises the grade (shared/Builds)
 }
+-- FREIGHT: the bay computer's own work, open from the first log-in (no contact): clear the hands holding Line 9
+-- freight in a core district. Pay by the district's danger, carried home like any other.
+Terminal.Rewards.Freight = {
+	Low = { Credits = 60, Items = { Bandage = 1 } },
+	Medium = { Credits = 95, Items = { Bandage = 1, Ration = 1 } },
+	High = { Credits = 150, Items = { Medkit = 1, Ration = 1 } },
+}
+Terminal.FreightNeed = 4 -- hostiles to put down in the district
 Terminal.MaxActive = 2 -- contracts you can hold at once
 
 return Terminal

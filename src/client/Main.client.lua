@@ -835,7 +835,8 @@ Remotes.LoadoutChanged.OnClientEvent:Connect(function(data)
 end)
 
 Remotes.QuestChanged.OnClientEvent:Connect(function(title, progress, count)
-	Vitals.Note("Quest", if title then ("> %s   %d/%d"):format(string.upper(title), progress, count) else "")
+	-- a line with no count is the loop's own machine line (server/Path), already written out
+	Vitals.Note("Quest", if not title then "" elseif count then ("> %s   %d/%d"):format(string.upper(title), progress, count) else title)
 end)
 
 -- ===== Death screen =====
@@ -1945,6 +1946,23 @@ renderTerminal = function(t)
 	for _, v in t.Vows or {} do
 		addRow(terminalPanel, "  > VOW . " .. v.Name, if v.Held then { { text = "Break", color = Color3.fromRGB(110, 60, 40), fn = send("Break") } } else { { text = "Swear", fn = send("Vow", v.Id) } }, if v.Held then Color3.fromRGB(255, 210, 120) else DIM)
 	end
+	-- FREIGHT: the computer's own work, open from the first log-in
+	do
+		local any = false
+		for _, c in t.Contracts do
+			if c.Kind == "Freight" then
+				if not any then
+					any = true
+					addRow(terminalPanel, "FREIGHT  -  LINE 9", {}, GREEN)
+				end
+				if c.Active then
+					addRow(terminalPanel, ("  %s  -  %d/%d  -  %d cr"):format(c.Title, c.Done, c.Need, c.Credits), { { text = "Drop", color = Color3.fromRGB(110, 60, 40), fn = send("Abandon", c.Id) } }, Color3.fromRGB(255, 210, 120))
+				else
+					addRow(terminalPanel, ("  %s  -  %s  -  %d cr"):format(c.Title, c.Danger, c.Credits), { { text = "Accept", color = Color3.fromRGB(50, 110, 70), fn = send("Accept", c.Id) } })
+				end
+			end
+		end
+	end
 	-- RAIDS
 	if not t.Apps.RAIDS then
 		addRow(terminalPanel, "RAIDS  -  locked: " .. (t.Locked.RAIDS or ""), {}, DIM)
@@ -1953,7 +1971,9 @@ renderTerminal = function(t)
 		for _, c in t.Contracts do if c.Active then active += 1 end end
 		addRow(terminalPanel, ("RAIDS  -  contracts on the board (%d/%d held)"):format(active, t.MaxActive or 2), {}, GREEN)
 		for _, c in t.Contracts do
-			if c.Active then
+			if c.Kind == "Freight" then
+				continue
+			elseif c.Active then
 				addRow(terminalPanel, ("  %s  -  %d/%d  -  %d cr"):format(c.Title, c.Done, c.Need, c.Credits), { { text = "Drop", color = Color3.fromRGB(110, 60, 40), fn = send("Abandon", c.Id) } }, Color3.fromRGB(255, 210, 120))
 			else
 				if c.Lock then

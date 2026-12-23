@@ -93,6 +93,14 @@ local ok, err = pcall(function()
 	end
 	Terminal.Init()
 	Terminal.BuildBoard() -- from the frontier layout
+	do -- the loop's goal line (server/Path): on its own, so a fault in it cannot stop the start
+		local okPath, errPath = pcall(function()
+			require(Server.Path).Init()
+		end)
+		if not okPath then
+			warn("[Path] init failed:", errPath)
+		end
+	end
 	local contactsOk, contactsErr = pcall(Contacts.Init)
 	if not contactsOk then
 		warn("[Contacts] failed:", contactsErr)

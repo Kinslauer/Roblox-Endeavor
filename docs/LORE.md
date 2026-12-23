@@ -340,6 +340,11 @@ How to read it:
    facilities). (One way down, the Sumps shaft to Barrens Hall 2, is now Canon.) Limit: not by Line 9.
 
 ## Change log
+- 2026-12-23: FREIGHT on the bay computer (Andy: "No clear loop to play"; the link is Claude's, Andy may revise). The
+  computer is built from Line 9 crates, so it lists the line's freight from the first log-in, with no contact:
+  "LINE 9 . FREIGHT HELD . <district>", one per core district. Whoever lives there holds the crates; putting four of
+  them down clears the entry and credits the conduit, paid when the pay is home. Who posts the freight and who pays
+  is never said (open question 2). The Broker's RAIDS, the Fixer and the Dealer are unchanged and still must be found.
 - 2026-12-22: the 2011 and the .45 in the city, and suppressors on the Front's pistols (Andy's request; places and prices
   Claude's). Sentries still carry only 9mm and 5.56. Nothing here touches an open question.
 - 2026-12-11: the core's lots filled (Endeavor round "Fill and light the city"): raider camps behind scrap walls in

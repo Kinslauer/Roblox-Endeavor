@@ -31,6 +31,14 @@ for _, def in Quests.Defs do
 end
 
 function Quests.Push(player)
+	-- the loop's own line (server/Path) comes first; the random task only shows when the loop has nothing to say
+	local okP, has = pcall(function()
+		return require(script.Parent.Path).Step(player) ~= nil
+	end)
+	if okP and has then
+		require(script.Parent.Path).Push(player, true)
+		return
+	end
 	local profile = PlayerData.Get(player)
 	local quest = profile and profile.Quest
 	if quest then
