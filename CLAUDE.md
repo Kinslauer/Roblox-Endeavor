@@ -1380,6 +1380,9 @@ Client tab screenshot, because Andy cannot read logs another way.
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
+- Endeavor v190 (2026-12-22): the flashlight (block "The flashlight"). Real server: start 10.7s, 0 warnings; both
+  Whispers carry Light_Polymer + LightLens_GlassDark and the beam frame lies along the bore. Unseen in game: all of
+  it, most of all the beam's look and brightness in the station. Awaits Andy: docs/TESTING.md "Endeavor: the flashlight".
 - Endeavor v189 + Front v64 (2026-12-22): the bodycam look in first person and Endeavor's impacts on the Front (block
   "The bodycam look"). Real servers: Endeavor start 11.9s, Front 6.8s, 0 warnings; both overlay images load. Awaits
   Andy: docs/TESTING.md "Endeavor and Front: the bodycam look in first person".

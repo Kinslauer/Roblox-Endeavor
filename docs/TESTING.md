@@ -3,7 +3,7 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
-## Endeavor: the flashlight (2026-12-22)
+## Endeavor: the flashlight (2026-12-22, Endeavor v190)
 
 - [ ] Start a new character (or F2 → Train intro → Replay). Once the cloak is off, a small olive torch is clipped on
       the left of your chest. It is not in the pockets (Tab).
