@@ -1396,6 +1396,12 @@ Client tab screenshot, because Andy cannot read logs another way.
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
 ## State (2026-11-13)
+- Endeavor v197 (2026-12-23): a pre-rendered opening for the train ride, played as a 48-picture flipbook (block "The
+  bodycam look", Flipbook). Real server: start 10.2s, 0 warnings, all 48 frames load. Awaits Andy: docs/TESTING.md
+  "Endeavor: a pre-rendered opening for the train ride".
+- Endeavor v196 + Front v66 (2026-12-23): the eye in first person (block "The bodycam look", The eye). Real servers:
+  Endeavor 10.9s, Front 4.9s, 0 warnings; the glare image loads. Awaits Andy: docs/TESTING.md "Endeavor and Front:
+  the eye in first person".
 - Endeavor v194 (2026-12-23): the way to the job and the first job (Andy's card picks: main loop "Contract runs",
   pointing the way "Both", first minutes "A fixed first job"). `Path.Step` returns a third value, the step's place
   (free bay / own bay / the freight district's centre) -> player attribute `PathTarget`. `src/server/Waysigns.lua`

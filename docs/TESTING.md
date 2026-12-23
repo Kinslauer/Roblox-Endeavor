@@ -1877,7 +1877,7 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 - [ ] Front: shoot a wall, a truck, wood, glass and the ground: each throws its own dust, sparks, splinters or glitter
       and leaves a small hole, like Endeavor's.
 
-## Endeavor and Front: the eye in first person (2026-12-23, Endeavor v__E__, Front v__F__)
+## Endeavor and Front: the eye in first person (2026-12-23, Endeavor v196, Front v66)
 - [ ] First person (Endeavor P, or the Front): every 5 to 11 seconds the view blinks, very quickly, with soft lids
       from above and below (dark red outside in daylight, black in the dark). No blink while aiming, holding the left
       mouse button, or for a few seconds after a fight or a wound.
@@ -1889,7 +1889,7 @@ height) and laid out to match them. Side views beside the numbers: /mnt/project-
 - [ ] Far away things (past about 200 studs) are slightly soft; anything at fighting range is sharp. Endeavor third
       person: the city's own soft distance as before.
 
-## Endeavor: a pre-rendered opening for the train ride (2026-12-23, Endeavor v__E__)
+## Endeavor: a pre-rendered opening for the train ride (2026-12-23, Endeavor v197)
 - [ ] Start the train ride (a new character, or F2 > Train intro > Replay): before the title, a 4-second shot of the
       empty car plays, rendered in Blender: the camera drifts down the aisle while warm tunnel lamps sweep past the
       windows. It fades in and out, then the live ride starts as before. Space skips it.
