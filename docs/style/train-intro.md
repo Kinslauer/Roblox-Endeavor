@@ -22,7 +22,7 @@ One feeling per beat, in order (Andy's pick "All three in order"):
 - Riding: lonely mystery. The car is near empty, the window is black, amber lamps sweep by, a tube flickers, the
   face in the glass is a stranger's until it is made yours.
 - The brake: dread. The squeal, the lamps slowing, the lit platform drowning the reflection.
-- The draw: cold readiness. Stand, step to the door, the pistol comes up and is racked as the doors open.
+- The draw: cold readiness. Stand, step to the door, the doors open, and the car waits: your own press draws the pistol and racks it.
 (Andy may add what makes each feeling, as in his cat example.)
 
 ## Style rules (proposed from Andy's earlier picks; confirm or change)
@@ -37,6 +37,11 @@ One feeling per beat, in order (Andy's pick "All three in order"):
 - One font: Oswald (the UI kit's Title), all caps, spaced.
 - Text is machine text and terse (show, don't tell): the title, the car display, nothing that explains.
 
+- The face is always obscured: the lower half is covered by a respirator, a wrap or a cybernetic jaw, on every look
+  (Andy, 2026-12-24). There is no bare choice.
+- The pistol rides in the thigh holster from the first frame, and only the player's own press draws it (Andy,
+  2026-12-24). It never draws by itself; it comes straight up out of the leather, in the hand.
+
 ## Things we do not want to see
 - Neon everywhere, purple or magenta gradients, cyan glow on things inside the car.
 - Any line of text that explains a control, the story or a system.
@@ -46,6 +51,8 @@ One feeling per beat, in order (Andy's pick "All three in order"):
 - Two weapons in one hand, a weapon visible before the cloak comes off.
 
 ## Change log
+- 2026-12-24: prototype 3: a thigh holster, the draw on the player's press (E or left click), masks are Respirator /
+  Wrap / Jaw plate with no bare face; the Jaw scar went, since every mask hides it.
 - 2026-12-24: prototype 2, "just needs a better modeling job" (Andy): a real human head and hands, a simulated jacket
   and hood, modelled gear, car, tunnel, platform and pistol. Layout, timing, camera and the kind of light are as in prototype 1.
 - 2026-12-24: Andy's card picks written in; first browser prototype.

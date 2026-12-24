@@ -1,6 +1,6 @@
 # Stage 2: the whole rider as one GLB: head and hands, eyes, hair, clothes with their seams and hardware, face gear.
 #   blender -b --python rider.py -- [--look]      (after sim.py coat, up, down)
-import sys, os, math, glob, time
+import sys, os, math, glob, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh, numpy as np
 from mathutils import Vector, Matrix
@@ -568,6 +568,180 @@ def wrap():
         return {"head": h, "spine_03": 1 - h}
     gear("Mask_Wrap", "Wrap", b, wt, tile=0.11)
 
+def plate(name, m, a0, a1, zt, zb, th, nu=25, nv=13, off=0.0045, bev=0.0028, tuck=0.0, tile=0.1):
+    def b(k):
+        s, t = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv))
+        s, t = s ** 2 * (3 - 2 * s), t ** 2 * (3 - 2 * t)          # rows gather at the edges, where the bevel is
+        AZ = a0 + (a1 - a0) * s
+        top, bot = zt(k, AZ), zb(k, AZ)
+        Z = top + (bot - top) * t
+        Rr = k.sheet(AZ, Z, (5, 5), 3)
+        e = np.minimum(np.minimum(s, 1 - s) * abs(a1 - a0) * 0.085, np.minimum(t, 1 - t) * np.abs(top - bot))
+        Rr = Rr + off + th * SM(e / bev) - np.where(e < 1e-7, off * 0.8, 0)
+        P = k.pt(AZ, Z, Rr)
+        P[..., 1] += tuck * SM((t - 0.55) / 0.45)
+        return P.reshape(-1, 3), [(f[::-1], uv) for f, uv in grid(nu, nv)]      # faces look outward
+    gear(name, m, b, tile=tile)
+
+def jaw():
+    """the lower face replaced: a sealed under-layer, a grille where the mouth was, plates along the jaw to a hinge at each ear"""
+    A = lambda a: np.abs(a)
+    line = lambda k, a: k.nose[2] - 0.010 + 0.020 * SM((A(a) - 0.25) / 0.5) + 0.012 * SM((A(a) - 0.9) / 0.6)       # the seam under nose and cheekbone
+    foot = lambda k, a: k.mouth[2] - 0.070 + 0.058 * SM((A(a) - 0.45) / 1.2)                                   # under the chin, up to the ear
+    # the respirator's shell stops at the chin: the same seal closes it below, so no skin shows from under
+    plate("Mask_Resp_Seal", "Rubber", -1.15, 1.15, lambda k, a: k.mouth[2] - 0.012 + 0.020 * SM((A(a) - 0.3) / 0.8), foot, 0.0006, 65, 21, off=0.0050, bev=0.004, tuck=0.003)
+    plate("Mask_Jaw_Seal", "Rubber", -1.62, 1.62, line, foot, 0.0006, 97, 33, off=0.0038, bev=0.004, tuck=0.003)
+    seam = lambda k: min(k.mouth[2] + 0.006, float(line(k, 0.0)) - 0.011)                              # the lip plate always has room under the nose
+    # the grille: seven uprights
+    for i in range(7):
+        c = (i - 3) * 0.088
+        plate(f"Mask_Jaw_Slat{i}", "Metal", c - 0.030, c + 0.030, lambda k, a: seam(k) - 0.001 - 0.05 * a ** 2, lambda k, a: k.mouth[2] - 0.021 + 0.05 * a ** 2, 0.0048, 9, 13, bev=0.0016)
+    plate("Mask_Jaw_Lip", "Metal", -0.36, 0.36, lambda k, a: line(k, a) - 0.003, lambda k, a: seam(k) + 0.001 - 0.05 * a ** 2, 0.0036, 41, 11)
+    plate("Mask_Jaw_Chin", "Metal", -0.40, 0.40, lambda k, a: k.mouth[2] - 0.025 + 0.05 * a ** 2, lambda k, a: foot(k, a) + 0.004, 0.0056, 41, 15, tuck=0.010)
+    for sg in (-1, 1):
+        o = lambda q: (sg * q[0], sg * q[1]) if sg > 0 else (sg * q[1], sg * q[0])
+        plate(f"Mask_Jaw_Cheek{sg}", "Metal", *o((0.44, 0.93)), lambda k, a: line(k, a) - 0.004, lambda k, a: line(k, a) * 0.52 + foot(k, a) * 0.48 + 0.0015, 0.0034, 31, 13)
+        plate(f"Mask_Jaw_Side{sg}", "Metal", *o((0.44, 1.02)), lambda k, a: line(k, a) * 0.52 + foot(k, a) * 0.48 - 0.0015, lambda k, a: foot(k, a) + 0.003, 0.0050, 31, 13)
+        plate(f"Mask_Jaw_Ramus{sg}", "Metal", *o((1.05, 1.56)), lambda k, a: line(k, a) - 0.004, lambda k, a: foot(k, a) + 0.003, 0.0042, 27, 17)
+        def disc(prof, sg=sg):
+            def b(k):
+                a, z = sg * 1.33, float(k.nose[2] - 0.004)
+                r = float(k.sheet(np.full((9, 9), a) + np.linspace(-.12, .12, 9)[None], np.full((9, 9), z) + np.linspace(-.01, .01, 9)[:, None], (3, 3), 2)[4, 4]) + 0.0075
+                n = Vector((math.sin(a), -math.cos(a), 0))
+                p = Vector((math.sin(a) * r, Skull.AY - math.cos(a) * r, z))
+                return lathe("", prof, 36, Matrix.Translation(p) @ n.to_track_quat("Z", "Y").to_matrix().to_4x4(), "")
+            return b
+        gear(f"Mask_Jaw_Hinge{sg}", "Metal", disc([(0.0135, -0.004), (0.0135, 0.0025), (0.0125, 0.0035), (0.0100, 0.0035), (0.0096, 0.0022), (0.0062, 0.0022), (0.0058, 0.0042), (0.0003, 0.0044)]))
+        gear(f"Mask_Jaw_Lamp{sg}", "Glow", disc([(0.0092, 0.0018), (0.0092, 0.0026), (0.0072, 0.0026), (0.0070, 0.0018)]))
+        # two lines from the jaw down into the collar
+        for j, (a, dz) in enumerate(((0.98, 0.004), (1.16, 0.010))):
+            def line_(k, a=sg * a, dz=dz, sg=sg):
+                z0 = float(foot(k, np.array(a))) + dz
+                r0 = float(k.sheet(np.full((9, 9), a), np.full((9, 9), z0) + np.linspace(-.012, .012, 9)[:, None], (3, 3), 2)[4, 4]) + 0.007
+                pts = [(a, z0 + 0.012, r0 - 0.001), (a + sg * 0.05, z0 - 0.002, r0 + 0.003), (a + sg * 0.16, z0 - 0.028, r0 - 0.006), (a + sg * 0.30, z0 - 0.065, 0.074), (a + sg * 0.36, 1.415, 0.066)]
+                q = np.array([C.spline([(i / 4, *p) for i, p in enumerate(pts)], u) for u in np.linspace(0, 1, 40)])
+                P = np.stack([np.sin(q[:, 0]) * q[:, 2], Skull.AY - np.cos(q[:, 0]) * q[:, 2], q[:, 1]], 1)
+                T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+                U = np.cross(T, [0, 1, 0.2]); U /= np.linalg.norm(U, axis=1)[:, None]
+                V = np.cross(T, U)
+                rad = 0.0034 + 0.0005 * (np.arange(40) % 2)
+                th = np.linspace(0, 2 * math.pi, 10, endpoint=False)
+                pts3 = (P[:, None] + rad[:, None, None] * (np.cos(th)[None, :, None] * U[:, None] + np.sin(th)[None, :, None] * V[:, None])).reshape(-1, 3)
+                return pts3, grid(10, 40, closed=True)
+            def wt(v):
+                h = SM((v[:, 2] - 1.42) / 0.10)
+                return {"head": h, "spine_03": 1 - h}
+            gear(f"Mask_Jaw_Line{sg}{j}", "Rubber", line_, wt)
+
+GUN_SCALE = 0.205
+HIP = {}
+def holster():
+    """a drop-leg holster on the right thigh, cut to the pistol: where the pistol sits goes to holster.json"""
+    B = arm.data.bones
+    h, kn = B["thigh_r"].head_local, B["calf_r"].head_local
+    d = np.array((kn - h).normalized())
+    f = np.array((0.0, -1.0, 0.0)); f = f - d * f.dot(d); f /= np.linalg.norm(f)
+    n = np.cross(d, f); n = n if n[0] < 0 else -n                          # outward, away from the leg
+    w = np.cross(d, -f)
+    tr = bpy.data.objects["Trousers"]
+    bvh = BVHTree.FromPolygons([tuple(v.co) for v in tr.data.vertices], [tuple(p.vertices) for p in tr.data.polygons])
+    h = np.array(h)
+    def hit(p, dr):                                                        # the cloth seen from outside along -dr
+        co, *_ = bvh.ray_cast(Vector(p + dr * 0.3), Vector(-dr))
+        return np.array(co) if co else None
+    top = h + d * ((h[2] - 0.80) / -d[2]) - f * 0.005                      # the grip, a little under the jacket
+    far = max((hit(top + d * t + f * q, n) - top).dot(n) for t in np.linspace(0.02, 0.20, 10) for q in np.linspace(-0.03, 0.05, 5))
+    O = top + n * (far + 0.006 + 0.150 * GUN_SCALE) - f * 0.02
+    G = lambda x, y, z: O + GUN_SCALE * (x * w + y * d - z * f)            # the pistol's own axes: barrel y, top -z
+    out = lambda v: [round(float(q), 5) for q in (v[0], v[2], -v[1])]
+    HIP.update(O=O, d=d, f=f, w=w)
+    json.dump({"at": out(O), "x": out(w), "y": out(d), "z": out(-f)}, open(os.path.join(OUT, "holster.json"), "w"))
+    def leather(name, v, fc, m, bone="thigh_r", tile=0.1):
+        ob = H.mesh(name, np.array(v), fc)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(ob.data); bm.free()
+        box_uv(ob, tile, np.array(v))
+        return finish(ob, m, bone)
+    # the shell: a rounded box drawn round slide, guard and light, wider at the mouth, out and back in again
+    seg = 56
+    def ring(y, x, z0, z1, r, g=0.0):
+        c, hx, hz = (z0 + z1) / 2, x + g, (z1 - z0) / 2 + g
+        pts = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            cx, cz = math.cos(a), math.sin(a)
+            p = 5.0                                                        # a squared oval
+            k = (abs(cx) ** p + abs(cz) ** p) ** (-1 / p)
+            pts.append(G(cx * k * hx, y(cz * k) if callable(y) else y, c + cz * k * hz))
+        return pts
+    mouth = lambda q: 0.10 - 0.05 * q                                      # the mouth is cut lower behind the guard
+    rows = [(lambda q: mouth(q), 0.137, -0.462, 0.085), (lambda q: mouth(q) + 0.03, 0.134, -0.458, 0.082), (0.30, 0.130, -0.455, 0.078), (0.42, 0.126, -0.452, 0.072), (0.56, 0.124, -0.450, 0.068),
+            (0.72, 0.122, -0.448, 0.066), (0.86, 0.120, -0.446, 0.060), (0.93, 0.117, -0.444, 0.040)]
+    T = 0.022
+    v = []
+    for y, x, a, b in rows: v += ring(y, x, a, b, 0, T)
+    for y, x, a, b in reversed(rows): v += ring(y, x, a, b, 0)
+    fc = grid(seg, 2 * len(rows), closed=True)
+    n0 = (2 * len(rows) - 1) * seg
+    fc += [([n0 + i, n0 + (i + 1) % seg, (i + 1) % seg, i], None) for i in range(seg)]
+    leather("Holster_Shell", v, fc, "Lining")
+    # stitched ribs round mouth and foot
+    for nm, y in (("A", 0.20), ("B", 0.84)):
+        prof = [(-0.030, T - 0.004), (-0.026, T + 0.010), (0.026, T + 0.010), (0.030, T - 0.004)]
+        i0 = 0.132 if nm == "A" else 0.121
+        v = []
+        for dy, g in prof: v += ring(y + dy, i0, -0.457, 0.080 if nm == "A" else 0.062, 0, g)
+        leather("Holster_Rib" + nm, v, grid(seg, 4, closed=True), "Webbing", tile=0.05)
+    # the plate between holster and leg, and the drop strap that runs up under the jacket
+    def slab(name, m, pts, th, bone="thigh_r"):
+        """pts: rows of points; a skin of thickness th standing out along n"""
+        P = np.array(pts); nv, nu = P.shape[:2]
+        v = np.concatenate([(P + n * th).reshape(-1, 3), P.reshape(-1, 3)])
+        fc = grid(nu, nv) + [(list(reversed([i + nu * nv for i in q[0]])), None) for q in grid(nu, nv)]
+        rim = [i for i in range(nu)] + [j * nu + nu - 1 for j in range(1, nv)] + [(nv - 1) * nu + i for i in range(nu - 2, -1, -1)] + [j * nu for j in range(nv - 2, 0, -1)]
+        fc += [([rim[i], rim[(i + 1) % len(rim)], rim[(i + 1) % len(rim)] + nu * nv, rim[i] + nu * nv], None) for i in range(len(rim))]
+        return leather(name, v, fc, m, bone)
+    base = O - n * (0.150 * GUN_SCALE + 0.0045)
+    slab("Holster_Plate", "Lining", [[base + d * (0.004 + 0.185 * t) + f * ((0.040 + (0.055 + 0.010 * math.sin(math.pi * t)) * s)) for s in np.linspace(-1, 1, 11)] for t in np.linspace(0, 1, 15)], 0.0045)
+    def up(t, s):
+        p = base + d * (0.012 - 0.150 * t) + f * (0.035 + 0.021 * s)
+        c = hit(p, n)
+        return p if c is None or t < 0.12 else p + n * min(0.0, (c - p).dot(n) + 0.004) * SM((t - 0.1) / 0.3)
+    slab("Holster_Drop", "Webbing", [[up(t, s) for s in np.linspace(-1, 1, 5)] for t in np.linspace(0, 1, 16)], 0.003)
+    # two straps round the thigh
+    for nm, t in (("A", 0.045), ("B", 0.150)):
+        c0 = h + d * ((base + d * t - h).dot(d))
+        v, na = [], 72
+        for hh, th in ((-0.013, -0.002), (-0.012, 0.0035), (0.012, 0.0035), (0.013, -0.002)):
+            for i in range(na):
+                a = 2 * math.pi * i / na
+                dr = n * math.cos(a) + f * math.sin(a)
+                q = hit(c0 + d * hh, dr)
+                v.append((q if q is not None else c0 + d * hh + dr * 0.08) + dr * (th + 0.0025))
+        v = np.array(v).reshape(4, na, 3)
+        for _ in range(3): v = (np.roll(v, 1, 1) + 2 * v + np.roll(v, -1, 1)) / 4
+        leather("Holster_Strap" + nm, v.reshape(-1, 3), grid(na, 4, closed=True), "Webbing", tile=0.04)
+        bx = c0 + f * 0.0
+        q = hit(c0, (f * 0.75 + n * 0.66) / 1.0)
+        if q is not None:
+            m_ = Matrix((tuple(np.cross(d, (f * 0.75 + n * 0.66))), tuple(d), tuple(f * 0.75 + n * 0.66))).transposed().to_4x4()
+            m_ = Matrix.Translation(Vector(q + (f * 0.75 + n * 0.66) * 0.007)) @ m_
+            bv = [m_ @ Vector((x * 0.016, y * 0.018, z * 0.003)) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
+            leather("Holster_Buckle" + nm, [tuple(x) for x in bv], [([0, 2, 3, 1], None), ([4, 5, 7, 6], None), ([0, 1, 5, 4], None), ([2, 6, 7, 3], None), ([0, 4, 6, 2], None), ([1, 3, 7, 5], None)], "Metal")
+    # the thumb strap over the back of the slide: open once the pistol is out
+    path = [G(-0.160, 0.20, -0.20), G(-0.150, 0.02, -0.26), G(-0.125, -0.14, -0.33), G(-0.06, -0.255, -0.36), G(0.06, -0.255, -0.36), G(0.125, -0.14, -0.33), G(0.150, 0.02, -0.26), G(0.160, 0.20, -0.20)]
+    q = np.array([C.spline([(i / 7, *p) for i, p in enumerate(path)], u) for u in np.linspace(0, 1, 36)])
+    Tn = np.gradient(q, axis=0); Tn /= np.linalg.norm(Tn, axis=1)[:, None]
+    side = np.cross(Tn, w); side = np.where(np.linalg.norm(side, axis=1)[:, None] < 0.3, f[None], side)
+    side = np.array([f - t_ * f.dot(t_) for t_ in Tn]); side /= np.linalg.norm(side, axis=1)[:, None]
+    nor = np.cross(Tn, side)
+    v = []
+    for a, b in ((-0.009, 0), (-0.009, 1), (0.009, 1), (0.009, 0)):
+        v.append(q + side * a + nor * b * 0.0025)
+    v = np.array(v).transpose(1, 0, 2).reshape(-1, 3)
+    leather("HolsterStrap", v, grid(4, 36, closed=True), "Webbing", tile=0.04)
+
 def visor():
     def lens(k, out, z0, z1, a, t0=0.0, n=(61, 9), bulge=0.004):
         s, t = np.meshgrid(np.linspace(-1, 1, n[0]), np.linspace(0, 1, n[1]))
@@ -644,8 +818,21 @@ def poses():
     ready = H.standing()
     ready["arm_r"] = dict(hand=(-0.045, -0.43, 1.475), elbow=(-0.8, 0.1, -1), dir=(0.10, -1, 0.02), side=(0.05, 0.05, 1), twist=0.7)
     ready.update(H.curl("r", {"index": (18, 30, 18), "middle": (58, 74, 40), "ring": (62, 76, 42), "pinky": (66, 76, 42)}, (10, 22, 20)))
+    # the hand on the holstered pistol, as it will hold it: the palm's place on the pistol is read off the Ready pose
+    H.pose(arm, ready)
+    at = lambda b: np.array(arm.pose.bones[b].head)
+    palm = at("hand_r") * 0.22 + (at("index_01_r") + at("pinky_01_r")) / 2 * 0.78 + np.array((0.030, 0.0, 0.012))
+    o = palm - at("hand_r")                                               # x across, -y along the barrel, z up
+    cx = np.cross((0, -1, 0), (0, 0, -1))
+    grab = H.standing()
+    wrist = HIP["O"] - (HIP["d"] * -o[1] + HIP["f"] * o[2] + HIP["w"] * o.dot(cx))
+    grab["arm_r"] = dict(hand=tuple(wrist), elbow=(-0.6, 0.9, 0.1), dir=tuple(HIP["d"] + 0.10 * HIP["w"]), side=tuple(HIP["f"]), twist=0.5)
+    grab.update({b: r for b, r in ready.items() if b[-2:] == "_r" and b != "arm_r" and b not in ("thigh_r", "calf_r", "foot_r")})
+    # and the hand once the muzzle is clear of the leather
+    clear = {**grab}
+    clear["arm_r"] = {**grab["arm_r"], "hand": tuple(wrist - HIP["d"] * 0.30 - HIP["f"] * 0.03 - HIP["w"] * 0.03), "elbow": (-0.7, 1.0, 0.5)}
     acts = []
-    for nm, p in (("Sit", H.seated()), ("Stand", H.standing()), ("Ready", ready)):
+    for nm, p in (("Sit", H.seated()), ("Stand", H.standing()), ("Ready", ready), ("Grab", grab), ("Clear", clear)):
         arm.animation_data_create()
         a = bpy.data.actions.new(nm)
         arm.animation_data.action = a
@@ -659,7 +846,7 @@ def poses():
 t0 = time.time()
 skin(); hair(); trousers()
 cl = coat(); hoods(cl)
-respirator(); wrap(); visor(); scars()
+respirator(); wrap(); jaw(); visor(); scars(); holster()
 print("BUILT", round(time.time() - t0, 1), "s", sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "faces")
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "rider.blend"))
 # one mesh for each group and material: fewer things to draw

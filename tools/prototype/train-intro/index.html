@@ -23,10 +23,10 @@ canvas#view{display:block;width:100vw;height:100vh}
 #title h1{margin:0;font-weight:500;font-size:clamp(28px,5vw,52px);letter-spacing:.6em;padding-left:.6em;opacity:0;transition:opacity 1.6s}
 #start{position:fixed;left:50%;top:62%;transform:translateX(-50%);background:none;border:1px solid rgba(218,212,192,.35);color:var(--bone);font:inherit;letter-spacing:.3em;padding:12px 26px 12px 32px;cursor:pointer;min-height:44px}
 #start:hover,#start:focus-visible{border-color:var(--bone);outline:none}
-#keys{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:18px;opacity:0;transition:opacity 1.2s;pointer-events:none;font-size:12px;color:rgba(218,212,192,.55)}
-#keys b{display:inline-block;border:1px solid rgba(218,212,192,.35);padding:2px 7px;margin-right:6px;font-weight:400}
+#keys,#draw{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:18px;opacity:0;transition:opacity 1.2s;pointer-events:none;font-size:12px;color:rgba(218,212,192,.55)}
+#keys b,#draw b{display:inline-block;border:1px solid rgba(218,212,192,.35);padding:2px 7px;margin-right:6px;font-weight:400}
 #dev{position:fixed;right:14px;top:12px;font-size:11px;color:rgba(218,212,192,.3);text-align:right;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#title h1,#keys{transition:none}}
+@media (prefers-reduced-motion:reduce){#title h1,#keys,#draw{transition:none}}
 </style>
 </head>
 <body>
@@ -38,6 +38,7 @@ canvas#view{display:block;width:100vw;height:100vh}
 <div id="title"><h1 id="titleText">Line 9</h1></div>
 <button id="start" type="button">Ride</button>
 <div id="keys"><span><b>↑↓</b>part</span><span><b>←→</b>change</span><span><b>Enter</b>settle</span></div>
+<div id="draw"><span><b>E</b>draw</span></div>
 <div id="dev">F free camera · R ride again</div>
 
 <script type="importmap">
@@ -67,10 +68,10 @@ const SLOTS = [
   { group: 'Body', key: 'skin', name: 'Skin', values: ['Tone 01', 'Tone 02', 'Tone 03', 'Tone 04', 'Tone 05', 'Tone 06'] },
   { group: 'Body', key: 'face', name: 'Face', values: ['Narrow', 'Broad', 'Fine', 'Hard', 'Keen', 'Worn'] },
   { group: 'Body', key: 'hair', name: 'Hair', values: ['Shaved', 'Crop', 'Swept', 'Tied', 'Bob', 'Braid'] },
-  { group: 'Body', key: 'scar', name: 'Scar', values: ['None', 'Brow', 'Cheek', 'Jaw'] },
+  { group: 'Body', key: 'scar', name: 'Scar', values: ['None', 'Brow', 'Cheek'] },
   { group: 'Body', key: 'eyes', name: 'Eyes', values: ['Natural', 'Pale', 'Implant'] },
   { group: 'Gear', key: 'hood', name: 'Hood', values: ['Up', 'Down'] },
-  { group: 'Gear', key: 'mask', name: 'Mask', values: ['None', 'Respirator', 'Wrap'] },
+  { group: 'Gear', key: 'mask', name: 'Mask', values: ['Respirator', 'Wrap', 'Jaw plate'] },
   { group: 'Gear', key: 'visor', name: 'Visor', values: ['None', 'Visor'] },
   { group: 'Colour', key: 'coat', name: 'Coat', values: ['Gunmetal', 'Olive drab', 'Oxblood', 'Night navy', 'Bone', 'Black'] },
   { group: 'Colour', key: 'trim', name: 'Trim', values: ['Amber', 'Bone', 'Oxide', 'Steel', 'Moss', 'Cyan'] },
@@ -82,7 +83,9 @@ const COATS = [rgb(44, 46, 54), rgb(58, 62, 44), rgb(70, 42, 34), rgb(32, 40, 60
 const TRIMS = [rgb(198, 150, 70), rgb(200, 194, 176), rgb(150, 56, 42), rgb(120, 128, 136), rgb(92, 110, 70), rgb(70, 140, 150)];
 
 let look = { build: 1, skin: 1, face: 0, hair: 1, scar: 0, eyes: 0, hood: 0, mask: 0, visor: 0, coat: 0, trim: 0 };
-try { const s = JSON.parse(localStorage.getItem('line9.look2') || 'null'); if (s) look = { ...look, ...s }; } catch (e) {}
+// the lower face is always covered: there is no bare value, and a look saved elsewhere is brought into range
+const dress = s => { for (const k of SLOTS) look[k.key] = Math.min(k.values.length - 1, Math.max(0, (s[k.key] ?? look[k.key]) | 0)); };
+try { const s = JSON.parse(localStorage.getItem('line9.look3') || 'null'); if (s) dress(s); } catch (e) {}
 let slot = 0;
 
 // ---------- Renderer, scene ----------
@@ -391,11 +394,11 @@ for (const [n, f] of Object.entries({ Crop: 'crop', Swept: 'swept', Tied: 'tied'
 // skin: pores from the photograph itself, a little red where the light runs out, and stubble where hair would grow
 const skinU = { uShave: { value: 0 } }, hoodU = { value: 0 };
 // with the hood up, nothing of the head behind its opening is drawn, so hair and ears never poke through the cloth
-const HOODED = 'if (uHood > 0.5 && vRest.y > 1.565 && vRest.z < 0.085 + max(0.0, vRest.y - 1.65) * 0.85) discard;';
+const HOODED = 'if (uHood > 0.5 && (vRest.y > 1.712 || vRest.y > 1.565 && vRest.z < 0.085 + max(0.0, vRest.y - 1.65) * 0.85)) discard;';
 for (const k in RM) if (k.startsWith('Hair_')) RM[k].onBeforeCompile = sh => {
   sh.uniforms.uHood = hoodU;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHood; varying vec3 vRest;').replace('#include <map_fragment>', HOODED + '\n#include <map_fragment>');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHood; varying vec3 vRest;').replace('#include <map_fragment>', HOODED + '\nif (uHood > 0.5 && vRest.y > 1.690) discard;      // hair never stands through the hood\n#include <map_fragment>');
 };
 RM.Skin = new THREE.MeshPhysicalMaterial({ roughness: 0.52, sheen: 0.18, sheenRoughness: 0.55, sheenColor: rgb(120, 60, 44), bumpScale: 1.1 });
 RM.Skin.onBeforeCompile = sh => {
@@ -417,7 +420,7 @@ for (const k in RM) if (k !== 'Lens') RM[k].envMapIntensity = k === 'Metal' ? 0.
 RM.Eye.envMapIntensity = 0.7;
 
 async function loadRider() {
-  const [body, gun] = await Promise.all([glb('rider'), glb('gun')]);
+  const [body, gun, hip] = await Promise.all([glb('rider'), glb('gun'), fetch('assets/holster.json').then(r => r.json())]);
   fig.root.add(body.scene);
   body.scene.traverse(o => {
     if (o.isBone) fig.bones[o.name] = o;
@@ -431,6 +434,13 @@ async function loadRider() {
           const x = v.getX(i), y = v.getY(i), z = v.getZ(i);
           const k = Math.exp(-(((y - 1.635) / 0.05) ** 2)) * ss(z, 0.03, 0.09);
           v.setX(i, x + Math.sign(x) * 0.016 * ss(Math.abs(x), 0.03, 0.07) * k);
+        }
+      }
+      if (n === 'Trousers') {      // drawn in at the hips, so they stay under the jacket's skirt
+        const v = o.geometry.attributes.position, w = o.geometry.attributes.normal, ss = THREE.MathUtils.smoothstep;
+        for (let i = 0; i < v.count; i++) {
+          const k = 0.022 * ss(v.getY(i), 0.80, 0.90);
+          v.setXYZ(i, v.getX(i) - w.getX(i) * k, v.getY(i), v.getZ(i) - w.getZ(i) * k);
         }
       }
       if (n === 'Hair_Bob') {      // its long side falls on the far side, so the window still shows your face
@@ -448,7 +458,7 @@ async function loadRider() {
     for (const t of a.tracks) { const [b, k] = t.name.split('.'); if (k === 'quaternion') p[b] = new THREE.Quaternion().fromArray(t.values); }
   }
   // the thumb lies along the grip
-  for (const [b, x, z] of [['thumb_01_r', 30, 16], ['thumb_02_r', -12, 8], ['thumb_03_r', -8, 0]]) fig.poses.Ready[b].multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D, 0, z * D)));
+  for (const [b, x, z] of [['thumb_01_r', 30, 16], ['thumb_02_r', -12, 8], ['thumb_03_r', -8, 0]]) for (const n of ['Ready', 'Grab', 'Clear']) fig.poses[n][b].multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D, 0, z * D)));
   // the eye: between the eyeballs, carried by the head bone
   const eyes = fig.meshes.Eyes[0], bb = new THREE.Box3().setFromBufferAttribute(eyes.geometry.attributes.position);
   const hi = eyes.skeleton.bones.indexOf(fig.bones.head);
@@ -465,7 +475,8 @@ async function loadRider() {
   hold.add(gun.scene);
   gun.scene.scale.setScalar(0.205);
   fig.root.rotation.set(0, 0, 0); fig.root.position.set(0, 0, 0);
-  strike({ sit: 0, ready: 1, spine: [0, 0], neck: [0, 0], head: [0, 0] }, 0);
+  fig.drawn = true;
+  strike({ sit: 0, grab: 0, clear: 0, ready: 1, hip: 0, out: 0, spine: [0, 0], neck: [0, 0], head: [0, 0] }, 0);
   fig.root.updateMatrixWorld(true);
   const at = n => fig.bones[n].getWorldPosition(new THREE.Vector3()).divideScalar(UNIT);
   const wrist = at('hand_r'), i1 = at('index_01_r'), p1 = at('pinky_01_r'), m2 = at('middle_02_r');
@@ -476,9 +487,48 @@ async function loadRider() {
   hold.matrixAutoUpdate = false;
   const hb = fig.bones.hand_r;
   const inv = new THREE.Matrix4().multiplyMatrices(fig.root.matrixWorld.clone().invert(), hb.matrixWorld).invert();
-  hold.matrix.multiplyMatrices(inv, M);
-  hb.add(hold); hold.visible = false;
+  fig.inHand = new THREE.Matrix4().multiplyMatrices(inv, M);
+  // and laid in the holster, carried by the thigh
+  const v3 = a => new THREE.Vector3(...a);
+  const sk = fig.meshes.Holster[0].skeleton, ti = sk.bones.indexOf(fig.bones.thigh_r);
+  fig.inHolster = new THREE.Matrix4().makeBasis(v3(hip.x), v3(hip.y), v3(hip.z)).setPosition(v3(hip.at)).premultiply(sk.boneInverses[ti]);
+  holsterGun();
   fig.ready = true;
+}
+// The one pistol: in the holster on the thigh, or in the hand once the player has drawn it.
+function holsterGun() {
+  fig.drawn = false;
+  fig.bones.thigh_r.add(fig.gun); fig.gun.matrix.copy(fig.inHolster);
+}
+function takeGun() {
+  fig.drawn = true;
+  fig.bones.hand_r.add(fig.gun); fig.gun.matrix.copy(fig.inHand);
+  setFigure();
+}
+// The hand keeps to the pistol while it is in the leather: the arm is bent so the grip sits in the palm, w is how much.
+// Everything is measured in the body's own space, where the bones never stretch.
+function followHolster(w, out) {
+  const { upperarm_r: U, lowerarm_r: L, hand_r: H, thigh_r: G } = fig.bones;
+  fig.root.updateMatrixWorld(true);
+  const inv = fig.root.matrixWorld.clone().invert(), M = b => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld);
+  const goal = M(G).multiply(fig.inHolster).multiply(new THREE.Matrix4().makeTranslation(0, -out, 0)).multiply(fig.inHand.clone().invert());
+  const V = m => new THREE.Vector3().setFromMatrixPosition(m), Q = m => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(m));
+  const S = V(M(U)), E = V(M(L)), W = V(M(H)), T = W.clone().lerp(V(goal), w), q = Q(M(H)).slerp(Q(goal), w);
+  const a = E.distanceTo(S), b = W.distanceTo(E), d = T.clone().sub(S), n = Math.min(d.length(), (a + b) * 0.999);
+  d.normalize(); T.copy(S).addScaledVector(d, n);
+  const side = E.clone().sub(S); side.addScaledVector(d, -side.dot(d)).normalize();
+  const c = (a * a + n * n - b * b) / (2 * n);
+  const E2 = S.clone().addScaledVector(d, c).addScaledVector(side, Math.sqrt(Math.max(0, a * a - c * c)));
+  const turn = (bone, from, to) => {                       // turns a bone so that one direction becomes another
+    fig.root.updateMatrixWorld(true);
+    const p = Q(M(bone.parent)), r = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize());
+    bone.quaternion.copy(p.clone().invert().multiply(r).multiply(Q(M(bone))));
+  };
+  turn(U, E.clone().sub(S), E2.clone().sub(S));
+  fig.root.updateMatrixWorld(true);
+  turn(L, V(M(H)).sub(V(M(L))), T.clone().sub(V(M(L))));
+  fig.root.updateMatrixWorld(true);
+  H.quaternion.copy(Q(M(H.parent)).invert().multiply(q));
 }
 const GUN = { x: 0.030, y: 0.012, z: 0.0 };
 
@@ -488,12 +538,13 @@ function setFigure() {
   for (const n in fig.meshes) show(n, true);
   const hood = look.hood === 0;
   show('Hood_Up', hood); show('Hood_Down', !hood);
-  // long hair is tucked in with the hood up: what shows at the brow is short
-  const long = hood && ['Tied', 'Bob', 'Braid'].includes(HAIRS[look.hair]);
+  // hair is tucked in with the hood up: what shows at the brow is short
+  const long = hood && ['Crop', 'Tied', 'Bob', 'Braid'].includes(HAIRS[look.hair]);
   HAIRS.forEach((h, i) => h && show('Hair_' + h, long ? h === 'Swept' : look.hair === i));
   ['Brow', 'Cheek', 'Jaw'].forEach((n, i) => show('Scar_' + n, look.scar === i + 1));
   hoodU.value = look.hood === 0 ? 1 : 0;
-  show('Mask_Resp', look.mask === 1); show('Mask_Wrap', look.mask === 2);
+  ['Resp', 'Wrap', 'Jaw'].forEach((n, i) => show('Mask_' + n, look.mask === i));
+  show('HolsterStrap', !fig.drawn);
   show('Visor', look.visor === 1);
   for (const n in fig.meshes) if (n !== 'Coat') for (const o of fig.meshes[n]) if (o.morphTargetInfluences) o.morphTargetInfluences.fill(0).forEach((_, i, a) => { a[i] = i === look.face - 1 ? 1 : 0; });
   const [set, tint] = SKINS[look.skin];
@@ -512,13 +563,13 @@ const ownHead = on => fig.own.forEach(o => { o.visible = on && o.userData.on; })
 
 // Poses: the sit and stand shares, then degrees of turn laid over the spine, neck and head [down, left].
 const POSE = {
-  sit: { y: -1.42, x: 4.35, z: 1.32, yaw: 180, sit: 1, ready: 0, spine: [0, -15], neck: [2, -28], head: [-1, -37] },
-  stand: { y: 0.0, x: 4.0, z: -0.6, yaw: 180, sit: 0, ready: 0, spine: [0, 0], neck: [0, -8], head: [0, -10] },
+  sit: { y: -1.42, x: 4.35, z: 1.32, yaw: 180, sit: 1, grab: 0, clear: 0, ready: 0, hip: 0, out: 0, spine: [0, -15], neck: [2, -28], head: [-1, -37] },
+  stand: { y: 0.0, x: 4.0, z: -0.6, yaw: 180, sit: 0, grab: 0, clear: 0, ready: 0, hip: 0, out: 0, spine: [0, 0], neck: [0, -8], head: [0, -10] },
 };
 let currentPose = POSE.sit;
 let lookYaw = 0, lookPitch = 0, mx = 0, my = 0;
 const D = Math.PI / 180;
-const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), QE = new THREE.Euler(), rootQ = new THREE.Quaternion();
+const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), QE = new THREE.Euler(), rootQ = new THREE.Quaternion(), turnRight = new THREE.Quaternion();
 function lay(bone, down, left) {                 // turns a bone about the body's own axes, on top of its pose
   bone.parent.updateWorldMatrix(true, false);
   bone.parent.getWorldQuaternion(Q0); Q0.premultiply(rootQ);           // the parent, seen from the body
@@ -526,11 +577,13 @@ function lay(bone, down, left) {                 // turns a bone about the body'
   bone.quaternion.premultiply(Q0.clone().invert().multiply(Q1).multiply(Q0));
 }
 function strike(p, walk) {
-  const A = fig.poses.Stand, B = fig.poses.Sit, R = fig.poses.Ready;
+  const A = fig.poses.Stand, B = fig.poses.Sit, { Grab, Clear, Ready: R } = fig.poses;
   for (const n in A) {
     const b = fig.bones[n]; if (!b) continue;
     b.quaternion.copy(A[n]);
     if (p.sit) b.quaternion.slerp(B[n], p.sit);
+    if (p.grab) b.quaternion.slerp(Grab[n], p.grab);
+    if (p.clear) b.quaternion.slerp(Clear[n], p.clear);
     if (p.ready && R[n]) b.quaternion.slerp(R[n], p.ready);
   }
   fig.root.updateWorldMatrix(true, false);
@@ -538,6 +591,14 @@ function strike(p, walk) {
   lay(fig.bones.spine_02, p.spine[0] / 2, p.spine[1] / 2); lay(fig.bones.spine_03, p.spine[0] / 2, p.spine[1] / 2);
   lay(fig.bones.neck_01, p.neck[0] + lookPitch * 0.3, p.neck[1] + lookYaw * 0.35);
   lay(fig.bones.head, p.head[0] + lookPitch * 0.7, p.head[1] + lookYaw * 0.65);
+  if (!fig.drawn) {                                 // the arm hangs clear of the holster
+    const f = (1 - p.sit) * (1 - p.hip);
+    turnRight.setFromEuler(QE.set(-9 * f * D, 0, -8 * f * D, 'XYZ'));
+    const u = fig.bones.upperarm_r; u.parent.updateWorldMatrix(true, false);
+    u.parent.getWorldQuaternion(Q0); Q0.premultiply(rootQ);
+    u.quaternion.premultiply(Q0.clone().invert().multiply(turnRight).multiply(Q0));
+  }
+  if (p.hip > 0) followHolster(p.hip, p.out);
   if (walk) {
     const sw = Math.sin(walk * 6) * 22;
     lay(fig.bones.thigh_l, -sw, 0); lay(fig.bones.thigh_r, sw, 0);
@@ -617,17 +678,18 @@ const clack = (v) => { burst(900, 1.2, 0.07, 0.35 * v); burst(260, 2, 0.12, 0.45
 
 // ---------- The ride: phases ----------
 const $ = id => document.getElementById(id);
-const blackEl = $('black'), lidsEl = $('lids'), titleEl = $('titleText'), keysEl = $('keys');
+const blackEl = $('black'), lidsEl = $('lids'), titleEl = $('titleText'), keysEl = $('keys'), drawEl = $('draw');
 let phase = 'idle', phaseT = 0, clock = 0;
 let speed = 0, offset = 0, brakeAt = 0, nearEdge = 1e6;
 const RIDE_SPEED = 46, BRAKE_SECONDS = 5.5;
 let changeFx = 0, idleKeys = 0, usedKeys = false, lastClackPos = 0;
-const T = { title: 3.4, wake: 3.0, settle: 1.8, brake: BRAKE_SECONDS, still: 1.4, stand: 2.0, step: 2.6, doors: 1.4, ready: 2.4 };
+const T = { title: 3.4, wake: 3.0, settle: 1.8, brake: BRAKE_SECONDS, still: 1.4, stand: 2.0, step: 2.6, doors: 1.4, ready: 3.6 };
 
 function go(p) { phase = p; phaseT = 0; }
 function restart() {
   speed = RIDE_SPEED; offset = 0; nearEdge = 1e6; currentPose = POSE.sit; lookYaw = 0; lookPitch = 0;
-  if (fig.gun) fig.gun.visible = false;
+  if (fig.ready) { holsterGun(); setFigure(); }
+  drawEl.style.opacity = 0;
   if (fig.slide) fig.slide.position.set(0, 0, 0);
   doorLeaves.forEach(d => d.leaf.position.z = d.z);
   blackEl.style.opacity = 1; lidsEl.style.display = 'block';
@@ -668,7 +730,7 @@ function drawGlass(now) {
 function change(dir) {
   const s = SLOTS[slot];
   look[s.key] = (look[s.key] + dir + s.values.length) % s.values.length;
-  try { localStorage.setItem('line9.look2', JSON.stringify(look)); } catch (e) {}
+  try { localStorage.setItem('line9.look3', JSON.stringify(look)); } catch (e) {}
   window.claude?.hot?.snapshot?.(() => ({ look, slot }));
   setFigure();
   changeFx = 0.22;
@@ -677,6 +739,7 @@ function change(dir) {
 addEventListener('keydown', e => {
   if (e.key === 'f' || e.key === 'F') { freeCam = !freeCam; orbit.enabled = freeCam; if (freeCam) { orbit.target.set(3.5, 4.5, 0); camera.position.set(-3, 7, 9); ownHead(true); } return; }
   if (e.key === 'r' || e.key === 'R') { if (phase !== 'idle') restart(); return; }
+  if ((e.key === 'e' || e.key === 'E') && phase === 'wait') { draw(); return; }
   if (phase !== 'ride') return;
   const k = e.key;
   if (k === 'ArrowUp' || k === 'w' || k === 'W') { slot = (slot - 1 + SLOTS.length) % SLOTS.length; tone(520, 0.06, 0.04, 'square'); }
@@ -689,6 +752,9 @@ addEventListener('keydown', e => {
   usedKeys = true;
 });
 addEventListener('mousemove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+// Nothing but the player's own press takes the pistol out
+function draw() { if (phase === 'wait' && !freeCam) { drawEl.style.opacity = 0; go('ready'); } }
+canvas.addEventListener('pointerdown', e => { if (e.button === 0) draw(); });
 let zoom = 0;
 addEventListener('wheel', e => { zoom = Math.min(1, Math.max(0, zoom - Math.sign(e.deltaY) * 0.2)); }, { passive: true });
 
@@ -745,14 +811,21 @@ function frame(now) {
   } else if (phase === 'doors') {
     const u = ease(phaseT / T.doors);
     doorLeaves.forEach(d => d.leaf.position.z = d.z + d.s * 2.1 * u);
-    if (phaseT > T.doors) { go('ready'); fig.gun.visible = true; glassMode = 'reboot'; }
+    if (phaseT > T.doors) { go('wait'); glassMode = 'reboot'; }
+  } else if (phase === 'wait') {
+    if (phaseT > 0.8) drawEl.style.opacity = 1;
   } else if (phase === 'ready') {
-    const u = ease(phaseT / 0.9);
-    currentPose = { ...currentPose, ready: u, spine: [0, 0], neck: [0, 0], head: [8 * (1 - u), 0] };
-    const r = phaseT - 1.2;
+    // the hand goes down, the strap opens, the pistol comes up out of the leather, then forward; then the slide
+    const t = phaseT, was = t - dt, at = x => t >= x && was < x;
+    const eye = ease(t / 0.35) * (1 - ease((t - 0.95) / 0.6));
+    currentPose = { ...currentPose, grab: ease(t / 0.5), clear: ease((t - 0.62) / 0.45), ready: ease((t - 1.0) / 0.65), spine: [2 * eye, -3 * eye], neck: [6 * eye, -5 * eye], head: [12 * eye, -8 * eye], hip: ease(t / 0.5) * (1 - ease((t - 1.05) / 0.4)), out: 0.34 * ease((t - 0.62) / 0.5) };
+    if (at(0.5)) { takeGun(); burst(3400, 3, 0.04, 0.3); }
+    if (at(0.64)) burst(700, 0.7, 0.32, 0.12);
+    if (at(1.6)) burst(420, 1, 0.12, 0.1);
+    const r = t - 2.1;
     fig.slide.position.y = -(r > 0 && r < 0.35 ? 0.24 * Math.sin(Math.PI * r / 0.35) : 0);
-    if (r > 0 && r - dt <= 0) { burst(1800, 3, 0.05, 0.35); }
-    if (r > 0.3 && r - dt <= 0.3) { burst(2600, 4, 0.04, 0.45); tone(160, 0.06, 0.1, 'square'); }
+    if (at(2.1)) burst(1800, 3, 0.05, 0.35);
+    if (at(2.4)) { burst(2600, 4, 0.04, 0.45); tone(160, 0.06, 0.1, 'square'); }
     if (phaseT > T.ready + 2) go('end');
   }
 
@@ -762,7 +835,7 @@ function frame(now) {
   if (snd.rumble) { snd.rumble.gain.value = 0.05 + 0.55 * sp; snd.rumbleLp.frequency.value = 80 + 160 * sp; }
   if (sp > 0.05 && offset - lastClackPos > 22) { lastClackPos = offset; clack(0.4 + 0.6 * sp); }
 
-  if (phase === 'brake' || phase === 'still' || phase === 'stand' || phase === 'step' || phase === 'doors' || phase === 'ready' || phase === 'end') {
+  if (phase === 'brake' || phase === 'still' || phase === 'stand' || phase === 'step' || phase === 'doors' || phase === 'wait' || phase === 'ready' || phase === 'end') {
     nearEdge = 51 - (offset - brakeAt);
   } else nearEdge = 1e6;
   const platZ = nearEdge + PL / 2;
@@ -869,9 +942,9 @@ let paused = false;             // checks stop the loop and step it by hand
 
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 const hot = window.claude?.hot;
-const boot = d => { if (d && d.look) { look = { ...look, ...d.look }; slot = d.slot | 0; setFigure(); } };
+const boot = d => { if (d && d.look) { dress(d.look); slot = d.slot | 0; setFigure(); } };
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
-window.__line9 = { step(sec) { paused = true; prev = 0; frame(sec * 1000); }, fig, rig, RM, STUFF, POSE, THREE, scene, mirror, renderer, get pose() { return currentPose; }, set pose(v) { currentPose = v; },  set timeScale(v) { timeScale = v; }, go, restart, get phase() { return phase; }, look, setLook(l) { Object.assign(look, l); setFigure(); }, set freeCam(v) { freeCam = v; orbit.enabled = v; }, camera, orbit, change, get slot() { return slot; }, set slot(v) { slot = v; } };
+window.__line9 = { draw, step(sec) { paused = true; prev = 0; frame(sec * 1000); }, fig, rig, RM, STUFF, POSE, THREE, scene, mirror, renderer, get pose() { return currentPose; }, set pose(v) { currentPose = v; },  set timeScale(v) { timeScale = v; }, go, restart, get phase() { return phase; }, look, setLook(l) { Object.assign(look, l); setFigure(); }, set freeCam(v) { freeCam = v; orbit.enabled = v; }, camera, orbit, change, get slot() { return slot; }, set slot(v) { slot = v; } };
 // The start button waits for the models
 $('start').disabled = true; $('start').textContent = '. . .';
 for (const f of 'mfo') for (const n of [1, 2, 3]) { pic(`skin_${f}${n}`, { srgb: true }); pic(`skin_${f}${n}`); }

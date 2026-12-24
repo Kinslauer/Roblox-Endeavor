@@ -14,3 +14,5 @@ Sources: the head, hands, body shape, hair cards, trousers, boots, skin and eye 
 is used. The jacket, hood, gear, car, tunnel, platform and pistol are this project's own.
 
 Test: serve the folder (`python3 -m http.server`), wait for `__line9.loaded`, then drive frames with `__line9.step(seconds)`.
+
+`rider.py` also builds the jaw plate and the thigh holster, and writes `holster.json` (where the pistol lies in the holster). Copy it to `assets/` with `rider.glb`.
