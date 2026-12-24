@@ -46,5 +46,7 @@ One feeling per beat, in order (Andy's pick "All three in order"):
 - Two weapons in one hand, a weapon visible before the cloak comes off.
 
 ## Change log
+- 2026-12-24: prototype 2, "just needs a better modeling job" (Andy): a real human head and hands, a simulated jacket
+  and hood, modelled gear, car, tunnel, platform and pistol. Layout, timing, camera and the kind of light are as in prototype 1.
 - 2026-12-24: Andy's card picks written in; first browser prototype.
 - 2026-12-24: draft written from Andy's method; references, feel and the action to perfect still open.

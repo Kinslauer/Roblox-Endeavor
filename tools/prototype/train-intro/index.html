@@ -47,6 +47,7 @@ canvas#view{display:block;width:100vw;height:100vh}
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 {
 // ---------- Style (docs/style/train-intro.md): five colours, one light family, one font ----------
@@ -58,14 +59,14 @@ const C = {
   oxide: new THREE.Color(170/255, 52/255, 40/255),
   strip: new THREE.Color(0xe4ecd9), // the tired fluorescent tube (same light family as the platform)
 };
-const rgb = (r, g, b) => new THREE.Color(r/255, g/255, b/255);
+const rgb = (r, g, b) => new THREE.Color(...[r, g, b].map(v => Math.pow(v / 255, 1.55)));
 
 // ---------- What can be changed (slots and values) ----------
 const SLOTS = [
   { group: 'Body', key: 'build', name: 'Build', values: ['Slight', 'Medium', 'Heavy'] },
   { group: 'Body', key: 'skin', name: 'Skin', values: ['Tone 01', 'Tone 02', 'Tone 03', 'Tone 04', 'Tone 05', 'Tone 06'] },
-  { group: 'Body', key: 'face', name: 'Face', values: ['Narrow', 'Broad', 'Gaunt'] },
-  { group: 'Body', key: 'hair', name: 'Hair', values: ['Shaved', 'Crop', 'Tied'] },
+  { group: 'Body', key: 'face', name: 'Face', values: ['Narrow', 'Broad', 'Fine', 'Hard', 'Keen', 'Worn'] },
+  { group: 'Body', key: 'hair', name: 'Hair', values: ['Shaved', 'Crop', 'Swept', 'Tied', 'Bob', 'Braid'] },
   { group: 'Body', key: 'scar', name: 'Scar', values: ['None', 'Brow', 'Cheek', 'Jaw'] },
   { group: 'Body', key: 'eyes', name: 'Eyes', values: ['Natural', 'Pale', 'Implant'] },
   { group: 'Gear', key: 'hood', name: 'Hood', values: ['Up', 'Down'] },
@@ -74,13 +75,14 @@ const SLOTS = [
   { group: 'Colour', key: 'coat', name: 'Coat', values: ['Gunmetal', 'Olive drab', 'Oxblood', 'Night navy', 'Bone', 'Black'] },
   { group: 'Colour', key: 'trim', name: 'Trim', values: ['Amber', 'Bone', 'Oxide', 'Steel', 'Moss', 'Cyan'] },
 ];
-const SKINS = [rgb(234, 200, 170), rgb(214, 170, 132), rgb(184, 134, 96), rgb(150, 100, 68), rgb(108, 72, 50), rgb(70, 48, 36)];
+// a skin photograph per face (m, f, o = the worn face) and tone, and the tint that sets the tone
+const SKINS = [[1, rgb(255, 244, 236)], [2, rgb(250, 236, 224)], [2, rgb(226, 196, 172)], [2, rgb(188, 146, 116)], [3, new THREE.Color(1.0, 1.08, 1.12)], [3, new THREE.Color(0.58, 0.60, 0.62)]];
+const FACE_SET = ['m', 'm', 'f', 'm', 'f', 'o'];
 const COATS = [rgb(44, 46, 54), rgb(58, 62, 44), rgb(70, 42, 34), rgb(32, 40, 60), rgb(150, 146, 134), rgb(24, 24, 26)];
 const TRIMS = [rgb(198, 150, 70), rgb(200, 194, 176), rgb(150, 56, 42), rgb(120, 128, 136), rgb(92, 110, 70), rgb(70, 140, 150)];
-const EYE = [rgb(60, 44, 30), rgb(150, 160, 150), rgb(255, 168, 88)];
 
-let look = { build: 1, skin: 2, face: 0, hair: 1, scar: 0, eyes: 0, hood: 0, mask: 0, visor: 0, coat: 0, trim: 0 };
-try { const s = JSON.parse(localStorage.getItem('line9.look') || 'null'); if (s) look = { ...look, ...s }; } catch (e) {}
+let look = { build: 1, skin: 1, face: 0, hair: 1, scar: 0, eyes: 0, hood: 0, mask: 0, visor: 0, coat: 0, trim: 0 };
+try { const s = JSON.parse(localStorage.getItem('line9.look2') || 'null'); if (s) look = { ...look, ...s }; } catch (e) {}
 let slot = 0;
 
 // ---------- Renderer, scene ----------
@@ -89,7 +91,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.35;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -123,184 +125,202 @@ function textTexture(w, h) {
   return { cv, ctx: cv.getContext('2d'), tex };
 }
 
-// ---------- The car (x across, y up, z along; 12.6 wide, 10.9 high, 56 long) ----------
+// ---------- Files: the models (built by build/*.py in Blender) and their pictures ----------
+const texLoader = new THREE.TextureLoader();
+const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const texCache = {};
+const pictures = [];            // every picture asked for so far, so the ride starts with all of them there
+function pic(name, { srgb = false, repeat = 0, ext = 'jpg', flip = false } = {}) {
+  const key = name + srgb + repeat + flip;
+  if (texCache[key]) return texCache[key];
+  let done; pictures.push(new Promise(r => { done = r; }));
+  const t = texLoader.load(`assets/tex/${name}.${ext}`, done, undefined, done);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (repeat) t.repeat.set(repeat, repeat);
+  t.flipY = flip; t.anisotropy = aniso;
+  return texCache[key] = t;
+}
+const pbr = (name, color, { rough = 1, metal = 0, nrm = 1, repeat = 0, col = false, rgh = true, extra = {} } = {}) => new THREE.MeshStandardMaterial({
+  color, roughness: rough, metalness: metal, normalMap: pic(name + '_nrm', { repeat }), normalScale: new THREE.Vector2(nrm, nrm),
+  ...(rgh ? { roughnessMap: pic(name + '_rgh', { repeat }) } : {}), ...(col ? { map: pic(name + '_col', { srgb: true, repeat }) } : {}), ...extra });
+
+// what the steel, the glass and the eyes have to mirror: a dark car with its two lines of light and one amber lamp
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(12, 10, 50), new THREE.MeshBasicMaterial({ color: 0x15171a, side: THREE.BackSide })));
+  const card = (w, h, d, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); env.add(m); };
+  for (const x of [-3, 3]) for (let i = -3; i < 4; i++) card(1.3, 0.1, 6, x, 4.8, i * 7, 0xe4ecd9, 5);
+  card(0.2, 2.6, 4, 5.9, 0.6, -2, 0x0a0c10, 1); card(0.2, 0.7, 1.4, 5.8, 1.6, 3, 0xffa858, 7);
+  card(12, 0.1, 50, 0, -4.9, 0, 0x0b0b0c, 1);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture;
+}
+const ENV = 0.16;
+
 const rig = new THREE.Group(); // the car, its lights and the rider sway together
 scene.add(rig);
-const W = 6.3, H = 10.9, L = 28;
-const laminate = mat(C.laminate, 0.62, 0, {});
-const laminateDark = mat(C.laminate.clone().multiplyScalar(0.55), 0.7);
-const rubber = mat(rgb(30, 31, 33), 0.95);
-const steel = mat(rgb(150, 152, 150), 0.35, 0.85);
-const cushion = mat(rgb(52, 40, 36), 0.9);
-const frameMat = mat(rgb(58, 58, 56), 0.5, 0.6);
-
-box(2 * W, 0.3, 2 * L, rubber, 0, -0.15, 0, rig);
-box(2 * W, 0.3, 2 * L, laminate, 0, H + 0.15, 0, rig);
-box(2 * W, 0.4, 0.3, laminateDark, 0, H - 0.2, 0, rig, false);
-
-// A wall with openings: slices along z, boxes for every y span not cut.
-function wall(x, openings) {
-  const zs = new Set([-L, L]);
-  openings.forEach(o => { zs.add(o.z0); zs.add(o.z1); });
-  const cuts = [...zs].sort((a, b) => a - b);
-  for (let i = 0; i < cuts.length - 1; i++) {
-    const z0 = cuts[i], z1 = cuts[i + 1], zm = (z0 + z1) / 2;
-    const holes = openings.filter(o => o.z0 <= zm && o.z1 >= zm).sort((a, b) => a.y0 - b.y0);
-    let y = 0;
-    for (const hl of [...holes, { y0: H, y1: H }]) {
-      if (hl.y0 > y) box(0.3, hl.y0 - y, z1 - z0, laminate, x, (y + hl.y0) / 2, zm, rig);
-      y = Math.max(y, hl.y1);
-    }
-  }
-}
-const WIN = [-20, -1.5, 3.4, 20].map(z => ({ z0: z - 2.6, z1: z + 2.6, y0: 3.5, y1: 7.7 }));
-WIN[1] = { z0: -2.7, z1: 1.9, y0: 3.6, y1: 7.5 }; // the window beside the seat bay: the one you look into
-WIN.splice(2, 1);
-const DOORS = [-12, 12].map(z => ({ z0: z - 2.2, z1: z + 2.2, y0: 0, y1: 7.4 }));
-wall(W + 0.15, [...WIN, ...DOORS]);
-wall(-W - 0.15, WIN);
-box(2 * W, H, 0.3, laminate, 0, H / 2, L + 0.15, rig);
-box(2 * W, H, 0.3, laminate, 0, H / 2, -L - 0.15, rig);
-
-// Window frames and dark glass (the mirror window is a Reflector, below)
-const glass = new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.42 });
-for (const side of [-1, 1]) {
-  for (const w of WIN) {
-    const zm = (w.z0 + w.z1) / 2, len = w.z1 - w.z0;
-    for (const y of [w.y0, w.y1]) box(0.45, 0.16, len + 0.2, frameMat, side * (W - 0.05), y, zm, rig, false);
-    for (const z of [w.z0, w.z1]) box(0.45, w.y1 - w.y0, 0.16, frameMat, side * (W - 0.05), (w.y0 + w.y1) / 2, z, rig, false);
-    if (!(side === 1 && w.z0 === -2.7)) {
-      const g = new THREE.Mesh(new THREE.PlaneGeometry(len, w.y1 - w.y0), glass);
-      g.position.set(side * (W + 0.1), (w.y0 + w.y1) / 2, zm);
-      g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-      rig.add(g);
-    }
-  }
+const W = 6.3, H = 10.9;
+const tubeMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.25 });
+const platTube = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.4 });
+const lampMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.amber, emissiveIntensity: 1.5 });
+const signalMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.oxide, emissiveIntensity: 2.4 });
+const glass = new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.42, depthWrite: false });
+const steel = pbr('Stainless', rgb(172, 172, 166), { metal: 0.92, rough: 0.9, nrm: 0.5 });
+const STUFF = {
+  Laminate: pbr('CarPanel', C.laminate, { rough: 0.85, nrm: 0.6 }),
+  LaminateDark: pbr('CarPanel', C.laminate.clone().multiplyScalar(0.5), { rough: 0.95, nrm: 0.6 }),
+  Steel: steel,
+  Trim: pbr('CarTrim', rgb(38, 38, 38), { rough: 0.9 }),
+  Rubber: mat(rgb(20, 20, 21), 0.78),
+  Vent: mat(rgb(11, 11, 12), 0.95),
+  Floor: pbr('CarFloor', rgb(150, 144, 136), { col: true, rough: 0.8, nrm: 1.1 }),
+  Shell: pbr('SeatShell', rgb(74, 70, 62), { rough: 0.8, nrm: 0.5 }),
+  Cushion: pbr('Moquette', rgb(255, 250, 240), { col: true, nrm: 1.2 }),
+  Red: mat(C.oxide.clone(), 0.45), Plate: mat(C.bone.clone().multiplyScalar(0.7), 0.6),
+  Tube: tubeMat, Lens: glass,
+  Glass: new THREE.MeshStandardMaterial({ color: 0x30363a, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false }),
+  Concrete: pbr('Concrete', rgb(38, 38, 41), { col: true, rgh: false, rough: 0.92, nrm: 0.35 }),
+  ConcreteDark: pbr('Concrete', rgb(30, 30, 33), { col: true, rgh: false, rough: 0.95, nrm: 0.35 }),
+  Plaster: pbr('Concrete', rgb(92, 92, 86), { col: true, rgh: false, rough: 0.95, nrm: 0.5 }),
+  Cable: mat(rgb(20, 20, 21), 0.7), Iron: mat(rgb(34, 35, 36), 0.62, 0.5), Rust: mat(rgb(70, 46, 32), 0.75),
+  Ballast: pbr('Concrete', rgb(34, 33, 32), { col: true, rgh: false, rough: 1, nrm: 2.4 }),
+  Tile: pbr('Tile', rgb(140, 142, 132), { col: true, nrm: 0.8 }),
+  TileBand: pbr('Tile', rgb(48, 66, 58), { col: true, nrm: 0.8 }),
+  Plate: mat(rgb(58, 60, 56), 0.9), Edge: mat(rgb(150, 122, 62), 0.75), Lamp: lampMat,
+};
+for (const k in STUFF) STUFF[k].envMapIntensity = ENV;
+for (const k of ['Laminate', 'LaminateDark', 'Concrete', 'ConcreteDark', 'Plaster', 'Tube', 'Tile', 'Trim']) STUFF[k].side = THREE.DoubleSide;
+const loader = new GLTFLoader();
+const glb = name => loader.loadAsync(`assets/${name}.glb`).then(g => g.scene ? g : Promise.reject(name));
+function dressModel(root) {
+  const by = {};
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const [part, stuff] = o.name.split('_');
+    if (STUFF[stuff]) o.material = STUFF[stuff];
+    o.castShadow = !o.material.transparent && stuff !== 'Tube' && stuff !== 'Lamp'; o.receiveShadow = true;
+    if (stuff === 'Rubber' && part[0] === 'T') o.material = STUFF.Cable;
+    (by[part] ||= new THREE.Group()).userData[stuff] = o;
+  });
+  for (const k in by) for (const o of Object.values(by[k].userData)) by[k].add(o);
+  return by;
 }
 
-// Doors (right side opens at the station; left side stays shut)
+const DOORS = [-12, 12];
 const doorLeaves = [];
-for (const d of DOORS) {
-  const zm = (d.z0 + d.z1) / 2;
-  for (const s of [-1, 1]) {
-    const leaf = new THREE.Group();
-    leaf.position.set(W + 0.05, 0, zm + s * 1.1);
-    box(0.18, 7.4, 2.2, laminateDark, 0, 3.7, 0, leaf);
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6), glass);
-    pane.position.set(-0.1, 5.2, 0); pane.rotation.y = -Math.PI / 2; leaf.add(pane);
-    rig.add(leaf);
-    doorLeaves.push({ leaf, s, z: zm + s * 1.1 });
-    box(0.18, 7.4, 2.2, laminateDark, -W - 0.05, 3.7, zm + s * 1.1, rig);
-  }
-}
-
-// Seats: the transverse bay by the mirror window, longitudinal benches elsewhere
-function seat(x0, x1, z, facing) { // a seat across the car, facing +z (1) or -z (-1)
-  const g = new THREE.Group();
-  box(x1 - x0, 1.6, 1.9, laminateDark, (x0 + x1) / 2, 0.8, z, g);
-  box(x1 - x0 - 0.2, 0.32, 1.8, cushion, (x0 + x1) / 2, 1.76, z, g);
-  box(x1 - x0, 3.1, 0.35, laminateDark, (x0 + x1) / 2, 3.2, z + facing * -1.05, g);
-  box(x1 - x0 - 0.2, 2.2, 0.25, cushion, (x0 + x1) / 2, 3.1, z + facing * -0.85, g);
-  rig.add(g);
-}
-seat(2.2, W, 1.15, -1);  // yours: faces down the car (-z), the window on your right
-seat(2.2, W, -3.3, 1);   // the empty seat facing you
-function bench(x, z0, z1) {
-  const s = Math.sign(x);
-  box(1.9, 1.6, z1 - z0, laminateDark, x - s * 0.95, 0.8, (z0 + z1) / 2, rig);
-  box(1.8, 0.32, z1 - z0 - 0.2, cushion, x - s * 0.95, 1.76, (z0 + z1) / 2, rig);
-  box(0.3, 2.2, z1 - z0 - 0.2, cushion, x - s * 0.2, 3.0, (z0 + z1) / 2, rig);
-}
-bench(-W, -9.4, 9.4); bench(-W, -26, -14.6); bench(-W, 14.6, 26);
-bench(W, 14.6, 26); bench(W, -26, -14.6); bench(W, 4.0, 9.6);
-// Poles and the overhead rail
-for (const z of [-17, -7, 7, 17]) {
-  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, H, 10), steel);
-  p.position.set(0, H / 2, z); p.castShadow = true; rig.add(p);
-}
-for (const x of [-2.2, 2.2]) {
-  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2 * L - 2, 8), steel);
-  r.rotation.x = Math.PI / 2; r.position.set(x, H - 1.6, 0); rig.add(r);
-}
-
-// Fluorescent strips: emissive tubes and a few lights (no shadows). One near the bay flickers now and then.
-const tubeMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.6 });
-const tubes = [];
 const insideLights = [];
 for (const z of [-18, -6, 6, 18]) {
-  for (const x of [-3.2, 3.2]) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 8), tubeMat);
-    t.position.set(x, H - 0.08, z); rig.add(t); tubes.push(t);
-  }
-  const l = new THREE.PointLight(C.strip, 6, 22, 2);
-  l.position.set(0, H - 0.8, z);
+  const l = new THREE.PointLight(C.strip, 26, 26, 2);
+  l.position.set(0, H - 1.5, z);
   rig.add(l); insideLights.push(l);
 }
-const bayTubeMat = tubeMat.clone();
-const bayTube = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 6), bayTubeMat);
-bayTube.position.set(3.4, H - 0.08, -1.2); rig.add(bayTube);
 const bayLight = new THREE.PointLight(C.strip, 9, 14, 2);
-bayLight.position.set(3.4, H - 1.0, -0.6); rig.add(bayLight);
+bayLight.position.set(3.4, H - 1.6, -0.6); rig.add(bayLight);
+// the short tube over the window: it lights the face you are looking at
+const sillLight = new THREE.PointLight(C.strip, 5, 9, 2);
+sillLight.position.set(5.5, 8.0, -1.6); rig.add(sillLight);
 
-// ---------- The tunnel outside (static; the world moves past by an offset) ----------
-const concrete = mat(rgb(26, 28, 32), 0.95);
+// a route strip over each door, on the glass-cased panel
+function routeStrip(side, z) {
+  const t = textTexture(1024, 160);
+  const draw = () => {
+    const x = t.ctx; x.fillStyle = '#17181a'; x.fillRect(0, 0, 1024, 160);
+    x.fillStyle = '#aa3428'; x.fillRect(250, 92, 720, 8);
+    x.fillStyle = '#dad4c0'; x.font = '500 54px Oswald'; x.letterSpacing = '8px'; x.fillText('LINE 9', 34, 98);
+    x.font = '400 24px Oswald'; x.letterSpacing = '3px';
+    ['SUBLEVEL 1', 'SUBLEVEL 2', 'SUBLEVEL 3', 'SUBLEVEL 4', 'YARD'].forEach((n, i) => {
+      const px = 262 + i * 168; x.fillStyle = i === 2 ? '#ffa858' : '#dad4c0'; x.beginPath(); x.arc(px, 96, i === 2 ? 13 : 9, 0, 7); x.fill(); x.fillText(n, px - 14, 62); });
+    t.tex.needsUpdate = true;
+  };
+  draw(); document.fonts.ready.then(draw);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 0.6), new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.35, envMapIntensity: ENV }));
+  m.position.set(side * (W - 0.66), 9.05, z); m.rotation.set(0, -side * Math.PI / 2, 0); m.rotateX(0.30);
+  rig.add(m);
+}
+for (const z of DOORS) for (const s of [-1, 1]) routeStrip(s, z);
+
+// ---------- The tunnel outside: 30-stud bays that slide past ----------
 const tunnel = new THREE.Group(); scene.add(tunnel);
-box(1, 16, 900, concrete, -12, 6, 0, tunnel, false);
-const rightWall = box(1, 16, 1, concrete, 12, 6, 0, tunnel, false);
-box(26, 1, 900, concrete, 0, 14.5, 0, tunnel, false);
-box(26, 1, 900, mat(rgb(18, 18, 20), 1), 0, -1.8, 0, tunnel, false);
-for (const x of [-2.4, 2.4]) box(0.3, 0.4, 900, steel, x, -1.1, 0, tunnel, false);
-// cable runs on both walls (speed you can read)
-for (const s of [-1, 1]) for (const y of [2.6, 3.0, 9.6]) {
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 900, 6), mat(rgb(14, 14, 15), 0.7));
-  c.rotation.x = Math.PI / 2; c.position.set(s * 11.4, y, 0); tunnel.add(c);
-}
-const S = 30, N = 14, SPAN = S * N;
-const lampMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.amber, emissiveIntensity: 3.2 });
-const signalMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.oxide, emissiveIntensity: 2.4 });
+const S = 30, N = 14, SPAN = S * N, BAYS = 9;
+const bays = { '-1': [], '1': [], 0: [] };
 const lamps = { '-1': [], '1': [] };
-for (const s of [-1, 1]) {
-  for (let k = 0; k < N; k++) {
-    const g = new THREE.Group();
-    const red = s === -1 && k === 9;
-    box(0.5, 0.9, 1.4, mat(rgb(20, 20, 22), 0.6, 0.4), 0, 0, 0, g, false);
-    box(0.2, 0.55, 1.0, red ? signalMat : lampMat, -s * 0.3, 0, 0, g, false);
-    g.position.set(s * 11.2, red ? 4.2 : 7.2, 0);
-    tunnel.add(g);
-    lamps[s].push({ g, k, red });
-  }
-}
 const tunnelLights = [];
 for (const s of [-1, 1]) for (let i = 0; i < 2; i++) {
   const l = new THREE.PointLight(C.amber, 0, 40, 2);
   l.castShadow = true;
-  l.shadow.mapSize.set(s > 0 ? 512 : 256, s > 0 ? 512 : 256);
-  l.shadow.bias = -0.002;
-  l.position.set(s * 10.4, 7.2, 0);
+  l.shadow.mapSize.set(s > 0 ? 1024 : 256, s > 0 ? 1024 : 256); l.shadow.radius = 2.5;
+  l.shadow.bias = -0.002; l.shadow.normalBias = 0.03;
+  l.position.set(s * 10.0, 7.2, 0);
   scene.add(l);
   tunnelLights.push({ l, s, i });
 }
 
 // ---------- The platform (slides in as the train brakes) ----------
 const platform = new THREE.Group(); scene.add(platform);
-const PL = 170;
-box(14, 2, PL, mat(rgb(64, 64, 62), 0.9), 13.5, -1, 0, platform, false);
-box(0.6, 0.06, PL, mat(rgb(160, 130, 70), 0.8), 6.9, 0.03, 0, platform, false);
-box(1, 16, PL, mat(rgb(70, 74, 68), 0.55), 21, 7, 0, platform, false);
-box(0.2, 1.2, PL, mat(rgb(44, 66, 58), 0.6), 20.4, 3.4, 0, platform, false);
-const platTube = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.4 });
+const PL = 160;
 const platLights = [];
-for (let z = -PL / 2 + 10; z < PL / 2; z += 20) {
-  box(0.4, 0.14, 7, platTube, 14, 12.4, z, platform, false);
-  if (Math.abs(z) < 50) { const l = new THREE.PointLight(C.strip, 0, 40, 2); l.position.set(14, 11.6, z); platform.add(l); platLights.push(l); }
-}
+for (let z = -PL / 2 + 10; z < PL / 2; z += 20) if (Math.abs(z) < 50) { const l = new THREE.PointLight(C.strip, 0, 40, 2); l.position.set(14.6, 11.2, z); platform.add(l); platLights.push(l); }
 {
   const t = textTexture(1024, 128);
-  t.ctx.fillStyle = '#111316'; t.ctx.fillRect(0, 0, 1024, 128);
-  t.ctx.fillStyle = '#dad4c0'; t.ctx.font = '500 64px Oswald'; t.ctx.textBaseline = 'middle';
-  document.fonts.ready.then(() => { t.ctx.fillStyle = '#111316'; t.ctx.fillRect(0, 0, 1024, 128); t.ctx.fillStyle = '#dad4c0'; t.ctx.font = '500 64px Oswald'; t.ctx.letterSpacing = '18px'; t.ctx.fillText('LINE 9  .  SUBLEVEL 3', 60, 68); t.tex.needsUpdate = true; });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.5), new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.6 }));
-  sign.position.set(20.4, 8.5, 0); sign.rotation.y = -Math.PI / 2; platform.add(sign);
+  const draw = () => { t.ctx.fillStyle = '#111316'; t.ctx.fillRect(0, 0, 1024, 128); t.ctx.fillStyle = '#dad4c0'; t.ctx.font = '500 64px Oswald'; t.ctx.textBaseline = 'middle'; t.ctx.letterSpacing = '18px'; t.ctx.fillText('LINE 9  .  SUBLEVEL 3', 60, 68); t.tex.needsUpdate = true; };
+  draw(); document.fonts.ready.then(draw);
+  const signMat = new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.45, envMapIntensity: ENV });
+  for (const z of [-60, -20, 20, 60]) {
+    const back = box(0.2, 1.75, 12.3, STUFF.Iron, 20.66, 8.4, z, platform, false);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.5), signMat);
+    sign.position.set(20.54, 8.4, z); sign.rotation.y = -Math.PI / 2; platform.add(sign);
+  }
+}
+
+// the sheets in the platform's frames: a line notice, yellowed; every other frame has lost its own
+const notice = (() => {
+  const t = textTexture(512, 696), g = t.ctx;
+  const draw = () => {
+    g.fillStyle = '#8f8873'; g.fillRect(0, 0, 512, 696);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(52,42,26,${0.02 + (i % 7) * 0.008})`; const y = (i * 53) % 696; g.fillRect((i * 97) % 512, y, 6 + (i * 31) % 40, 696 - y); }
+    g.fillStyle = '#1d1d1c'; g.fillRect(0, 0, 512, 118);
+    g.fillStyle = '#c9c0a6'; g.font = '500 62px Oswald'; g.textBaseline = 'middle'; g.letterSpacing = '10px'; g.fillText('LINE 9', 36, 62);
+    g.strokeStyle = '#6e2c22'; g.lineWidth = 12; g.beginPath(); g.moveTo(70, 180); g.lineTo(70, 420); g.stroke();
+    for (let i = 0; i < 4; i++) { g.fillStyle = i === 2 ? '#c9963f' : '#8f8873'; g.beginPath(); g.arc(70, 190 + i * 74, 14, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#1d1d1c'; g.stroke(); g.fillStyle = '#1d1d1c'; g.font = '400 30px Oswald'; g.letterSpacing = '5px'; g.fillText(['SUBLEVEL 1', 'SUBLEVEL 2', 'SUBLEVEL 3', 'SUBLEVEL 4'][i], 112, 192 + i * 74); }
+    g.fillStyle = '#1d1d1c'; g.font = '500 38px Oswald'; g.letterSpacing = '4px';
+    ['FREIGHT DOES NOT STOP', 'STAND BEHIND THE LINE'].forEach((w, i) => g.fillText(w, 36, 540 + i * 58));
+    t.tex.needsUpdate = true;
+  };
+  draw(); document.fonts.ready.then(draw);
+  return new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.85, envMapIntensity: ENV });
+})();
+
+async function loadPlace() {
+  const [car, out] = await Promise.all([glb('car'), glb('tunnel')]);
+  const c = dressModel(car.scene);
+  rig.add(c.Car);
+  for (const z of DOORS) for (const s of [-1, 1]) {
+    for (const side of [1, -1]) {
+      const leaf = c.Door.clone();
+      leaf.position.set(side * (W + 0.18), 0, z + s * 1.1);
+      if (side < 0) leaf.rotation.y = Math.PI;
+      rig.add(leaf);
+      if (side > 0) doorLeaves.push({ leaf, s, z: z + s * 1.1 });
+    }
+  }
+  const t = dressModel(out.scene);
+  for (let i = 0; i < BAYS; i++) for (const [k, m] of [['1', t.TunnelR], ['-1', t.TunnelL], ['0', t.Track]]) {
+    const o = m.clone(); o.traverse(q => { q.castShadow = false; }); tunnel.add(o); bays[k].push(o);
+  }
+  for (const s of [-1, 1]) for (let k = 0; k < N; k++) {
+    const g = t.Lamp.clone();
+    const red = s === -1 && k === 9;
+    if (s < 0) g.rotation.y = Math.PI;
+    if (red) g.traverse(o => { if (o.material === lampMat) o.material = signalMat; });
+    g.traverse(o => { o.castShadow = false; });
+    g.position.set(s * 11.25, red ? 4.2 : 7.2, 0);
+    tunnel.add(g);
+    lamps[s].push({ g, k, red });
+  }
+  for (let z = -PL / 2 + 10; z < PL / 2; z += 20) {
+    const o = t.Platform.clone(); o.position.z = z; o.traverse(q => { q.castShadow = false; if (q.material === tubeMat) q.material = platTube; }); platform.add(o);
+    if ((z / 10 + 7) % 4 === 0) { const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.94), notice); sheet.position.set(20.55, 6.2, z + 5.2); sheet.rotation.set(0, -Math.PI / 2, 0); platform.add(sheet); }
+  }
 }
 
 // ---------- The mirror: the dark window beside your seat ----------
@@ -342,193 +362,197 @@ glassLine.position.set(W + 0.02, 4.15, 0.55);
 glassLine.rotation.y = -Math.PI / 2;
 rig.add(glassLine);
 
-// ---------- The rider ----------
-let fig = null;
-function buildFigure(lk) {
-  const b = [0.88, 1, 1.16][lk.build];
-  const skin = mat(SKINS[lk.skin], 0.62);
-  const coat = mat(COATS[lk.coat], 0.86);
-  const trim = mat(TRIMS[lk.trim], 0.6);
-  const pants = mat(rgb(28, 28, 30), 0.9);
-  const boot = mat(rgb(16, 15, 14), 0.55);
-  const dark = mat(rgb(12, 10, 10), 0.4);
-  const parts = {};
-  const root = new THREE.Group();
-  const add = (geo, m, parent, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
-  const cap = (r, len, m, parent, y) => add(new THREE.CapsuleGeometry(r, len, 6, 14), m, parent, 0, y, 0);
+// ---------- The rider: one skinned body, its clothes and gear, three poses made in Blender ----------
+const UNIT = 3.9;                                // studs to a metre
+const fig = { root: new THREE.Group(), parts: {}, bones: {}, meshes: {}, own: [], poses: {}, eye: new THREE.Vector3(), ready: false };
+rig.add(fig.root);
+fig.root.scale.setScalar(UNIT);
+const HAIRS = [null, 'Crop', 'Swept', 'Tied', 'Bob', 'Braid'];
+const cloth = (color, extra = {}) => pbr('Techcloth', color, { rough: 1.0, nrm: 0.9, extra: { side: THREE.DoubleSide, ...extra } });
+const cut = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.55, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true, ...extra });
+const RM = {
+  Coat: cloth(COATS[0]),
+  Trim: pbr('Twill', TRIMS[0], { rough: 0.9, nrm: 0.8, extra: { side: THREE.DoubleSide } }),
+  Lining: pbr('HideLeather', rgb(34, 33, 34), { rough: 0.9, nrm: 1 }),
+  Webbing: pbr('Twill', rgb(26, 26, 25), { rough: 1, nrm: 1.4, extra: { side: THREE.DoubleSide } }),
+  Rubber: pbr('Polymer', rgb(24, 24, 25), { rough: 0.8, nrm: 0.4, extra: { side: THREE.DoubleSide } }),
+  Metal: pbr('Gunmetal', rgb(120, 118, 112), { metal: 0.95, rough: 0.8, nrm: 0.4 }),
+  Lens: new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.04, metalness: 0.5, envMapIntensity: 1 }),
+  Glow: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.amber, emissiveIntensity: 1.6 }),
+  Wrap: pbr('Twill', rgb(88, 80, 66), { rough: 1, nrm: 1.6, extra: { side: THREE.DoubleSide } }),
+  Trousers: new THREE.MeshStandardMaterial({ color: rgb(38, 38, 42), roughness: 0.92, normalMap: pic('trousers_nrm'), side: THREE.DoubleSide }),
+  Boots: new THREE.MeshStandardMaterial({ map: pic('boots', { srgb: true }), color: rgb(150, 140, 130), roughness: 0.6 }),
+  Brow: cut(pic('brow', { srgb: true, ext: 'png' }), { alphaTest: 0, alphaToCoverage: false, transparent: true, depthWrite: false, roughness: 0.9, color: rgb(150, 130, 120) }),
+  Lash: cut(pic('lash', { srgb: true, ext: 'png' }), { alphaTest: 0, alphaToCoverage: false, transparent: true, depthWrite: false, roughness: 0.9 }),
+  Eye: new THREE.MeshPhysicalMaterial({ map: pic('brown_eye', { srgb: true, ext: 'png' }), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, alphaTest: 0.5, emissive: 0x000000 }),
+  Scar: new THREE.MeshStandardMaterial({ map: pic('scar', { srgb: true, ext: 'png' }), bumpMap: pic('scar_bump', { ext: 'png' }), bumpScale: 1.5, roughness: 0.42, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+};
+for (const [n, f] of Object.entries({ Crop: 'crop', Swept: 'swept', Tied: 'tied', Bob: 'bob', Braid: 'braid' })) RM['Hair_' + n] = cut(pic('hair_' + f, { srgb: true, ext: 'png' }), { roughness: 0.5, color: rgb(170, 160, 150) });
+// skin: pores from the photograph itself, a little red where the light runs out, and stubble where hair would grow
+const skinU = { uShave: { value: 0 } }, hoodU = { value: 0 };
+// with the hood up, nothing of the head behind its opening is drawn, so hair and ears never poke through the cloth
+const HOODED = 'if (uHood > 0.5 && vRest.y > 1.565 && vRest.z < 0.085 + max(0.0, vRest.y - 1.65) * 0.85) discard;';
+for (const k in RM) if (k.startsWith('Hair_')) RM[k].onBeforeCompile = sh => {
+  sh.uniforms.uHood = hoodU;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHood; varying vec3 vRest;').replace('#include <map_fragment>', HOODED + '\n#include <map_fragment>');
+};
+RM.Skin = new THREE.MeshPhysicalMaterial({ roughness: 0.52, sheen: 0.18, sheenRoughness: 0.55, sheenColor: rgb(120, 60, 44), bumpScale: 1.1 });
+RM.Skin.onBeforeCompile = sh => {
+  sh.uniforms.uShave = skinU.uShave; sh.uniforms.uHood = hoodU;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 shave; varying float vShave; varying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvShave = shave.x; vRest = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    uniform float uShave, uHood; varying float vShave; varying vec3 vRest;
+    float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }`)
+  .replace('#include <map_fragment>', `#include <map_fragment>
+    ${HOODED}
+    diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.70);
+    float grain = h31(floor(vRest * 1400.0));
+    float hairy = smoothstep(0.15, 0.85, vShave) * uShave * smoothstep(1.50, 1.545, vRest.y) * mix(1.0, smoothstep(1.672, 1.70, vRest.y), smoothstep(0.075, 0.10, vRest.z));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.34, 0.34, 0.36), hairy * (0.62 + 0.38 * grain));`)
+  .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, reflectedLight.directDiffuse * vec3(1.08, 0.98, 0.94), 1.0 - smoothstep(0.0, 0.25, dot(reflectedLight.directDiffuse, vec3(0.33))));`);
+};
+for (const k in RM) if (k !== 'Lens') RM[k].envMapIntensity = k === 'Metal' ? 0.5 : ENV * 1.3;
+RM.Eye.envMapIntensity = 0.7;
 
-  const pelvis = new THREE.Group(); root.add(pelvis); parts.pelvis = pelvis;
-  add(new THREE.CapsuleGeometry(0.5 * b, 0.5, 6, 14), coat, pelvis, 0, 0.15, 0).scale.set(1.1, 1, 0.8);
-  // legs: thighs in the coat, shins in trousers, boots
-  for (const side of [1, -1]) {
-    const hip = new THREE.Group(); hip.position.set(side * 0.4 * b, 0, 0); pelvis.add(hip);
-    cap(0.33 * b, 1.2, coat, hip, -0.85);
-    const knee = new THREE.Group(); knee.position.y = -1.75; hip.add(knee);
-    cap(0.25 * b, 1.3, pants, knee, -0.85);
-    add(new THREE.BoxGeometry(0.42 * b, 0.4, 0.8), boot, knee, 0, -1.72, 0.12);
-    parts[side > 0 ? 'hipL' : 'hipR'] = hip; parts[side > 0 ? 'kneeL' : 'kneeR'] = knee;
-  }
-  // the coat's tail where it falls off the seat
-  add(new THREE.BoxGeometry(1.15 * b, 1.6, 0.12), coat, pelvis, 0, -0.7, -0.5);
-
-  const spine = new THREE.Group(); spine.position.y = 0.3; pelvis.add(spine); parts.spine = spine;
-  add(new THREE.CapsuleGeometry(0.6 * b, 1.15, 6, 16), coat, spine, 0, 1.15, 0).scale.set(1.12, 1, 0.74);
-  // collar in the trim colour, and a seam line down the front
-  const collar = add(new THREE.CylinderGeometry(0.27 * b, 0.33 * b, 0.3, 22, 1, true, Math.PI * 0.2, Math.PI * 1.6), coat.clone(), spine, 0, 2.34, 0); collar.material.side = THREE.DoubleSide;
-  const piping = add(new THREE.TorusGeometry(0.27 * b, 0.02, 6, 22, Math.PI * 1.6), trim, spine, 0, 2.49, 0); piping.rotation.set(Math.PI / 2, 0, Math.PI * 0.68);
-  for (const side of [1, -1]) {
-    const sh = new THREE.Group(); sh.position.set(side * 0.86 * b, 1.98, 0); spine.add(sh);
-    add(new THREE.SphereGeometry(0.25 * b, 14, 10), coat, sh, 0, -0.05, 0);
-    cap(0.22 * b, 0.85, coat, sh, -0.62);
-    const el = new THREE.Group(); el.position.y = -1.25; sh.add(el);
-    cap(0.19 * b, 0.8, coat, el, -0.52);
-    const cuff = add(new THREE.TorusGeometry(0.19 * b, 0.05, 6, 16), trim, el, 0, -0.95, 0); cuff.rotation.x = Math.PI / 2;
-    add(new THREE.CapsuleGeometry(0.11 * b, 0.22, 4, 10), skin, el, 0, -1.2, 0.02).scale.set(1, 1, 1.5);
-    parts[side > 0 ? 'shL' : 'shR'] = sh; parts[side > 0 ? 'elL' : 'elR'] = el;
-  }
-  const neck = new THREE.Group(); neck.position.y = 2.3; spine.add(neck); parts.neck = neck;
-  add(new THREE.CylinderGeometry(0.19 * b, 0.21 * b, 0.36, 14), skin, neck, 0, 0.1, 0);
-  const head = new THREE.Group(); head.position.y = 0.2; neck.add(head); parts.head = head;
-  const headGear = new THREE.Group(); head.add(headGear); parts.headGear = headGear;
-
-  // face: one sphere bent into a head (jaw, chin, cheekbones, sockets, nose, brow)
-  const fs = [{ jaw: 0.78, cheek: 0, chin: 0.05 }, { jaw: 0.95, cheek: 0, chin: 0.08 }, { jaw: 0.74, cheek: 0.07, chin: 0.06 }][lk.face];
-  const hg = new THREE.SphereGeometry(0.4, 56, 42);
-  const pa = hg.attributes.position, v = new THREE.Vector3();
-  const bump = (x, y, z, cx, cy, cz, r) => { const d = Math.hypot(x - cx, y - cy, z - cz); return d < r ? (1 - d / r) ** 2 : 0; };
-  for (let i = 0; i < pa.count; i++) {
-    v.fromBufferAttribute(pa, i).multiplyScalar(1 / 0.4);
-    let { x, y, z } = v;
-    const low = Math.min(1, Math.max(0, (-y - 0.05) / 0.95));
-    x *= 1 - (1 - fs.jaw) * low * 1.3 - 0.06 * low;
-    z *= 1 - 0.12 * low * (z < 0 ? 1.6 : 0.4);
-    y *= 1.16;
-    if (z > 0) {
-      z += fs.chin * Math.max(0, -y - 0.75) * 3;
-      z -= 0.16 * (bump(x, y, z, 0.34, 0.12, 0.9, 0.3) + bump(x, y, z, -0.34, 0.12, 0.9, 0.3));
-      z += 0.05 * Math.exp(-(((y - 0.3) / 0.1) ** 2)) * Math.max(0, 1 - Math.abs(x) / 0.6);
-      z += 0.2 * Math.exp(-((x / 0.085) ** 2)) * Math.max(0, Math.min(1, (0.2 - y) / 0.25)) * Math.max(0, Math.min(1, (y + 0.42) / 0.12));
-      z -= fs.cheek * (bump(x, y, z, 0.55, -0.35, 0.72, 0.32) + bump(x, y, z, -0.55, -0.35, 0.72, 0.32)) * 2;
-      z -= 0.03 * Math.exp(-(((y + 0.55) / 0.05) ** 2)) * Math.max(0, 1 - Math.abs(x) / 0.3);
+async function loadRider() {
+  const [body, gun] = await Promise.all([glb('rider'), glb('gun')]);
+  fig.root.add(body.scene);
+  body.scene.traverse(o => {
+    if (o.isBone) fig.bones[o.name] = o;
+    if (o.isSkinnedMesh) {
+      const [n, m] = o.name.split('__');
+      o.material = RM[m] || RM.Coat;
+      if (o.geometry.attributes.uv1) { o.geometry.setAttribute('shave', o.geometry.attributes.uv1); o.geometry.deleteAttribute('uv1'); }
+      if (n === 'Hood_Up') {       // the opening stands a finger wider at the temples, so the visor sits inside it
+        const v = o.geometry.attributes.position, ss = THREE.MathUtils.smoothstep;
+        for (let i = 0; i < v.count; i++) {
+          const x = v.getX(i), y = v.getY(i), z = v.getZ(i);
+          const k = Math.exp(-(((y - 1.635) / 0.05) ** 2)) * ss(z, 0.03, 0.09);
+          v.setX(i, x + Math.sign(x) * 0.016 * ss(Math.abs(x), 0.03, 0.07) * k);
+        }
+      }
+      if (n === 'Hair_Bob') {      // its long side falls on the far side, so the window still shows your face
+        const g = o.geometry, ix = g.index.array;
+        for (const k of ['position', 'normal']) { const v = g.attributes[k]; for (let i = 0; i < v.count; i++) v.setX(i, -v.getX(i)); }
+        for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
+      }
+      o.frustumCulled = false; o.castShadow = !o.material.transparent; o.receiveShadow = true;
+      (fig.meshes[n] ||= []).push(o);
+      if (/^(Head|Eyes|Brows|Lashes|Hair|Hood_Up|Mask|Visor|Scar)/.test(n)) fig.own.push(o);
     }
-    if (y > 0 && z < 0.3) { x *= 1.03; z *= 1.05; }
-    pa.setXYZ(i, x * 0.4, y * 0.4, z * 0.4);
+  });
+  for (const a of body.animations) {
+    const p = fig.poses[a.name] = {};
+    for (const t of a.tracks) { const [b, k] = t.name.split('.'); if (k === 'quaternion') p[b] = new THREE.Quaternion().fromArray(t.values); }
   }
-  hg.computeVertexNormals();
-  const head0 = add(hg, skin, headGear, 0, 0.45, 0);
-  const W0 = [0.94, 1.04, 0.94][lk.face];
-  head0.scale.set(W0, 1, 0.98);
-  const eyeM = lk.eyes === 2 ? new THREE.MeshStandardMaterial({ color: 0x111111, emissive: EYE[2], emissiveIntensity: 0.7, roughness: 0.2 }) : mat(EYE[lk.eyes], 0.12, 0.1);
-  for (const s of [1, -1]) {
-    add(new THREE.SphereGeometry(0.048, 14, 10), mat(rgb(170, 160, 146), 0.25), headGear, s * 0.13 * W0, 0.5, 0.29);
-    add(new THREE.SphereGeometry(0.03, 12, 8), eyeM, headGear, s * 0.13 * W0, 0.5, 0.326);
-    const lid = add(new THREE.SphereGeometry(0.056, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), skin, headGear, s * 0.13 * W0, 0.505, 0.287);
-    lid.rotation.x = 0.55;
-  }
-  // hair
-  if (lk.hair > 0) {
-    const hairM = mat(rgb(26, 22, 20), 0.9);
-    const h = add(new THREE.SphereGeometry(0.445, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hairM, headGear, 0, 0.44, -0.02);
-    h.scale.set(W0 * 1.02, 1.12, 1.02);
-    if (lk.hair === 2) { add(new THREE.CylinderGeometry(0.07, 0.04, 0.6, 8), hairM, headGear, 0, 0.3, -0.45).rotation.x = 0.3; }
-  }
-  // scar
-  if (lk.scar > 0) {
-    const sm = mat(rgb(225, 175, 160), 0.5);
-    const at = [null, [0.14, 0.62, 0.36, 0.5], [-0.22, 0.34, 0.33, -0.6], [0.17, 0.12, 0.31, 0.9]][lk.scar];
-    const s = add(new THREE.BoxGeometry(0.022, 0.22, 0.02), sm, headGear, at[0] * W0, at[1], at[2]);
-    s.rotation.z = at[3];
-  }
-  // gear: hood, mask, visor
-  if (lk.hood === 0) {
-    // a cloth hood: a deformed shell, long at the back, its open front reaching past the face so the face sits in shade
-    const hgeo = new THREE.SphereGeometry(0.5, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.86);
-    const hp = hgeo.attributes.position, q = new THREE.Vector3();
-    for (let i = 0; i < hp.count; i++) {
-      q.fromBufferAttribute(hp, i);
-      const front = Math.max(0, q.z / 0.5), back = Math.max(0, -q.z / 0.5);
-      q.z += 0.2 * front + 0.1 * back * Math.max(0, -q.y / 0.5 + 0.3);
-      q.y += 0.1 * front * Math.max(0, q.y / 0.5) ** 2;
-      const ang = Math.atan2(q.x, q.z);
-      q.multiplyScalar(1.08 + 0.018 * Math.sin(ang * 7 + q.y * 9) * (0.4 + back));
-      q.y += 0.06 * back - 0.05 * front * Math.max(0, -q.y);
-      q.x *= 1 - 0.08 * front;
-      if (q.y < -0.15) { const k = (-q.y - 0.15) / 0.35; q.x *= 1 + 0.25 * k; q.z *= 1 + 0.15 * k * (q.z < 0 ? 1 : 0.3); }
-      hp.setXYZ(i, q.x, q.y, q.z);
-    }
-    // cut the face opening: drop triangles whose middle is in front and between brow and chin
-    const idx = hgeo.index.array, keep = [];
-    for (let i = 0; i < idx.length; i += 3) {
-      let x = 0, y = 0, z = 0;
-      for (let j = 0; j < 3; j++) { x += hp.getX(idx[i + j]); y += hp.getY(idx[i + j]); z += hp.getZ(idx[i + j]); }
-      x /= 3; y /= 3; z /= 3;
-      const open = z > 0.12 && Math.abs(x) < 0.3 + Math.max(0, -y) * 0.15 && y < 0.24;
-      if (!open) keep.push(idx[i], idx[i + 1], idx[i + 2]);
-    }
-    hgeo.setIndex(keep);
-    hgeo.computeVertexNormals();
-    const hoodM = coat.clone(); hoodM.side = THREE.DoubleSide;
-    add(hgeo, hoodM, headGear, 0, 0.5, -0.02);
-    const shade = add(hgeo.clone(), mat(rgb(8, 8, 9), 1), headGear, 0, 0.5, -0.02);
-    shade.material.side = THREE.BackSide; shade.scale.setScalar(0.97); shade.castShadow = false;
-    // the mantle the hood falls into, over the shoulders (on the spine, so the head turns inside it)
-    const prof = [];
-    for (let i = 0; i <= 10; i++) { const u = i / 10; prof.push(new THREE.Vector2(0.3 + 0.62 * b * Math.pow(u, 0.8) + 0.04 * Math.sin(u * 9), 0.62 - u * 0.66)); }
-    const mg = new THREE.LatheGeometry(prof, 36, Math.PI * 0.62, Math.PI * 1.76);
-    const mantle = add(mg, coat.clone(), spine, 0, 2.0, -0.04); mantle.material.side = THREE.DoubleSide; mantle.scale.set(1.05, 1, 0.8);
-  } else {
-    const fold = add(new THREE.TorusGeometry(0.5 * b, 0.17, 8, 22), coat, spine, 0, 2.2, -0.12); fold.rotation.x = Math.PI / 2 - 0.25;
-  }
-  if (lk.mask === 1) {
-    const m = mat(rgb(36, 37, 38), 0.45, 0.5);
-    add(new THREE.CylinderGeometry(0.15, 0.17, 0.2, 14), m, headGear, 0, 0.22, 0.44).rotation.x = Math.PI / 2;
-    for (const s of [1, -1]) { const f = add(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 12), mat(rgb(60, 60, 58), 0.6, 0.3), headGear, s * 0.24, 0.16, 0.36); f.rotation.z = Math.PI / 2; f.rotation.y = s * 0.6; }
-    add(new THREE.TorusGeometry(0.41, 0.03, 6, 22), trim, headGear, 0, 0.22, 0.02).rotation.x = Math.PI / 2;
-  } else if (lk.mask === 2) {
-    const wrap = add(new THREE.CylinderGeometry(0.45, 0.44, 0.34, 22, 1, true), coat.clone(), headGear, 0, 0.22, 0.04);
-    wrap.material.side = THREE.DoubleSide; wrap.scale.set(W0, 1.05, 1.02); wrap.position.y = 0.3;
-  }
-  if (lk.visor === 1) {
-    const v = add(new THREE.CylinderGeometry(0.46, 0.46, 0.17, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.08, metalness: 0.6, side: THREE.DoubleSide }), headGear, 0, 0.47, 0.02);
-    v.scale.set(W0 * 1.02, 1, 1.04); v.position.y = 0.5;
-    const e = add(new THREE.CylinderGeometry(0.465, 0.465, 0.02, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), trim, headGear, 0, 0.59, 0.02);
-    e.scale.copy(v.scale);
-  }
-  // the pistol, holstered on the right thigh (unseen under the coat until the draw)
-  return { root, parts, b };
+  // the thumb lies along the grip
+  for (const [b, x, z] of [['thumb_01_r', 30, 16], ['thumb_02_r', -12, 8], ['thumb_03_r', -8, 0]]) fig.poses.Ready[b].multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D, 0, z * D)));
+  // the eye: between the eyeballs, carried by the head bone
+  const eyes = fig.meshes.Eyes[0], bb = new THREE.Box3().setFromBufferAttribute(eyes.geometry.attributes.position);
+  const hi = eyes.skeleton.bones.indexOf(fig.bones.head);
+  fig.bind = eyes.skeleton.boneInverses[hi].clone();
+  bb.getCenter(fig.eye); fig.eye.z = bb.max.z - 0.004;
+  fig.eye.applyMatrix4(fig.bind);
+  fig.fwd = new THREE.Vector3(0, 0, 1).transformDirection(fig.bind);
+  // the pistol, laid in the right palm as the Ready pose holds it: barrel ahead, top up
+  const G = {  Slide: STUFF.Steel };
+  const gm = pbr('Gunmetal', rgb(46, 47, 50), { metal: 0.85, rough: 0.75, nrm: 0.5 }), pol = pbr('Polymer', rgb(30, 30, 31), { rough: 0.8, nrm: 0.6 });
+  gm.envMapIntensity = 0.7; pol.envMapIntensity = 0.3;
+  const hold = fig.gun = new THREE.Group();
+  gun.scene.traverse(o => { if (o.isMesh) { const [n, m] = o.name.split('_'); o.material = /Gunmetal|Stainless/.test(m) ? gm : m === 'GlassDark' ? RM.Lens : pol; o.castShadow = true; if (n === 'Slide') fig.slide = o; } });
+  hold.add(gun.scene);
+  gun.scene.scale.setScalar(0.205);
+  fig.root.rotation.set(0, 0, 0); fig.root.position.set(0, 0, 0);
+  strike({ sit: 0, ready: 1, spine: [0, 0], neck: [0, 0], head: [0, 0] }, 0);
+  fig.root.updateMatrixWorld(true);
+  const at = n => fig.bones[n].getWorldPosition(new THREE.Vector3()).divideScalar(UNIT);
+  const wrist = at('hand_r'), i1 = at('index_01_r'), p1 = at('pinky_01_r'), m2 = at('middle_02_r');
+  const fwd = new THREE.Vector3(0.0, 0, 1), up = new THREE.Vector3(0, 1, 0);
+  const palm = wrist.clone().lerp(i1.clone().add(p1).multiplyScalar(0.5), 0.78).add(new THREE.Vector3(GUN.x, GUN.y, GUN.z));
+  // the gun's own axes in the file: barrel +Y, top -Z
+  const M = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(fwd, up.clone().negate()), fwd, up.clone().negate()).setPosition(palm);
+  hold.matrixAutoUpdate = false;
+  const hb = fig.bones.hand_r;
+  const inv = new THREE.Matrix4().multiplyMatrices(fig.root.matrixWorld.clone().invert(), hb.matrixWorld).invert();
+  hold.matrix.multiplyMatrices(inv, M);
+  hb.add(hold); hold.visible = false;
+  fig.ready = true;
 }
+const GUN = { x: 0.030, y: 0.012, z: 0.0 };
+
 function setFigure() {
-  const old = fig;
-  fig = buildFigure(look);
-  rig.add(fig.root);
-  if (old) {
-    rig.remove(old.root);
-    old.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-  }
-  applyPose(currentPose, 0);
+  if (!fig.ready) return;
+  const show = (n, on) => (fig.meshes[n] || []).forEach(o => { o.userData.on = on; o.visible = on; });
+  for (const n in fig.meshes) show(n, true);
+  const hood = look.hood === 0;
+  show('Hood_Up', hood); show('Hood_Down', !hood);
+  // long hair is tucked in with the hood up: what shows at the brow is short
+  const long = hood && ['Tied', 'Bob', 'Braid'].includes(HAIRS[look.hair]);
+  HAIRS.forEach((h, i) => h && show('Hair_' + h, long ? h === 'Swept' : look.hair === i));
+  ['Brow', 'Cheek', 'Jaw'].forEach((n, i) => show('Scar_' + n, look.scar === i + 1));
+  hoodU.value = look.hood === 0 ? 1 : 0;
+  show('Mask_Resp', look.mask === 1); show('Mask_Wrap', look.mask === 2);
+  show('Visor', look.visor === 1);
+  for (const n in fig.meshes) if (n !== 'Coat') for (const o of fig.meshes[n]) if (o.morphTargetInfluences) o.morphTargetInfluences.fill(0).forEach((_, i, a) => { a[i] = i === look.face - 1 ? 1 : 0; });
+  const [set, tint] = SKINS[look.skin];
+  RM.Skin.map = pic(`skin_${FACE_SET[look.face]}${set}`, { srgb: true });
+  RM.Skin.bumpMap = pic(`skin_${FACE_SET[look.face]}${set}`);
+  RM.Skin.color.copy(tint); RM.Skin.needsUpdate = true;
+  skinU.uShave.value = look.hair === 0 ? 0.85 : 0.95;
+  RM.Eye.map = pic(['brown_eye', 'ice_eye', 'grey_eye'][look.eyes], { srgb: true, ext: 'png' });
+  RM.Eye.color.copy(look.eyes === 0 ? new THREE.Color(0.72, 0.95, 0.95) : new THREE.Color(1, 1, 1));
+  RM.Eye.emissive.copy(look.eyes === 2 ? C.amber : new THREE.Color(0)); RM.Eye.emissiveIntensity = 2.6;
+  RM.Eye.emissiveMap = look.eyes === 2 ? pic('implant', { ext: 'png' }) : null; RM.Eye.needsUpdate = true;
+  RM.Coat.color.copy(COATS[look.coat]); RM.Trim.color.copy(TRIMS[look.trim]);
+  ownHead(false);
 }
+const ownHead = on => fig.own.forEach(o => { o.visible = on && o.userData.on; });
 
-// Poses: degrees. x = forward swing (negative brings a limb forward), z = out to the side.
+// Poses: the sit and stand shares, then degrees of turn laid over the spine, neck and head [down, left].
 const POSE = {
-  sit: { y: 2.12, x: 4.35, z: 0.95, yaw: 180, spine: [8, -14], neck: [4, -26], head: [6, -36], shL: [-12, 6], shR: [-12, 6], elL: -54, elR: -54, hipL: -86, hipR: -86, knL: 84, knR: 84 },
-  stand: { y: 3.7, x: 4.0, z: -0.6, yaw: 180, spine: [0, 0], neck: [0, -8], head: [0, -10], shL: [2, 5], shR: [2, 5], elL: -10, elR: -10, hipL: 0, hipR: 0, knL: 0, knR: 0 },
+  sit: { y: -1.42, x: 4.35, z: 1.32, yaw: 180, sit: 1, ready: 0, spine: [0, -15], neck: [2, -28], head: [-1, -37] },
+  stand: { y: 0.0, x: 4.0, z: -0.6, yaw: 180, sit: 0, ready: 0, spine: [0, 0], neck: [0, -8], head: [0, -10] },
 };
 let currentPose = POSE.sit;
 let lookYaw = 0, lookPitch = 0, mx = 0, my = 0;
 const D = Math.PI / 180;
+const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), QE = new THREE.Euler(), rootQ = new THREE.Quaternion();
+function lay(bone, down, left) {                 // turns a bone about the body's own axes, on top of its pose
+  bone.parent.updateWorldMatrix(true, false);
+  bone.parent.getWorldQuaternion(Q0); Q0.premultiply(rootQ);           // the parent, seen from the body
+  Q1.setFromEuler(QE.set(down * D, left * D, 0, 'YXZ'));
+  bone.quaternion.premultiply(Q0.clone().invert().multiply(Q1).multiply(Q0));
+}
+function strike(p, walk) {
+  const A = fig.poses.Stand, B = fig.poses.Sit, R = fig.poses.Ready;
+  for (const n in A) {
+    const b = fig.bones[n]; if (!b) continue;
+    b.quaternion.copy(A[n]);
+    if (p.sit) b.quaternion.slerp(B[n], p.sit);
+    if (p.ready && R[n]) b.quaternion.slerp(R[n], p.ready);
+  }
+  fig.root.updateWorldMatrix(true, false);
+  fig.root.getWorldQuaternion(rootQ).invert();
+  lay(fig.bones.spine_02, p.spine[0] / 2, p.spine[1] / 2); lay(fig.bones.spine_03, p.spine[0] / 2, p.spine[1] / 2);
+  lay(fig.bones.neck_01, p.neck[0] + lookPitch * 0.3, p.neck[1] + lookYaw * 0.35);
+  lay(fig.bones.head, p.head[0] + lookPitch * 0.7, p.head[1] + lookYaw * 0.65);
+  if (walk) {
+    const sw = Math.sin(walk * 6) * 22;
+    lay(fig.bones.thigh_l, -sw, 0); lay(fig.bones.thigh_r, sw, 0);
+    lay(fig.bones.calf_l, Math.max(0, sw), 0); lay(fig.bones.calf_r, Math.max(0, -sw), 0);
+  }
+}
 function applyPose(p, walk) {
-  const P = fig.parts;
+  if (!fig.ready) return;
+  const k = [0.93, 1, 1.09][look.build];
+  fig.root.scale.set(UNIT * k, UNIT, UNIT * k);
+  fig.bones.head.scale.setScalar(1 / Math.pow(k, 0.6));
   fig.root.position.set(p.x, p.y + (walk ? Math.abs(Math.sin(walk * 6)) * 0.08 : 0), p.z);
   fig.root.rotation.y = p.yaw * D;
-  P.pelvis.rotation.set(0, 0, 0);
-  P.spine.rotation.set(p.spine[0] * D, p.spine[1] * D, 0);
-  P.neck.rotation.set(p.neck[0] * D, p.neck[1] * D, 0);
-  P.head.rotation.set((p.head[0] + lookPitch) * D, (p.head[1] + lookYaw) * D, 0, 'YXZ');
-  for (const [k, side] of [['shL', 1], ['shR', -1]]) P[k].rotation.set(p[k][0] * D, 0, side * p[k][1] * D);
-  P.elL.rotation.x = p.elL * D; P.elR.rotation.x = p.elR * D;
-  const sw = walk ? Math.sin(walk * 6) * 22 : 0;
-  P.hipL.rotation.x = (p.hipL + sw) * D; P.hipR.rotation.x = (p.hipR - sw) * D;
-  P.kneeL.rotation.x = (p.knL + Math.max(0, -sw) * 0.8) * D; P.kneeR.rotation.x = (p.knR + Math.max(0, sw) * 0.8) * D;
+  for (const o of fig.meshes.Coat) o.morphTargetInfluences[0] = 1 - p.sit;      // the skirt falls straight as you get up
+  strike(p, walk);
 }
 const mix = (a, b, u) => {
   const o = {};
@@ -536,42 +560,14 @@ const mix = (a, b, u) => {
   return o;
 };
 const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-setFigure();
 
 // The own head is not drawn for the eye, only in the glass
 const reflectRender = mirror.onBeforeRender;
 mirror.onBeforeRender = function (...a) {
-  if (!freeCam) fig.parts.headGear.visible = true;
+  if (!freeCam) ownHead(true);
   reflectRender.apply(this, a);
-  if (!freeCam) fig.parts.headGear.visible = false;
+  if (!freeCam) ownHead(false);
 };
-
-// ---------- First-person hands and pistol for the last beat (readiness) ----------
-const viewGun = new THREE.Group();
-{
-  const gm = mat(rgb(30, 31, 33), 0.4, 0.7);
-  const gl = mat(rgb(20, 20, 21), 0.7);
-  const slide = box(0.16, 0.18, 1.1, gm, 0, 0.12, -0.1, viewGun);
-  viewGun.userData.slide = slide;
-  box(0.15, 0.12, 0.9, gl, 0, -0.03, -0.05, viewGun);
-  const grip = box(0.15, 0.6, 0.26, gl, 0, -0.33, 0.28, viewGun); grip.rotation.x = -0.28;
-  const sup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 16), gm); sup.rotation.x = Math.PI / 2; sup.position.set(0, 0.1, -1.1); viewGun.add(sup);
-  const hand = new THREE.Group();
-  hand.userData.skinned = true;
-  viewGun.add(hand);
-  viewGun.userData.hand = hand;
-  viewGun.visible = false;
-  viewGun.scale.setScalar(0.62);
-  camera.add(viewGun);
-  scene.add(camera);
-}
-function dressHands() {
-  const hand = viewGun.userData.hand;
-  hand.clear();
-  const sm = mat(SKINS[look.skin], 0.6), cm = mat(COATS[look.coat], 0.85), tm = mat(TRIMS[look.trim], 0.6);
-  box(0.28, 0.32, 0.36, sm, 0, -0.33, 0.3, hand).rotation.x = -0.28;
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.6, 12), cm); sleeve.rotation.x = Math.PI / 2 - 0.35; sleeve.position.set(0.05, -0.62, 1.15); hand.add(sleeve);
-}
 
 // ---------- Sound (WebAudio, made here) ----------
 let ac = null;
@@ -631,7 +627,8 @@ const T = { title: 3.4, wake: 3.0, settle: 1.8, brake: BRAKE_SECONDS, still: 1.4
 function go(p) { phase = p; phaseT = 0; }
 function restart() {
   speed = RIDE_SPEED; offset = 0; nearEdge = 1e6; currentPose = POSE.sit; lookYaw = 0; lookPitch = 0;
-  viewGun.visible = false;
+  if (fig.gun) fig.gun.visible = false;
+  if (fig.slide) fig.slide.position.set(0, 0, 0);
   doorLeaves.forEach(d => d.leaf.position.z = d.z);
   blackEl.style.opacity = 1; lidsEl.style.display = 'block';
   keysEl.style.opacity = 0; usedKeys = false; idleKeys = 0;
@@ -671,14 +668,14 @@ function drawGlass(now) {
 function change(dir) {
   const s = SLOTS[slot];
   look[s.key] = (look[s.key] + dir + s.values.length) % s.values.length;
-  try { localStorage.setItem('line9.look', JSON.stringify(look)); } catch (e) {}
+  try { localStorage.setItem('line9.look2', JSON.stringify(look)); } catch (e) {}
   window.claude?.hot?.snapshot?.(() => ({ look, slot }));
-  setFigure(); dressHands();
+  setFigure();
   changeFx = 0.22;
   burst(3200, 6, 0.05, 0.18, 'bandpass'); tone(880 + dir * 60, 0.08, 0.05, 'square');
 }
 addEventListener('keydown', e => {
-  if (e.key === 'f' || e.key === 'F') { freeCam = !freeCam; orbit.enabled = freeCam; if (freeCam) { orbit.target.set(3.5, 4.5, 0); camera.position.set(-3, 7, 9); fig.parts.headGear.visible = true; viewGun.visible = false; } return; }
+  if (e.key === 'f' || e.key === 'F') { freeCam = !freeCam; orbit.enabled = freeCam; if (freeCam) { orbit.target.set(3.5, 4.5, 0); camera.position.set(-3, 7, 9); ownHead(true); } return; }
   if (e.key === 'r' || e.key === 'R') { if (phase !== 'idle') restart(); return; }
   if (phase !== 'ride') return;
   const k = e.key;
@@ -705,7 +702,7 @@ $('start').addEventListener('click', () => {
 const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), flip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 let prev = performance.now();
 let timeScale = 1;
-let flickT = 6;
+let flickT = 6, seatFov = 52;
 function wrapZ(z) { return ((z % SPAN) + SPAN * 1.5) % SPAN - SPAN / 2; }
 
 function frame(now) {
@@ -748,14 +745,12 @@ function frame(now) {
   } else if (phase === 'doors') {
     const u = ease(phaseT / T.doors);
     doorLeaves.forEach(d => d.leaf.position.z = d.z + d.s * 2.1 * u);
-    if (phaseT > T.doors) { go('ready'); viewGun.visible = !freeCam; viewGun.position.set(0.55, -1.6, -1.4); glassMode = 'reboot'; }
+    if (phaseT > T.doors) { go('ready'); fig.gun.visible = true; glassMode = 'reboot'; }
   } else if (phase === 'ready') {
     const u = ease(phaseT / 0.9);
-    viewGun.position.set(0.48 - 0.2 * u, -1.2 + 0.86 * u, -1.3 - 0.1 * u);
-    viewGun.rotation.set(0.35 * (1 - u), 0, 0);
-    const slide = viewGun.userData.slide;
+    currentPose = { ...currentPose, ready: u, spine: [0, 0], neck: [0, 0], head: [8 * (1 - u), 0] };
     const r = phaseT - 1.2;
-    slide.position.z = -0.1 + (r > 0 && r < 0.35 ? 0.38 * Math.sin(Math.PI * r / 0.35) : 0);
+    fig.slide.position.y = -(r > 0 && r < 0.35 ? 0.24 * Math.sin(Math.PI * r / 0.35) : 0);
     if (r > 0 && r - dt <= 0) { burst(1800, 3, 0.05, 0.35); }
     if (r > 0.3 && r - dt <= 0.3) { burst(2600, 4, 0.04, 0.45); tone(160, 0.06, 0.1, 'square'); }
     if (phaseT > T.ready + 2) go('end');
@@ -768,13 +763,15 @@ function frame(now) {
   if (sp > 0.05 && offset - lastClackPos > 22) { lastClackPos = offset; clack(0.4 + 0.6 * sp); }
 
   if (phase === 'brake' || phase === 'still' || phase === 'stand' || phase === 'step' || phase === 'doors' || phase === 'ready' || phase === 'end') {
-    nearEdge = 46 - (offset - brakeAt);
+    nearEdge = 51 - (offset - brakeAt);
   } else nearEdge = 1e6;
   const platZ = nearEdge + PL / 2;
   platform.position.z = platZ;
   platform.visible = nearEdge < 300;
-  const wallEnd = Math.min(nearEdge, 450);
-  rightWall.scale.z = wallEnd + 450; rightWall.position.z = (wallEnd - 450) / 2;
+  for (const k in bays) bays[k].forEach((o, i) => {
+    o.position.z = (i - (BAYS - 1) / 2) * S - (offset % S);
+    if (k === '1') o.visible = o.position.z + S / 2 < nearEdge + 1;     // the wall ends where the platform begins
+  });
   const platOn = platform.visible ? ease((60 - nearEdge) / 80) : 0;
   platLights.forEach(l => l.intensity = 260 * (platform.visible ? 1 : 0));
 
@@ -801,7 +798,7 @@ function frame(now) {
       const blocked = s > 0 && z > nearEdge - 1;
       pair[i].l.position.z = z;
       pair[i].l.color.copy(red ? C.oxide : C.amber);
-      pair[i].l.intensity = blocked ? 0 : (red ? 200 : 420) * w * (1 - platOn * 0.7);
+      pair[i].l.intensity = blocked ? 0 : (red ? 160 : 210) * w * (1 - platOn * 0.7);
     }
   }
 
@@ -814,13 +811,13 @@ function frame(now) {
   // a tube near the bay flickers now and then (mystery)
   flickT -= dt;
   let bay = 1;
-  if (flickT < 0) { bay = Math.random() > 0.5 ? 0.15 : 1; if (flickT < -0.5) flickT = 5 + Math.random() * 9; }
-  bayLight.intensity = 3.2 * bay; bayTubeMat.emissiveIntensity = 1.6 * bay;
+  if (flickT < 0) { bay = Math.random() > 0.5 ? 0.4 : 1; if (flickT < -0.5) flickT = 5 + Math.random() * 9; }
+  bayLight.intensity = 16 * bay; sillLight.intensity = 11 * bay;
 
   // the glass: dimmer as the lit platform comes outside it; a short glitch on every change
   changeFx = Math.max(0, changeFx - dt);
   glassFlicker = Math.max(0, glassFlicker - dt);
-  mirror.material.uniforms.opacity.value = 0.62 - 0.4 * platOn;
+  mirror.material.uniforms.opacity.value = 0.76 - 0.5 * platOn;
   mirror.material.uniforms.glitch.value = changeFx > 0 ? changeFx / 0.22 : 0;
   drawGlass(clock);
 
@@ -832,28 +829,30 @@ function frame(now) {
   applyPose(currentPose, phase === 'step' ? phaseT : 0);
 
   // the eye
-  if (!freeCam) {
-    fig.parts.headGear.visible = false;
+  if (!fig.ready) { /* the black is still up */ }
+  else if (!freeCam) {
+    ownHead(false);
     rig.updateMatrixWorld(true);
-    fig.parts.head.getWorldPosition(tmpV);
-    fig.parts.head.getWorldQuaternion(tmpQ);
-    const eye = new THREE.Vector3(0, 0.5, 0.05).applyQuaternion(tmpQ).add(tmpV);
+    const hb = fig.bones.head;
+    const eye = fig.eye.clone().applyMatrix4(hb.matrixWorld);
     camera.position.copy(eye);
     // the eye never rolls with the neck: look along the head's facing with the world's up, then add the car's sway
-    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(tmpQ);
+    const fwd = fig.fwd.clone().transformDirection(hb.matrixWorld);
     camera.up.set(0, 1, 0);
     camera.lookAt(eye.clone().add(fwd));
     camera.rotateZ(rig.rotation.z * 2);
-    camera.fov = 64 - zoom * 26 - (phase === 'ride' ? 0 : 0);
+    seatFov += ((phase === 'ride' || phase === 'wake' || phase === 'settle' ? 52 : 64) - seatFov) * Math.min(1, dt * 1.5);
+    camera.fov = seatFov - zoom * 24;
     camera.updateProjectionMatrix();
   } else {
-    fig.parts.headGear.visible = true;
+    ownHead(true);
     orbit.update();
   }
 
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  if (!paused) requestAnimationFrame(frame);
 }
+let paused = false;             // checks stop the loop and step it by hand
 
 // grain
 {
@@ -869,11 +868,21 @@ function frame(now) {
 }
 
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-dressHands();
 const hot = window.claude?.hot;
-const boot = d => { if (d && d.look) { look = { ...look, ...d.look }; slot = d.slot | 0; setFigure(); dressHands(); } };
+const boot = d => { if (d && d.look) { look = { ...look, ...d.look }; slot = d.slot | 0; setFigure(); } };
 hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
-window.__line9 = { set timeScale(v) { timeScale = v; }, go, restart, get phase() { return phase; }, look, setLook(l) { Object.assign(look, l); setFigure(); dressHands(); }, set freeCam(v) { freeCam = v; orbit.enabled = v; }, camera, orbit, change, get slot() { return slot; }, set slot(v) { slot = v; } };
+window.__line9 = { step(sec) { paused = true; prev = 0; frame(sec * 1000); }, fig, rig, RM, STUFF, POSE, THREE, scene, mirror, renderer, get pose() { return currentPose; }, set pose(v) { currentPose = v; },  set timeScale(v) { timeScale = v; }, go, restart, get phase() { return phase; }, look, setLook(l) { Object.assign(look, l); setFigure(); }, set freeCam(v) { freeCam = v; orbit.enabled = v; }, camera, orbit, change, get slot() { return slot; }, set slot(v) { slot = v; } };
+// The start button waits for the models
+$('start').disabled = true; $('start').textContent = '. . .';
+for (const f of 'mfo') for (const n of [1, 2, 3]) { pic(`skin_${f}${n}`, { srgb: true }); pic(`skin_${f}${n}`); }
+for (const e of ['brown_eye', 'ice_eye', 'grey_eye']) pic(e, { srgb: true, ext: 'png' });
+pic('implant', { ext: 'png' });
+Promise.all([loadPlace(), loadRider()]).then(() => Promise.all(pictures)).then(() => {
+  setFigure(); applyPose(currentPose, 0);
+  renderer.compile(scene, camera);
+  $('start').disabled = false; $('start').textContent = 'Ride';
+  window.__line9.loaded = true;
+}).catch(e => { console.error(e); $('start').textContent = 'Reload'; $('start').disabled = false; $('start').onclick = () => location.reload(); });
 // Titles before the click: the car shows behind the start button, quietly
 blackEl.style.opacity = 0.75;
 titleEl.style.opacity = 1;
