@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line 9 train intro prototype</title>
+<meta name="claude:search" content="A browser prototype of a game's opening scene: a hooded rider sits by the window of a dark subway car in a tunnel and changes their body, face, gear and colours on their own reflection in the glass. Then the train brakes into a station, the rider stands and readies a pistol. Built with three.js, first person, dim fluorescent and amber tunnel light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--black:#0a0c10;--bone:#dad4c0;--amber:#ffa858;--lam:#969080;--oxide:#aa3428}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--black);color:var(--bone);overflow:hidden;font:15px/1.4 Oswald,Arial Narrow,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+canvas#view{display:block;width:100vw;height:100vh}
+#veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.72) 100%)}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:screen;background-size:256px 256px}
+#black{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1}
+#lids{position:fixed;inset:0;pointer-events:none}
+#lids div{position:absolute;left:-5%;width:110%;height:52%;background:#000}
+#lids .t{top:0;border-radius:0 0 50% 50%/0 0 30% 30%}
+#lids .b{bottom:0;border-radius:50% 50% 0 0/30% 30% 0 0}
+#title{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#title h1{margin:0;font-weight:500;font-size:clamp(28px,5vw,52px);letter-spacing:.6em;padding-left:.6em;opacity:0;transition:opacity 1.6s}
+#start{position:fixed;left:50%;top:62%;transform:translateX(-50%);background:none;border:1px solid rgba(218,212,192,.35);color:var(--bone);font:inherit;letter-spacing:.3em;padding:12px 26px 12px 32px;cursor:pointer;min-height:44px}
+#start:hover,#start:focus-visible{border-color:var(--bone);outline:none}
+#keys{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:18px;opacity:0;transition:opacity 1.2s;pointer-events:none;font-size:12px;color:rgba(218,212,192,.55)}
+#keys b{display:inline-block;border:1px solid rgba(218,212,192,.35);padding:2px 7px;margin-right:6px;font-weight:400}
+#dev{position:fixed;right:14px;top:12px;font-size:11px;color:rgba(218,212,192,.3);text-align:right;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#title h1,#keys{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="veil"></div>
+<div id="grain"></div>
+<div id="lids"><div class="t"></div><div class="b"></div></div>
+<div id="black"></div>
+<div id="title"><h1 id="titleText">Line 9</h1></div>
+<button id="start" type="button">Ride</button>
+<div id="keys"><span><b>↑↓</b>part</span><span><b>←→</b>change</span><span><b>Enter</b>settle</span></div>
+<div id="dev">F free camera · R ride again</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+{
+// ---------- Style (docs/style/train-intro.md): five colours, one light family, one font ----------
+const C = {
+  black: new THREE.Color(10/255, 12/255, 16/255),
+  laminate: new THREE.Color(150/255, 144/255, 128/255),
+  amber: new THREE.Color(255/255, 168/255, 88/255),
+  bone: new THREE.Color(218/255, 212/255, 192/255),
+  oxide: new THREE.Color(170/255, 52/255, 40/255),
+  strip: new THREE.Color(0xe4ecd9), // the tired fluorescent tube (same light family as the platform)
+};
+const rgb = (r, g, b) => new THREE.Color(r/255, g/255, b/255);
+
+// ---------- What can be changed (slots and values) ----------
+const SLOTS = [
+  { group: 'Body', key: 'build', name: 'Build', values: ['Slight', 'Medium', 'Heavy'] },
+  { group: 'Body', key: 'skin', name: 'Skin', values: ['Tone 01', 'Tone 02', 'Tone 03', 'Tone 04', 'Tone 05', 'Tone 06'] },
+  { group: 'Body', key: 'face', name: 'Face', values: ['Narrow', 'Broad', 'Gaunt'] },
+  { group: 'Body', key: 'hair', name: 'Hair', values: ['Shaved', 'Crop', 'Tied'] },
+  { group: 'Body', key: 'scar', name: 'Scar', values: ['None', 'Brow', 'Cheek', 'Jaw'] },
+  { group: 'Body', key: 'eyes', name: 'Eyes', values: ['Natural', 'Pale', 'Implant'] },
+  { group: 'Gear', key: 'hood', name: 'Hood', values: ['Up', 'Down'] },
+  { group: 'Gear', key: 'mask', name: 'Mask', values: ['None', 'Respirator', 'Wrap'] },
+  { group: 'Gear', key: 'visor', name: 'Visor', values: ['None', 'Visor'] },
+  { group: 'Colour', key: 'coat', name: 'Coat', values: ['Gunmetal', 'Olive drab', 'Oxblood', 'Night navy', 'Bone', 'Black'] },
+  { group: 'Colour', key: 'trim', name: 'Trim', values: ['Amber', 'Bone', 'Oxide', 'Steel', 'Moss', 'Cyan'] },
+];
+const SKINS = [rgb(234, 200, 170), rgb(214, 170, 132), rgb(184, 134, 96), rgb(150, 100, 68), rgb(108, 72, 50), rgb(70, 48, 36)];
+const COATS = [rgb(44, 46, 54), rgb(58, 62, 44), rgb(70, 42, 34), rgb(32, 40, 60), rgb(150, 146, 134), rgb(24, 24, 26)];
+const TRIMS = [rgb(198, 150, 70), rgb(200, 194, 176), rgb(150, 56, 42), rgb(120, 128, 136), rgb(92, 110, 70), rgb(70, 140, 150)];
+const EYE = [rgb(60, 44, 30), rgb(150, 160, 150), rgb(255, 168, 88)];
+
+let look = { build: 1, skin: 2, face: 0, hair: 1, scar: 0, eyes: 0, hood: 0, mask: 0, visor: 0, coat: 0, trim: 0 };
+try { const s = JSON.parse(localStorage.getItem('line9.look') || 'null'); if (s) look = { ...look, ...s }; } catch (e) {}
+let slot = 0;
+
+// ---------- Renderer, scene ----------
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = C.black.clone().multiplyScalar(0.3);
+scene.fog = new THREE.Fog(0x05060a, 30, 140);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 400);
+const orbit = new OrbitControls(camera, canvas);
+orbit.enabled = false;
+let freeCam = false;
+
+const hemi = new THREE.HemisphereLight(0x3a3f48, 0x0b0c0e, 0.14);
+scene.add(hemi);
+
+const mat = (color, rough = 0.8, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+const box = (w, h, d, m, x, y, z, parent, shadow = true) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z);
+  o.castShadow = shadow; o.receiveShadow = true;
+  parent.add(o);
+  return o;
+};
+
+// ---------- Text on canvas (Oswald, bone or amber) ----------
+function textTexture(w, h) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { cv, ctx: cv.getContext('2d'), tex };
+}
+
+// ---------- The car (x across, y up, z along; 12.6 wide, 10.9 high, 56 long) ----------
+const rig = new THREE.Group(); // the car, its lights and the rider sway together
+scene.add(rig);
+const W = 6.3, H = 10.9, L = 28;
+const laminate = mat(C.laminate, 0.62, 0, {});
+const laminateDark = mat(C.laminate.clone().multiplyScalar(0.55), 0.7);
+const rubber = mat(rgb(30, 31, 33), 0.95);
+const steel = mat(rgb(150, 152, 150), 0.35, 0.85);
+const cushion = mat(rgb(52, 40, 36), 0.9);
+const frameMat = mat(rgb(58, 58, 56), 0.5, 0.6);
+
+box(2 * W, 0.3, 2 * L, rubber, 0, -0.15, 0, rig);
+box(2 * W, 0.3, 2 * L, laminate, 0, H + 0.15, 0, rig);
+box(2 * W, 0.4, 0.3, laminateDark, 0, H - 0.2, 0, rig, false);
+
+// A wall with openings: slices along z, boxes for every y span not cut.
+function wall(x, openings) {
+  const zs = new Set([-L, L]);
+  openings.forEach(o => { zs.add(o.z0); zs.add(o.z1); });
+  const cuts = [...zs].sort((a, b) => a - b);
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const z0 = cuts[i], z1 = cuts[i + 1], zm = (z0 + z1) / 2;
+    const holes = openings.filter(o => o.z0 <= zm && o.z1 >= zm).sort((a, b) => a.y0 - b.y0);
+    let y = 0;
+    for (const hl of [...holes, { y0: H, y1: H }]) {
+      if (hl.y0 > y) box(0.3, hl.y0 - y, z1 - z0, laminate, x, (y + hl.y0) / 2, zm, rig);
+      y = Math.max(y, hl.y1);
+    }
+  }
+}
+const WIN = [-20, -1.5, 3.4, 20].map(z => ({ z0: z - 2.6, z1: z + 2.6, y0: 3.5, y1: 7.7 }));
+WIN[1] = { z0: -2.7, z1: 1.9, y0: 3.6, y1: 7.5 }; // the window beside the seat bay: the one you look into
+WIN.splice(2, 1);
+const DOORS = [-12, 12].map(z => ({ z0: z - 2.2, z1: z + 2.2, y0: 0, y1: 7.4 }));
+wall(W + 0.15, [...WIN, ...DOORS]);
+wall(-W - 0.15, WIN);
+box(2 * W, H, 0.3, laminate, 0, H / 2, L + 0.15, rig);
+box(2 * W, H, 0.3, laminate, 0, H / 2, -L - 0.15, rig);
+
+// Window frames and dark glass (the mirror window is a Reflector, below)
+const glass = new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.42 });
+for (const side of [-1, 1]) {
+  for (const w of WIN) {
+    const zm = (w.z0 + w.z1) / 2, len = w.z1 - w.z0;
+    for (const y of [w.y0, w.y1]) box(0.45, 0.16, len + 0.2, frameMat, side * (W - 0.05), y, zm, rig, false);
+    for (const z of [w.z0, w.z1]) box(0.45, w.y1 - w.y0, 0.16, frameMat, side * (W - 0.05), (w.y0 + w.y1) / 2, z, rig, false);
+    if (!(side === 1 && w.z0 === -2.7)) {
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(len, w.y1 - w.y0), glass);
+      g.position.set(side * (W + 0.1), (w.y0 + w.y1) / 2, zm);
+      g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      rig.add(g);
+    }
+  }
+}
+
+// Doors (right side opens at the station; left side stays shut)
+const doorLeaves = [];
+for (const d of DOORS) {
+  const zm = (d.z0 + d.z1) / 2;
+  for (const s of [-1, 1]) {
+    const leaf = new THREE.Group();
+    leaf.position.set(W + 0.05, 0, zm + s * 1.1);
+    box(0.18, 7.4, 2.2, laminateDark, 0, 3.7, 0, leaf);
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6), glass);
+    pane.position.set(-0.1, 5.2, 0); pane.rotation.y = -Math.PI / 2; leaf.add(pane);
+    rig.add(leaf);
+    doorLeaves.push({ leaf, s, z: zm + s * 1.1 });
+    box(0.18, 7.4, 2.2, laminateDark, -W - 0.05, 3.7, zm + s * 1.1, rig);
+  }
+}
+
+// Seats: the transverse bay by the mirror window, longitudinal benches elsewhere
+function seat(x0, x1, z, facing) { // a seat across the car, facing +z (1) or -z (-1)
+  const g = new THREE.Group();
+  box(x1 - x0, 1.6, 1.9, laminateDark, (x0 + x1) / 2, 0.8, z, g);
+  box(x1 - x0 - 0.2, 0.32, 1.8, cushion, (x0 + x1) / 2, 1.76, z, g);
+  box(x1 - x0, 3.1, 0.35, laminateDark, (x0 + x1) / 2, 3.2, z + facing * -1.05, g);
+  box(x1 - x0 - 0.2, 2.2, 0.25, cushion, (x0 + x1) / 2, 3.1, z + facing * -0.85, g);
+  rig.add(g);
+}
+seat(2.2, W, 1.15, -1);  // yours: faces down the car (-z), the window on your right
+seat(2.2, W, -3.3, 1);   // the empty seat facing you
+function bench(x, z0, z1) {
+  const s = Math.sign(x);
+  box(1.9, 1.6, z1 - z0, laminateDark, x - s * 0.95, 0.8, (z0 + z1) / 2, rig);
+  box(1.8, 0.32, z1 - z0 - 0.2, cushion, x - s * 0.95, 1.76, (z0 + z1) / 2, rig);
+  box(0.3, 2.2, z1 - z0 - 0.2, cushion, x - s * 0.2, 3.0, (z0 + z1) / 2, rig);
+}
+bench(-W, -9.4, 9.4); bench(-W, -26, -14.6); bench(-W, 14.6, 26);
+bench(W, 14.6, 26); bench(W, -26, -14.6); bench(W, 4.0, 9.6);
+// Poles and the overhead rail
+for (const z of [-17, -7, 7, 17]) {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, H, 10), steel);
+  p.position.set(0, H / 2, z); p.castShadow = true; rig.add(p);
+}
+for (const x of [-2.2, 2.2]) {
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2 * L - 2, 8), steel);
+  r.rotation.x = Math.PI / 2; r.position.set(x, H - 1.6, 0); rig.add(r);
+}
+
+// Fluorescent strips: emissive tubes and a few lights (no shadows). One near the bay flickers now and then.
+const tubeMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.6 });
+const tubes = [];
+const insideLights = [];
+for (const z of [-18, -6, 6, 18]) {
+  for (const x of [-3.2, 3.2]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 8), tubeMat);
+    t.position.set(x, H - 0.08, z); rig.add(t); tubes.push(t);
+  }
+  const l = new THREE.PointLight(C.strip, 6, 22, 2);
+  l.position.set(0, H - 0.8, z);
+  rig.add(l); insideLights.push(l);
+}
+const bayTubeMat = tubeMat.clone();
+const bayTube = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 6), bayTubeMat);
+bayTube.position.set(3.4, H - 0.08, -1.2); rig.add(bayTube);
+const bayLight = new THREE.PointLight(C.strip, 9, 14, 2);
+bayLight.position.set(3.4, H - 1.0, -0.6); rig.add(bayLight);
+
+// ---------- The tunnel outside (static; the world moves past by an offset) ----------
+const concrete = mat(rgb(26, 28, 32), 0.95);
+const tunnel = new THREE.Group(); scene.add(tunnel);
+box(1, 16, 900, concrete, -12, 6, 0, tunnel, false);
+const rightWall = box(1, 16, 1, concrete, 12, 6, 0, tunnel, false);
+box(26, 1, 900, concrete, 0, 14.5, 0, tunnel, false);
+box(26, 1, 900, mat(rgb(18, 18, 20), 1), 0, -1.8, 0, tunnel, false);
+for (const x of [-2.4, 2.4]) box(0.3, 0.4, 900, steel, x, -1.1, 0, tunnel, false);
+// cable runs on both walls (speed you can read)
+for (const s of [-1, 1]) for (const y of [2.6, 3.0, 9.6]) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 900, 6), mat(rgb(14, 14, 15), 0.7));
+  c.rotation.x = Math.PI / 2; c.position.set(s * 11.4, y, 0); tunnel.add(c);
+}
+const S = 30, N = 14, SPAN = S * N;
+const lampMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.amber, emissiveIntensity: 3.2 });
+const signalMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: C.oxide, emissiveIntensity: 2.4 });
+const lamps = { '-1': [], '1': [] };
+for (const s of [-1, 1]) {
+  for (let k = 0; k < N; k++) {
+    const g = new THREE.Group();
+    const red = s === -1 && k === 9;
+    box(0.5, 0.9, 1.4, mat(rgb(20, 20, 22), 0.6, 0.4), 0, 0, 0, g, false);
+    box(0.2, 0.55, 1.0, red ? signalMat : lampMat, -s * 0.3, 0, 0, g, false);
+    g.position.set(s * 11.2, red ? 4.2 : 7.2, 0);
+    tunnel.add(g);
+    lamps[s].push({ g, k, red });
+  }
+}
+const tunnelLights = [];
+for (const s of [-1, 1]) for (let i = 0; i < 2; i++) {
+  const l = new THREE.PointLight(C.amber, 0, 40, 2);
+  l.castShadow = true;
+  l.shadow.mapSize.set(s > 0 ? 512 : 256, s > 0 ? 512 : 256);
+  l.shadow.bias = -0.002;
+  l.position.set(s * 10.4, 7.2, 0);
+  scene.add(l);
+  tunnelLights.push({ l, s, i });
+}
+
+// ---------- The platform (slides in as the train brakes) ----------
+const platform = new THREE.Group(); scene.add(platform);
+const PL = 170;
+box(14, 2, PL, mat(rgb(64, 64, 62), 0.9), 13.5, -1, 0, platform, false);
+box(0.6, 0.06, PL, mat(rgb(160, 130, 70), 0.8), 6.9, 0.03, 0, platform, false);
+box(1, 16, PL, mat(rgb(70, 74, 68), 0.55), 21, 7, 0, platform, false);
+box(0.2, 1.2, PL, mat(rgb(44, 66, 58), 0.6), 20.4, 3.4, 0, platform, false);
+const platTube = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: C.strip, emissiveIntensity: 1.4 });
+const platLights = [];
+for (let z = -PL / 2 + 10; z < PL / 2; z += 20) {
+  box(0.4, 0.14, 7, platTube, 14, 12.4, z, platform, false);
+  if (Math.abs(z) < 50) { const l = new THREE.PointLight(C.strip, 0, 40, 2); l.position.set(14, 11.6, z); platform.add(l); platLights.push(l); }
+}
+{
+  const t = textTexture(1024, 128);
+  t.ctx.fillStyle = '#111316'; t.ctx.fillRect(0, 0, 1024, 128);
+  t.ctx.fillStyle = '#dad4c0'; t.ctx.font = '500 64px Oswald'; t.ctx.textBaseline = 'middle';
+  document.fonts.ready.then(() => { t.ctx.fillStyle = '#111316'; t.ctx.fillRect(0, 0, 1024, 128); t.ctx.fillStyle = '#dad4c0'; t.ctx.font = '500 64px Oswald'; t.ctx.letterSpacing = '18px'; t.ctx.fillText('LINE 9  .  SUBLEVEL 3', 60, 68); t.tex.needsUpdate = true; });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.5), new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.6 }));
+  sign.position.set(20.4, 8.5, 0); sign.rotation.y = -Math.PI / 2; platform.add(sign);
+}
+
+// ---------- The mirror: the dark window beside your seat ----------
+const MirrorShader = {
+  name: 'GlassReflector',
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, opacity: { value: 0.6 }, glitch: { value: 0 } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv;
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    void main(){ vUv = textureMatrix * vec4(position,1.0); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);
+    #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: `uniform vec3 color; uniform sampler2D tDiffuse; uniform float opacity; uniform float glitch; varying vec4 vUv;
+    #include <logdepthbuf_pars_fragment>
+    void main(){
+    #include <logdepthbuf_fragment>
+      vec4 uv = vUv;
+      float band = step(0.5, fract(uv.y/uv.w*9.0 + glitch*3.7));
+      uv.x += glitch * (band - 0.5) * 0.04 * uv.w;
+      vec4 base = texture2DProj(tDiffuse, uv);
+      gl_FragColor = vec4(base.rgb * color * (1.0 - glitch*0.6), opacity);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }`,
+};
+const mw = 4.6, mh = 3.9;
+const mirror = new Reflector(new THREE.PlaneGeometry(mw, mh), {
+  color: 0x929292, textureWidth: 1280, textureHeight: 720, clipBias: 0.003, shader: MirrorShader,
+});
+mirror.material.transparent = true;
+mirror.position.set(W + 0.08, 5.55, -0.4);
+mirror.rotation.y = -Math.PI / 2;
+rig.add(mirror);
+
+// Lines on the glass (the window's own display, lower corner)
+const glassText = textTexture(1024, 256);
+const glassLine = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.575), new THREE.MeshBasicMaterial({ map: glassText.tex, transparent: true, depthWrite: false, toneMapped: false }));
+glassLine.position.set(W + 0.02, 4.15, 0.55);
+glassLine.rotation.y = -Math.PI / 2;
+rig.add(glassLine);
+
+// ---------- The rider ----------
+let fig = null;
+function buildFigure(lk) {
+  const b = [0.88, 1, 1.16][lk.build];
+  const skin = mat(SKINS[lk.skin], 0.62);
+  const coat = mat(COATS[lk.coat], 0.86);
+  const trim = mat(TRIMS[lk.trim], 0.6);
+  const pants = mat(rgb(28, 28, 30), 0.9);
+  const boot = mat(rgb(16, 15, 14), 0.55);
+  const dark = mat(rgb(12, 10, 10), 0.4);
+  const parts = {};
+  const root = new THREE.Group();
+  const add = (geo, m, parent, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+  const cap = (r, len, m, parent, y) => add(new THREE.CapsuleGeometry(r, len, 6, 14), m, parent, 0, y, 0);
+
+  const pelvis = new THREE.Group(); root.add(pelvis); parts.pelvis = pelvis;
+  add(new THREE.CapsuleGeometry(0.5 * b, 0.5, 6, 14), coat, pelvis, 0, 0.15, 0).scale.set(1.1, 1, 0.8);
+  // legs: thighs in the coat, shins in trousers, boots
+  for (const side of [1, -1]) {
+    const hip = new THREE.Group(); hip.position.set(side * 0.4 * b, 0, 0); pelvis.add(hip);
+    cap(0.33 * b, 1.2, coat, hip, -0.85);
+    const knee = new THREE.Group(); knee.position.y = -1.75; hip.add(knee);
+    cap(0.25 * b, 1.3, pants, knee, -0.85);
+    add(new THREE.BoxGeometry(0.42 * b, 0.4, 0.8), boot, knee, 0, -1.72, 0.12);
+    parts[side > 0 ? 'hipL' : 'hipR'] = hip; parts[side > 0 ? 'kneeL' : 'kneeR'] = knee;
+  }
+  // the coat's tail where it falls off the seat
+  add(new THREE.BoxGeometry(1.15 * b, 1.6, 0.12), coat, pelvis, 0, -0.7, -0.5);
+
+  const spine = new THREE.Group(); spine.position.y = 0.3; pelvis.add(spine); parts.spine = spine;
+  add(new THREE.CapsuleGeometry(0.6 * b, 1.15, 6, 16), coat, spine, 0, 1.15, 0).scale.set(1.12, 1, 0.74);
+  // collar in the trim colour, and a seam line down the front
+  const collar = add(new THREE.CylinderGeometry(0.27 * b, 0.33 * b, 0.3, 22, 1, true, Math.PI * 0.2, Math.PI * 1.6), coat.clone(), spine, 0, 2.34, 0); collar.material.side = THREE.DoubleSide;
+  const piping = add(new THREE.TorusGeometry(0.27 * b, 0.02, 6, 22, Math.PI * 1.6), trim, spine, 0, 2.49, 0); piping.rotation.set(Math.PI / 2, 0, Math.PI * 0.68);
+  for (const side of [1, -1]) {
+    const sh = new THREE.Group(); sh.position.set(side * 0.86 * b, 1.98, 0); spine.add(sh);
+    add(new THREE.SphereGeometry(0.25 * b, 14, 10), coat, sh, 0, -0.05, 0);
+    cap(0.22 * b, 0.85, coat, sh, -0.62);
+    const el = new THREE.Group(); el.position.y = -1.25; sh.add(el);
+    cap(0.19 * b, 0.8, coat, el, -0.52);
+    const cuff = add(new THREE.TorusGeometry(0.19 * b, 0.05, 6, 16), trim, el, 0, -0.95, 0); cuff.rotation.x = Math.PI / 2;
+    add(new THREE.CapsuleGeometry(0.11 * b, 0.22, 4, 10), skin, el, 0, -1.2, 0.02).scale.set(1, 1, 1.5);
+    parts[side > 0 ? 'shL' : 'shR'] = sh; parts[side > 0 ? 'elL' : 'elR'] = el;
+  }
+  const neck = new THREE.Group(); neck.position.y = 2.3; spine.add(neck); parts.neck = neck;
+  add(new THREE.CylinderGeometry(0.19 * b, 0.21 * b, 0.36, 14), skin, neck, 0, 0.1, 0);
+  const head = new THREE.Group(); head.position.y = 0.2; neck.add(head); parts.head = head;
+  const headGear = new THREE.Group(); head.add(headGear); parts.headGear = headGear;
+
+  // face: one sphere bent into a head (jaw, chin, cheekbones, sockets, nose, brow)
+  const fs = [{ jaw: 0.78, cheek: 0, chin: 0.05 }, { jaw: 0.95, cheek: 0, chin: 0.08 }, { jaw: 0.74, cheek: 0.07, chin: 0.06 }][lk.face];
+  const hg = new THREE.SphereGeometry(0.4, 56, 42);
+  const pa = hg.attributes.position, v = new THREE.Vector3();
+  const bump = (x, y, z, cx, cy, cz, r) => { const d = Math.hypot(x - cx, y - cy, z - cz); return d < r ? (1 - d / r) ** 2 : 0; };
+  for (let i = 0; i < pa.count; i++) {
+    v.fromBufferAttribute(pa, i).multiplyScalar(1 / 0.4);
+    let { x, y, z } = v;
+    const low = Math.min(1, Math.max(0, (-y - 0.05) / 0.95));
+    x *= 1 - (1 - fs.jaw) * low * 1.3 - 0.06 * low;
+    z *= 1 - 0.12 * low * (z < 0 ? 1.6 : 0.4);
+    y *= 1.16;
+    if (z > 0) {
+      z += fs.chin * Math.max(0, -y - 0.75) * 3;
+      z -= 0.16 * (bump(x, y, z, 0.34, 0.12, 0.9, 0.3) + bump(x, y, z, -0.34, 0.12, 0.9, 0.3));
+      z += 0.05 * Math.exp(-(((y - 0.3) / 0.1) ** 2)) * Math.max(0, 1 - Math.abs(x) / 0.6);
+      z += 0.2 * Math.exp(-((x / 0.085) ** 2)) * Math.max(0, Math.min(1, (0.2 - y) / 0.25)) * Math.max(0, Math.min(1, (y + 0.42) / 0.12));
+      z -= fs.cheek * (bump(x, y, z, 0.55, -0.35, 0.72, 0.32) + bump(x, y, z, -0.55, -0.35, 0.72, 0.32)) * 2;
+      z -= 0.03 * Math.exp(-(((y + 0.55) / 0.05) ** 2)) * Math.max(0, 1 - Math.abs(x) / 0.3);
+    }
+    if (y > 0 && z < 0.3) { x *= 1.03; z *= 1.05; }
+    pa.setXYZ(i, x * 0.4, y * 0.4, z * 0.4);
+  }
+  hg.computeVertexNormals();
+  const head0 = add(hg, skin, headGear, 0, 0.45, 0);
+  const W0 = [0.94, 1.04, 0.94][lk.face];
+  head0.scale.set(W0, 1, 0.98);
+  const eyeM = lk.eyes === 2 ? new THREE.MeshStandardMaterial({ color: 0x111111, emissive: EYE[2], emissiveIntensity: 0.7, roughness: 0.2 }) : mat(EYE[lk.eyes], 0.12, 0.1);
+  for (const s of [1, -1]) {
+    add(new THREE.SphereGeometry(0.048, 14, 10), mat(rgb(170, 160, 146), 0.25), headGear, s * 0.13 * W0, 0.5, 0.29);
+    add(new THREE.SphereGeometry(0.03, 12, 8), eyeM, headGear, s * 0.13 * W0, 0.5, 0.326);
+    const lid = add(new THREE.SphereGeometry(0.056, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), skin, headGear, s * 0.13 * W0, 0.505, 0.287);
+    lid.rotation.x = 0.55;
+  }
+  // hair
+  if (lk.hair > 0) {
+    const hairM = mat(rgb(26, 22, 20), 0.9);
+    const h = add(new THREE.SphereGeometry(0.445, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hairM, headGear, 0, 0.44, -0.02);
+    h.scale.set(W0 * 1.02, 1.12, 1.02);
+    if (lk.hair === 2) { add(new THREE.CylinderGeometry(0.07, 0.04, 0.6, 8), hairM, headGear, 0, 0.3, -0.45).rotation.x = 0.3; }
+  }
+  // scar
+  if (lk.scar > 0) {
+    const sm = mat(rgb(225, 175, 160), 0.5);
+    const at = [null, [0.14, 0.62, 0.36, 0.5], [-0.22, 0.34, 0.33, -0.6], [0.17, 0.12, 0.31, 0.9]][lk.scar];
+    const s = add(new THREE.BoxGeometry(0.022, 0.22, 0.02), sm, headGear, at[0] * W0, at[1], at[2]);
+    s.rotation.z = at[3];
+  }
+  // gear: hood, mask, visor
+  if (lk.hood === 0) {
+    // a cloth hood: a deformed shell, long at the back, its open front reaching past the face so the face sits in shade
+    const hgeo = new THREE.SphereGeometry(0.5, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.86);
+    const hp = hgeo.attributes.position, q = new THREE.Vector3();
+    for (let i = 0; i < hp.count; i++) {
+      q.fromBufferAttribute(hp, i);
+      const front = Math.max(0, q.z / 0.5), back = Math.max(0, -q.z / 0.5);
+      q.z += 0.2 * front + 0.1 * back * Math.max(0, -q.y / 0.5 + 0.3);
+      q.y += 0.1 * front * Math.max(0, q.y / 0.5) ** 2;
+      const ang = Math.atan2(q.x, q.z);
+      q.multiplyScalar(1.08 + 0.018 * Math.sin(ang * 7 + q.y * 9) * (0.4 + back));
+      q.y += 0.06 * back - 0.05 * front * Math.max(0, -q.y);
+      q.x *= 1 - 0.08 * front;
+      if (q.y < -0.15) { const k = (-q.y - 0.15) / 0.35; q.x *= 1 + 0.25 * k; q.z *= 1 + 0.15 * k * (q.z < 0 ? 1 : 0.3); }
+      hp.setXYZ(i, q.x, q.y, q.z);
+    }
+    // cut the face opening: drop triangles whose middle is in front and between brow and chin
+    const idx = hgeo.index.array, keep = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      let x = 0, y = 0, z = 0;
+      for (let j = 0; j < 3; j++) { x += hp.getX(idx[i + j]); y += hp.getY(idx[i + j]); z += hp.getZ(idx[i + j]); }
+      x /= 3; y /= 3; z /= 3;
+      const open = z > 0.12 && Math.abs(x) < 0.3 + Math.max(0, -y) * 0.15 && y < 0.24;
+      if (!open) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+    }
+    hgeo.setIndex(keep);
+    hgeo.computeVertexNormals();
+    const hoodM = coat.clone(); hoodM.side = THREE.DoubleSide;
+    add(hgeo, hoodM, headGear, 0, 0.5, -0.02);
+    const shade = add(hgeo.clone(), mat(rgb(8, 8, 9), 1), headGear, 0, 0.5, -0.02);
+    shade.material.side = THREE.BackSide; shade.scale.setScalar(0.97); shade.castShadow = false;
+    // the mantle the hood falls into, over the shoulders (on the spine, so the head turns inside it)
+    const prof = [];
+    for (let i = 0; i <= 10; i++) { const u = i / 10; prof.push(new THREE.Vector2(0.3 + 0.62 * b * Math.pow(u, 0.8) + 0.04 * Math.sin(u * 9), 0.62 - u * 0.66)); }
+    const mg = new THREE.LatheGeometry(prof, 36, Math.PI * 0.62, Math.PI * 1.76);
+    const mantle = add(mg, coat.clone(), spine, 0, 2.0, -0.04); mantle.material.side = THREE.DoubleSide; mantle.scale.set(1.05, 1, 0.8);
+  } else {
+    const fold = add(new THREE.TorusGeometry(0.5 * b, 0.17, 8, 22), coat, spine, 0, 2.2, -0.12); fold.rotation.x = Math.PI / 2 - 0.25;
+  }
+  if (lk.mask === 1) {
+    const m = mat(rgb(36, 37, 38), 0.45, 0.5);
+    add(new THREE.CylinderGeometry(0.15, 0.17, 0.2, 14), m, headGear, 0, 0.22, 0.44).rotation.x = Math.PI / 2;
+    for (const s of [1, -1]) { const f = add(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 12), mat(rgb(60, 60, 58), 0.6, 0.3), headGear, s * 0.24, 0.16, 0.36); f.rotation.z = Math.PI / 2; f.rotation.y = s * 0.6; }
+    add(new THREE.TorusGeometry(0.41, 0.03, 6, 22), trim, headGear, 0, 0.22, 0.02).rotation.x = Math.PI / 2;
+  } else if (lk.mask === 2) {
+    const wrap = add(new THREE.CylinderGeometry(0.45, 0.44, 0.34, 22, 1, true), coat.clone(), headGear, 0, 0.22, 0.04);
+    wrap.material.side = THREE.DoubleSide; wrap.scale.set(W0, 1.05, 1.02); wrap.position.y = 0.3;
+  }
+  if (lk.visor === 1) {
+    const v = add(new THREE.CylinderGeometry(0.46, 0.46, 0.17, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.08, metalness: 0.6, side: THREE.DoubleSide }), headGear, 0, 0.47, 0.02);
+    v.scale.set(W0 * 1.02, 1, 1.04); v.position.y = 0.5;
+    const e = add(new THREE.CylinderGeometry(0.465, 0.465, 0.02, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), trim, headGear, 0, 0.59, 0.02);
+    e.scale.copy(v.scale);
+  }
+  // the pistol, holstered on the right thigh (unseen under the coat until the draw)
+  return { root, parts, b };
+}
+function setFigure() {
+  const old = fig;
+  fig = buildFigure(look);
+  rig.add(fig.root);
+  if (old) {
+    rig.remove(old.root);
+    old.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  }
+  applyPose(currentPose, 0);
+}
+
+// Poses: degrees. x = forward swing (negative brings a limb forward), z = out to the side.
+const POSE = {
+  sit: { y: 2.12, x: 4.35, z: 0.95, yaw: 180, spine: [8, -14], neck: [4, -26], head: [6, -36], shL: [-12, 6], shR: [-12, 6], elL: -54, elR: -54, hipL: -86, hipR: -86, knL: 84, knR: 84 },
+  stand: { y: 3.7, x: 4.0, z: -0.6, yaw: 180, spine: [0, 0], neck: [0, -8], head: [0, -10], shL: [2, 5], shR: [2, 5], elL: -10, elR: -10, hipL: 0, hipR: 0, knL: 0, knR: 0 },
+};
+let currentPose = POSE.sit;
+let lookYaw = 0, lookPitch = 0, mx = 0, my = 0;
+const D = Math.PI / 180;
+function applyPose(p, walk) {
+  const P = fig.parts;
+  fig.root.position.set(p.x, p.y + (walk ? Math.abs(Math.sin(walk * 6)) * 0.08 : 0), p.z);
+  fig.root.rotation.y = p.yaw * D;
+  P.pelvis.rotation.set(0, 0, 0);
+  P.spine.rotation.set(p.spine[0] * D, p.spine[1] * D, 0);
+  P.neck.rotation.set(p.neck[0] * D, p.neck[1] * D, 0);
+  P.head.rotation.set((p.head[0] + lookPitch) * D, (p.head[1] + lookYaw) * D, 0, 'YXZ');
+  for (const [k, side] of [['shL', 1], ['shR', -1]]) P[k].rotation.set(p[k][0] * D, 0, side * p[k][1] * D);
+  P.elL.rotation.x = p.elL * D; P.elR.rotation.x = p.elR * D;
+  const sw = walk ? Math.sin(walk * 6) * 22 : 0;
+  P.hipL.rotation.x = (p.hipL + sw) * D; P.hipR.rotation.x = (p.hipR - sw) * D;
+  P.kneeL.rotation.x = (p.knL + Math.max(0, -sw) * 0.8) * D; P.kneeR.rotation.x = (p.knR + Math.max(0, sw) * 0.8) * D;
+}
+const mix = (a, b, u) => {
+  const o = {};
+  for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : a[k] + (b[k] - a[k]) * u;
+  return o;
+};
+const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+setFigure();
+
+// The own head is not drawn for the eye, only in the glass
+const reflectRender = mirror.onBeforeRender;
+mirror.onBeforeRender = function (...a) {
+  if (!freeCam) fig.parts.headGear.visible = true;
+  reflectRender.apply(this, a);
+  if (!freeCam) fig.parts.headGear.visible = false;
+};
+
+// ---------- First-person hands and pistol for the last beat (readiness) ----------
+const viewGun = new THREE.Group();
+{
+  const gm = mat(rgb(30, 31, 33), 0.4, 0.7);
+  const gl = mat(rgb(20, 20, 21), 0.7);
+  const slide = box(0.16, 0.18, 1.1, gm, 0, 0.12, -0.1, viewGun);
+  viewGun.userData.slide = slide;
+  box(0.15, 0.12, 0.9, gl, 0, -0.03, -0.05, viewGun);
+  const grip = box(0.15, 0.6, 0.26, gl, 0, -0.33, 0.28, viewGun); grip.rotation.x = -0.28;
+  const sup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.9, 16), gm); sup.rotation.x = Math.PI / 2; sup.position.set(0, 0.1, -1.1); viewGun.add(sup);
+  const hand = new THREE.Group();
+  hand.userData.skinned = true;
+  viewGun.add(hand);
+  viewGun.userData.hand = hand;
+  viewGun.visible = false;
+  viewGun.scale.setScalar(0.62);
+  camera.add(viewGun);
+  scene.add(camera);
+}
+function dressHands() {
+  const hand = viewGun.userData.hand;
+  hand.clear();
+  const sm = mat(SKINS[look.skin], 0.6), cm = mat(COATS[look.coat], 0.85), tm = mat(TRIMS[look.trim], 0.6);
+  box(0.28, 0.32, 0.36, sm, 0, -0.33, 0.3, hand).rotation.x = -0.28;
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.6, 12), cm); sleeve.rotation.x = Math.PI / 2 - 0.35; sleeve.position.set(0.05, -0.62, 1.15); hand.add(sleeve);
+}
+
+// ---------- Sound (WebAudio, made here) ----------
+let ac = null;
+const snd = {};
+function audioStart() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination); snd.master = master;
+  const noise = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+  const d = noise.getChannelData(0); let last = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+  snd.brown = noise;
+  const white = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+  const wd = white.getChannelData(0); for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+  snd.white = white;
+  // rumble
+  const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160;
+  const g = ac.createGain(); g.gain.value = 0;
+  src.connect(lp).connect(g).connect(master); src.start();
+  snd.rumble = g; snd.rumbleLp = lp;
+  // fluorescent hum
+  const hum = ac.createOscillator(); hum.frequency.value = 100; const hg = ac.createGain(); hg.gain.value = 0.012;
+  const hum2 = ac.createOscillator(); hum2.frequency.value = 200; hum2.type = 'triangle'; const hg2 = ac.createGain(); hg2.gain.value = 0.006;
+  hum.connect(hg).connect(master); hum2.connect(hg2).connect(master); hum.start(); hum2.start(); snd.hum = hg;
+  // brake squeal
+  const sq = ac.createOscillator(); sq.type = 'sawtooth'; sq.frequency.value = 2400;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 18;
+  const sg = ac.createGain(); sg.gain.value = 0;
+  sq.connect(bp).connect(sg).connect(master); sq.start(); snd.squeal = sg; snd.squealOsc = sq;
+}
+function burst(freq, q, dur, vol, type = 'bandpass', when = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + when;
+  const s = ac.createBufferSource(); s.buffer = snd.white;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(snd.master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function tone(freq, dur, vol, type = 'sine', when = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + when;
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = freq;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(snd.master); o.start(t); o.stop(t + dur + 0.05);
+}
+const clack = (v) => { burst(900, 1.2, 0.07, 0.35 * v); burst(260, 2, 0.12, 0.45 * v, 'bandpass', 0.11); };
+
+// ---------- The ride: phases ----------
+const $ = id => document.getElementById(id);
+const blackEl = $('black'), lidsEl = $('lids'), titleEl = $('titleText'), keysEl = $('keys');
+let phase = 'idle', phaseT = 0, clock = 0;
+let speed = 0, offset = 0, brakeAt = 0, nearEdge = 1e6;
+const RIDE_SPEED = 46, BRAKE_SECONDS = 5.5;
+let changeFx = 0, idleKeys = 0, usedKeys = false, lastClackPos = 0;
+const T = { title: 3.4, wake: 3.0, settle: 1.8, brake: BRAKE_SECONDS, still: 1.4, stand: 2.0, step: 2.6, doors: 1.4, ready: 2.4 };
+
+function go(p) { phase = p; phaseT = 0; }
+function restart() {
+  speed = RIDE_SPEED; offset = 0; nearEdge = 1e6; currentPose = POSE.sit; lookYaw = 0; lookPitch = 0;
+  viewGun.visible = false;
+  doorLeaves.forEach(d => d.leaf.position.z = d.z);
+  blackEl.style.opacity = 1; lidsEl.style.display = 'block';
+  keysEl.style.opacity = 0; usedKeys = false; idleKeys = 0;
+  titleEl.style.opacity = 1;
+  go('title');
+}
+
+// lines on the glass
+let glassMode = 'off', glassFlicker = 0;
+function drawGlass(now) {
+  const { ctx, cv, tex } = glassText;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (glassMode === 'off') { tex.needsUpdate = true; return; }
+  const on = glassFlicker > 0 ? (Math.sin(now * 90) > 0 ? 1 : 0.25) : 1;
+  ctx.globalAlpha = 0.85 * on;
+  ctx.fillStyle = '#ffa858';
+  ctx.font = '400 46px Oswald';
+  ctx.letterSpacing = '6px';
+  if (glassMode === 'settling') {
+    ctx.fillText('> STACK . . . SETTLING', 20, 70);
+    const s = SLOTS[slot];
+    ctx.globalAlpha = 0.95 * on;
+    ctx.fillStyle = '#dad4c0';
+    ctx.font = '500 56px Oswald';
+    ctx.fillText(`‹  ${s.name.toUpperCase()} . ${s.values[look[s.key]].toUpperCase()}  ›`, 20, 160);
+    ctx.globalAlpha = 0.5 * on;
+    ctx.font = '400 34px Oswald';
+    ctx.fillText(`${s.group.toUpperCase()}   ${String(slot + 1).padStart(2, '0')}/${SLOTS.length}`, 20, 222);
+  } else if (glassMode === 'resident') {
+    ctx.fillText('> STACK RESIDENT', 20, 70);
+  } else if (glassMode === 'reboot') {
+    ctx.fillText('> SUBLEVEL 3', 20, 70);
+  }
+  tex.needsUpdate = true;
+}
+
+function change(dir) {
+  const s = SLOTS[slot];
+  look[s.key] = (look[s.key] + dir + s.values.length) % s.values.length;
+  try { localStorage.setItem('line9.look', JSON.stringify(look)); } catch (e) {}
+  window.claude?.hot?.snapshot?.(() => ({ look, slot }));
+  setFigure(); dressHands();
+  changeFx = 0.22;
+  burst(3200, 6, 0.05, 0.18, 'bandpass'); tone(880 + dir * 60, 0.08, 0.05, 'square');
+}
+addEventListener('keydown', e => {
+  if (e.key === 'f' || e.key === 'F') { freeCam = !freeCam; orbit.enabled = freeCam; if (freeCam) { orbit.target.set(3.5, 4.5, 0); camera.position.set(-3, 7, 9); fig.parts.headGear.visible = true; viewGun.visible = false; } return; }
+  if (e.key === 'r' || e.key === 'R') { if (phase !== 'idle') restart(); return; }
+  if (phase !== 'ride') return;
+  const k = e.key;
+  if (k === 'ArrowUp' || k === 'w' || k === 'W') { slot = (slot - 1 + SLOTS.length) % SLOTS.length; tone(520, 0.06, 0.04, 'square'); }
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') { slot = (slot + 1) % SLOTS.length; tone(470, 0.06, 0.04, 'square'); }
+  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') change(-1);
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') change(1);
+  else if (k === 'Enter' || k === ' ') { go('settle'); glassMode = 'resident'; glassFlicker = 0.6; tone(220, 1.2, 0.08); tone(330, 1.4, 0.05, 'sine', 0.15); keysEl.style.opacity = 0; return; }
+  else return;
+  e.preventDefault();
+  usedKeys = true;
+});
+addEventListener('mousemove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+let zoom = 0;
+addEventListener('wheel', e => { zoom = Math.min(1, Math.max(0, zoom - Math.sign(e.deltaY) * 0.2)); }, { passive: true });
+
+$('start').addEventListener('click', () => {
+  $('start').style.display = 'none';
+  try { audioStart(); } catch (e) {}
+  restart();
+});
+
+// ---------- Each frame ----------
+const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), flip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+let prev = performance.now();
+let timeScale = 1;
+let flickT = 6;
+function wrapZ(z) { return ((z % SPAN) + SPAN * 1.5) % SPAN - SPAN / 2; }
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000) * timeScale; prev = now;
+  clock += dt; phaseT += dt;
+
+  // phases
+  if (phase === 'title') {
+    if (phaseT > T.title - 1.2) titleEl.style.opacity = 0;
+    if (phaseT > T.title) { go('wake'); glassMode = 'off'; }
+  } else if (phase === 'wake') {
+    blackEl.style.opacity = 1 - ease(phaseT / 1.2);
+    const open = ease((phaseT - 0.3) / 2.2);
+    const flutter = phaseT > 1.0 && phaseT < 1.3 ? 0.35 : 0;
+    lidsEl.children[0].style.transform = `translateY(${-(open - flutter) * 105}%)`;
+    lidsEl.children[1].style.transform = `translateY(${(open - flutter) * 105}%)`;
+    if (phaseT > T.wake) { lidsEl.style.display = 'none'; go('ride'); glassMode = 'settling'; glassFlicker = 0.5; }
+  } else if (phase === 'ride') {
+    idleKeys += dt;
+    if (!usedKeys && idleKeys > 2.5) keysEl.style.opacity = 1;
+    if (usedKeys && idleKeys > 2.5) keysEl.style.opacity = 0;
+  } else if (phase === 'settle') {
+    if (phaseT > T.settle) { go('brake'); brakeAt = offset; glassMode = 'off'; }
+  } else if (phase === 'brake') {
+    const u = Math.min(1, phaseT / T.brake);
+    speed = RIDE_SPEED * (1 - u);
+    if (snd.squeal) { snd.squeal.gain.value = 0.03 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (0.7 + 0.3 * Math.sin(clock * 23)); snd.squealOsc.frequency.value = 2200 + 900 * (1 - u); }
+    if (phaseT > T.brake) { speed = 0; if (snd.squeal) snd.squeal.gain.value = 0; burst(140, 1, 0.5, 0.6, 'lowpass'); go('still'); }
+  } else if (phase === 'still') {
+    if (phaseT > T.still) { go('stand'); burst(400, 0.8, 0.6, 0.12, 'bandpass'); }
+  } else if (phase === 'stand') {
+    currentPose = mix(POSE.sit, POSE.stand, ease(phaseT / T.stand));
+    lookYaw *= 0.9; lookPitch *= 0.9;
+    if (phaseT > T.stand) { go('step'); }
+  } else if (phase === 'step') {
+    const u = ease(phaseT / T.step);
+    const to = { ...POSE.stand, x: 2.2, z: -12.0, yaw: 90, head: [0, 0], neck: [0, 0], spine: [0, 0] };
+    currentPose = mix(POSE.stand, to, u);
+    if (phaseT > T.step) { go('doors'); burst(5000, 0.6, 0.9, 0.2, 'highpass'); }
+  } else if (phase === 'doors') {
+    const u = ease(phaseT / T.doors);
+    doorLeaves.forEach(d => d.leaf.position.z = d.z + d.s * 2.1 * u);
+    if (phaseT > T.doors) { go('ready'); viewGun.visible = !freeCam; viewGun.position.set(0.55, -1.6, -1.4); glassMode = 'reboot'; }
+  } else if (phase === 'ready') {
+    const u = ease(phaseT / 0.9);
+    viewGun.position.set(0.48 - 0.2 * u, -1.2 + 0.86 * u, -1.3 - 0.1 * u);
+    viewGun.rotation.set(0.35 * (1 - u), 0, 0);
+    const slide = viewGun.userData.slide;
+    const r = phaseT - 1.2;
+    slide.position.z = -0.1 + (r > 0 && r < 0.35 ? 0.38 * Math.sin(Math.PI * r / 0.35) : 0);
+    if (r > 0 && r - dt <= 0) { burst(1800, 3, 0.05, 0.35); }
+    if (r > 0.3 && r - dt <= 0.3) { burst(2600, 4, 0.04, 0.45); tone(160, 0.06, 0.1, 'square'); }
+    if (phaseT > T.ready + 2) go('end');
+  }
+
+  // the train moves; the tunnel goes by
+  offset += speed * dt;
+  const sp = speed / RIDE_SPEED;
+  if (snd.rumble) { snd.rumble.gain.value = 0.05 + 0.55 * sp; snd.rumbleLp.frequency.value = 80 + 160 * sp; }
+  if (sp > 0.05 && offset - lastClackPos > 22) { lastClackPos = offset; clack(0.4 + 0.6 * sp); }
+
+  if (phase === 'brake' || phase === 'still' || phase === 'stand' || phase === 'step' || phase === 'doors' || phase === 'ready' || phase === 'end') {
+    nearEdge = 46 - (offset - brakeAt);
+  } else nearEdge = 1e6;
+  const platZ = nearEdge + PL / 2;
+  platform.position.z = platZ;
+  platform.visible = nearEdge < 300;
+  const wallEnd = Math.min(nearEdge, 450);
+  rightWall.scale.z = wallEnd + 450; rightWall.position.z = (wallEnd - 450) / 2;
+  const platOn = platform.visible ? ease((60 - nearEdge) / 80) : 0;
+  platLights.forEach(l => l.intensity = 260 * (platform.visible ? 1 : 0));
+
+  for (const s of [-1, 1]) {
+    const list = lamps[s];
+    for (const L1 of list) {
+      const z = wrapZ(L1.k * S - offset);
+      L1.g.position.z = z;
+      L1.g.visible = !(s > 0 && z > nearEdge - 1);
+      L1.z = z;
+    }
+  }
+  // two amber lights per side follow the two lamps nearest the rider; their sum stays smooth
+  for (const s of [-1, 1]) {
+    const eyeZ = 0.6;
+    const base = Math.floor((offset + eyeZ) / S);
+    const pair = tunnelLights.filter(t => t.s === s);
+    for (let i = 0; i < 2; i++) {
+      const k = base + i;
+      const z = k * S - offset;
+      const w = Math.max(0, 1 - Math.abs(z - eyeZ) / S);
+      const lampK = ((k % N) + N) % N;
+      const red = s === -1 && lampK === 9;
+      const blocked = s > 0 && z > nearEdge - 1;
+      pair[i].l.position.z = z;
+      pair[i].l.color.copy(red ? C.oxide : C.amber);
+      pair[i].l.intensity = blocked ? 0 : (red ? 200 : 420) * w * (1 - platOn * 0.7);
+    }
+  }
+
+  // the car sways and bumps with speed; brakes pitch it forward
+  const braking = phase === 'brake' ? Math.sin(Math.PI * Math.min(1, phaseT / T.brake)) : 0;
+  rig.rotation.z = Math.sin(clock * 1.3) * 0.004 * sp + Math.sin(clock * 7.1) * 0.0012 * sp;
+  rig.position.y = Math.sin(clock * 11) * 0.012 * sp + (Math.random() - 0.5) * 0.01 * sp;
+  rig.rotation.x = -braking * 0.012;
+
+  // a tube near the bay flickers now and then (mystery)
+  flickT -= dt;
+  let bay = 1;
+  if (flickT < 0) { bay = Math.random() > 0.5 ? 0.15 : 1; if (flickT < -0.5) flickT = 5 + Math.random() * 9; }
+  bayLight.intensity = 3.2 * bay; bayTubeMat.emissiveIntensity = 1.6 * bay;
+
+  // the glass: dimmer as the lit platform comes outside it; a short glitch on every change
+  changeFx = Math.max(0, changeFx - dt);
+  glassFlicker = Math.max(0, glassFlicker - dt);
+  mirror.material.uniforms.opacity.value = 0.62 - 0.4 * platOn;
+  mirror.material.uniforms.glitch.value = changeFx > 0 ? changeFx / 0.22 : 0;
+  drawGlass(clock);
+
+  // mouse moves the head (the reflection turns with it)
+  if (phase === 'ride' || phase === 'wake' || phase === 'settle') {
+    lookYaw += ((-mx * 34) - lookYaw) * Math.min(1, dt * 4);
+    lookPitch += ((my * 18) - lookPitch) * Math.min(1, dt * 4);
+  }
+  applyPose(currentPose, phase === 'step' ? phaseT : 0);
+
+  // the eye
+  if (!freeCam) {
+    fig.parts.headGear.visible = false;
+    rig.updateMatrixWorld(true);
+    fig.parts.head.getWorldPosition(tmpV);
+    fig.parts.head.getWorldQuaternion(tmpQ);
+    const eye = new THREE.Vector3(0, 0.5, 0.05).applyQuaternion(tmpQ).add(tmpV);
+    camera.position.copy(eye);
+    // the eye never rolls with the neck: look along the head's facing with the world's up, then add the car's sway
+    const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(tmpQ);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(eye.clone().add(fwd));
+    camera.rotateZ(rig.rotation.z * 2);
+    camera.fov = 64 - zoom * 26 - (phase === 'ride' ? 0 : 0);
+    camera.updateProjectionMatrix();
+  } else {
+    fig.parts.headGear.visible = true;
+    orbit.update();
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// grain
+{
+  const frames = [];
+  for (let f = 0; f < 4; f++) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const x = cv.getContext('2d'); const id = x.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+    x.putImageData(id, 0, 0); frames.push(`url(${cv.toDataURL()})`);
+  }
+  let gi = 0; const gEl = $('grain');
+  setInterval(() => { gEl.style.backgroundImage = frames[gi++ % 4]; }, 70);
+}
+
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+dressHands();
+const hot = window.claude?.hot;
+const boot = d => { if (d && d.look) { look = { ...look, ...d.look }; slot = d.slot | 0; setFigure(); dressHands(); } };
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+window.__line9 = { set timeScale(v) { timeScale = v; }, go, restart, get phase() { return phase; }, look, setLook(l) { Object.assign(look, l); setFigure(); dressHands(); }, set freeCam(v) { freeCam = v; orbit.enabled = v; }, camera, orbit, change, get slot() { return slot; }, set slot(v) { slot = v; } };
+// Titles before the click: the car shows behind the start button, quietly
+blackEl.style.opacity = 0.75;
+titleEl.style.opacity = 1;
+lidsEl.style.display = 'none';
+requestAnimationFrame(frame);
+}
+</script>
+</body>

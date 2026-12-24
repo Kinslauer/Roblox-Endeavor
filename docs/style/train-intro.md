@@ -1,4 +1,4 @@
-# The train intro: style and feel (DRAFT, awaiting Andy's answers)
+# The train intro: style and feel (DRAFT: Andy's card picks in, references still to come)
 
 Reread this file before every change to the train intro (src/client/Intro.lua, src/server/Subway.lua car block,
 IntroKit, the car and cloak models, the flipbook opening, its sounds). A change that breaks a rule here is changed
@@ -7,15 +7,23 @@ or dropped; a rule changes only when Andy says so.
 ## Scope (Andy, 2026-12-24: "start small ... until it's perfect, don't go any further")
 - One area: the Line 9 car, from the first frame to the doors opening. Nothing past the doors is touched in this pass.
 - One character: the conduit on the bench.
-- One action that must feel good: (Andy to confirm) the cloak thrown off, the draw and the rack.
-- Then the player's customization on the ride (Andy: "the game will open there and players should customize").
+- One action that must feel good: customizing on the ride (Andy's pick, 2026-12-24). Everything can change: body
+  (build, skin, face, hair, scar, eyes), gear (hood, mask, visor) and colours (coat, trim).
+- It happens on the conduit's own reflection in the dark window beside the seat, never in a menu (Andy's pick).
+- Worked out first in a three.js browser prototype (Andy's pick): tools/prototype/train-intro/index.html, then
+  ported to Roblox. The real game keeps the pre-rendered opening in front of the ride (Andy's pick).
 - One change at a time. Each change gets a before and after still, and Andy's word before the next.
 
 ## References and what to take from each
 (Andy's library goes here: pictures, clips, music. One line each: what to take, and what to leave.)
 
 ## The feel
-(Andy's words go here: what the ride should make the player feel, and what about it makes that feeling.)
+One feeling per beat, in order (Andy's pick "All three in order"):
+- Riding: lonely mystery. The car is near empty, the window is black, amber lamps sweep by, a tube flickers, the
+  face in the glass is a stranger's until it is made yours.
+- The brake: dread. The squeal, the lamps slowing, the lit platform drowning the reflection.
+- The draw: cold readiness. Stand, step to the door, the pistol comes up and is racked as the doors open.
+(Andy may add what makes each feeling, as in his cat example.)
 
 ## Style rules (proposed from Andy's earlier picks; confirm or change)
 - Colours, five only:
@@ -38,4 +46,5 @@ or dropped; a rule changes only when Andy says so.
 - Two weapons in one hand, a weapon visible before the cloak comes off.
 
 ## Change log
+- 2026-12-24: Andy's card picks written in; first browser prototype.
 - 2026-12-24: draft written from Andy's method; references, feel and the action to perfect still open.
