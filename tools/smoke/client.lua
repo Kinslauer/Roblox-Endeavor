@@ -1153,5 +1153,103 @@ do
 	check("flashlight: the loadout panel shows the key and lets it change", #rows == 1 and rows[1][1]:find("LIGHT KEY") ~= nil and rows[1][2][1].text == "Change")
 	check("flashlight: no errors", #M.errors == 0)
 end
+-- the ruined city's weather (client/Weather, CameraTrail, FootPlant; Config.Weather)
+do
+	local WX = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.Weather)
+	local CT = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.CameraTrail)
+	local FP = M.mockEnv.__require(game_:GetService("StarterPlayer").Client.FootPlant)
+	local ImpactsC = M.mockEnv.__require(game_:GetService("ReplicatedStorage").Shared.Impacts)
+	local MSv = game_:GetService("MaterialService")
+	local me = game_:GetService("Players").LocalPlayer
+	local body = me.Character
+	local hrp = body:FindFirstChild("HumanoidRootPart")
+	local saved = hrp.CFrame
+	hrp.CFrame = M.CF.new(3, 5, 3)
+	for _ = 1, 20 do M.step(1/30) end
+	-- open asphalt everywhere at y 2, the sky clear overhead
+	local ground = M.newInstance("Part")
+	ground.Name = "TestGround"
+	ground.Anchored, ground.CanCollide = true, true
+	ground.Parent = workspace_
+	local lamp = M.newInstance("Part")
+	lamp.Name = "TestSign"
+	lamp.Material = "Material.Neon"
+	lamp.Color = M.mockEnv.Color3.new(1, 0.2, 0.6)
+	lamp.Size = M.V3.new(4, 1, 0.4)
+	lamp.Transparency = 0
+	lamp.Position = M.V3.new(12, 14, 30)
+	lamp.CFrame = M.CF.new(12, 14, 30)
+	lamp.Parent = workspace_
+	workspace_.Raycast = function(_, origin, dir)
+		if dir.Y < 0 and origin.Y > 2 and origin.Y + dir.Y <= 2.01 then
+			return { Position = M.V3.new(origin.X, 2, origin.Z), Normal = M.V3.new(0, 1, 0), Material = "Material.Asphalt", Instance = ground, Distance = origin.Y - 2 }
+		end
+		return nil
+	end
+	workspace_:SetAttribute("Weather", "Rain")
+	WX.SetWetness(0)
+	WX.Step(30)
+	check("weather: rain soaks the streets and the ground turns to its wet twin", WX.Wetness() == 1 and MSv:GetBaseMaterialOverride("Material.Asphalt") == "Wet_Asphalt" and MSv:GetBaseMaterialOverride("Material.Brick") == "Wet_Brick")
+	local n = 0
+	for _ in WX.Puddles do n += 1 end
+	check("weather: puddles lie on the open ground round you, and the rain rings them", n > 3 and #ImpactsC.Puddles > 3 and ImpactsC.Puddles[1]:GetAttribute("Puddle") == true)
+	local first = {}
+	for k in WX.Puddles do first[k] = true end
+	WX.Step(0.5)
+	local same = true
+	for k in WX.Puddles do if not first[k] then same = false end end
+	check("weather: the same puddles stay in the same places", same)
+	WX.File(lamp)
+	workspace_.CurrentCamera.CFrame = M.CF.new(0, 7, 0)
+	local drawn = WX.Streaks(workspace_.CurrentCamera)
+	local streak = workspace_:FindFirstChild("WeatherFx") and workspace_.WeatherFx:FindFirstChild("WetStreak")
+	local img = streak and streak:FindFirstChildOfClass("SurfaceGui") and streak:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("ImageLabel")
+	-- the line from the eye (y 7) to the sign's image (y 2 - 12 = -10) meets the ground 5/17 of the way to it
+	local want = M.V3.new(12 * 5 / 17, 2, 30 * 5 / 17)
+	check("weather: a lit sign throws its streak where its reflection meets the wet ground", drawn == 1 and img ~= nil and img.ImageTransparency < 1 and (M.V3.new(streak.Position.X, 2, streak.Position.Z) - want).Magnitude < 8 and streak.Position.Y < 2.2)
+	check("weather: the streak takes the sign's colour", img ~= nil and img.ImageColor3.R > 0.99 and img.ImageColor3.G < 0.3)
+	local banks = 0
+	for _ in WX.Banks() do banks += 1 end
+	local someBank = next(WX.Banks()) and WX.Banks()[next(WX.Banks())]
+	check("weather: mist banks lie on the ground and drift in the rain", banks > 0 and someBank:FindFirstChild("Mist").Rate > 0)
+	local paper, sootE = WX.Litter()
+	check("weather: wet paper blows on the wind, the soot is rained out", paper.Rate == M.mockEnv.__require(RS.Shared.Config).Weather.Litter.RainRate and sootE.Rate == 0 and paper.WindAffectsDrag == true)
+	workspace_:SetAttribute("Weather", "Clear")
+	WX.Step(70)
+	check("weather: it dries after the rain, the dry ground comes back and the puddles go", WX.Wetness() == 0 and MSv:GetBaseMaterialOverride("Material.Asphalt") ~= "Wet_Asphalt" and next(WX.Puddles) == nil)
+	check("weather: no streak on dry ground", WX.Streaks(workspace_.CurrentCamera) == 0)
+	workspace_:SetAttribute("Weather", "Fog")
+	WX.Step(0.5)
+	check("weather: fog thickens the mist", someBank.Parent == nil or someBank:FindFirstChild("Mist").Rate > M.mockEnv.__require(RS.Shared.Config).Weather.Mist.Rate.Rain)
+	workspace_:SetAttribute("Weather", "Clear")
+	workspace_.Raycast = nil
+	ground:Destroy()
+	lamp:Destroy()
+	-- the camera trails a fast turn, and the trail comes off before the next camera step
+	local camera = workspace_.CurrentCamera
+	camera.CameraType = "CameraType.Custom"
+	camera.CFrame = M.CF.new(0, 8, 10)
+	camera.Focus = M.CF.new(0, 6, 0)
+	CT.Step(1/60)
+	camera.CFrame = M.CF.new(0, 8, 10) * M.CF.Angles(0, math.rad(-4), 0) -- a quick turn right
+	local clean = camera.CFrame
+	local yaw = CT.Step(1/60)
+	check("camera trail: a quick turn right leaves the camera a little behind, to the left", yaw > 0.01 and yaw <= 3.5)
+	CT.Undo()
+	check("camera trail: it comes off exactly before the next camera step", (camera.CFrame.Position - clean.Position).Magnitude < 1e-4 and camera.CFrame.LookVector:Dot(clean.LookVector) > 0.99999)
+	body:SetAttribute("Aiming", true)
+	for _ = 1, 30 do CT.Step(1/60); CT.Undo() end
+	local y2 = CT.Step(1/60)
+	CT.Undo()
+	body:SetAttribute("Aiming", nil)
+	check("camera trail: never while aiming", math.abs(y2) < 0.05)
+	-- feet: the knee bends to put a sole on a higher step, bones keep their length
+	local H, G = M.V3.new(0, 3, 0), M.V3.new(0, 0.8, 0.2)
+	local K = FP.Knee(H, G, 1.2, 1.2, M.V3.new(0, 0, 1))
+	check("feet: the raised leg keeps its bones' lengths and bends forward", K ~= nil and math.abs((K - H).Magnitude - 1.2) < 1e-3 and math.abs((G - K).Magnitude - 1.2) < 1e-3 and K.Z > 0.2)
+	check("feet: a body without leg joints is left alone", FP.Body(body, 1/60) == 0)
+	hrp.CFrame = saved
+	check("weather: no errors", #M.errors == 0)
+end
 print("errors:", #M.errors)
 for _, e in M.errors do print(e) end

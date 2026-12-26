@@ -14,6 +14,8 @@
 #       ROBLOX_API_KEY=proxy-injected python3 tools/textures/scans.py upload   -> tools/textures/scans.json (ids)
 #       python3 tools/textures/scans.py project    -> writes the MaterialService block into default.project.json
 #       python3 tools/textures/scans.py sheet out.png
+#       python3 tools/textures/scans.py wet        -> Wet_<x>_{col,rgh}.png from the built maps (needs build first);
+#                                                     upload sends them too, project writes them as extra variants
 import json, os, sys, time, uuid, urllib.request
 try:  # Blender's Python (scan_preview.py) only needs SCANS and OUT
 	import numpy as np
@@ -48,6 +50,40 @@ SCANS = {
 	"Ruin_Cobble": dict(Base="Cobblestone", Src="cobblestone_floor_08", Studs=10, Sat=0.25, Bright=0.66, AO=0.9, Pattern="Regular"),
 	"Ruin_Mud": dict(Base="Mud", Src="brown_mud_02", Studs=14, Sat=0.5, Bright=0.6, AO=0.8, Pattern="Organic"),
 }
+
+# Rain (2026-12-25, Andy: "Wet only while it rains"): a wet twin of each ground and wall scan, darker and smoother.
+# Scripts cannot make MaterialVariant maps but can swap which variant a built-in material uses
+# (MaterialService:SetBaseMaterialOverride; verified on a real server), so client/Weather points the built-in
+# material at its "Wet_" twin while the hour rains and puts the dry one back after. The twin keeps the dry normal
+# and metal maps. Dark: how much of the colour is left; Gloss: the roughness becomes Floor + Keep * dry roughness
+# (crevices stay rougher than the tops; no low-frequency pattern is added: the no-blotch rule).
+WET = {
+	"Ruin_Asphalt": dict(Dark=0.55, Floor=0.08, Keep=0.2),
+	"Ruin_Concrete": dict(Dark=0.62, Floor=0.12, Keep=0.25),
+	"Ruin_Pavement": dict(Dark=0.6, Floor=0.1, Keep=0.22),
+	"Ruin_Cobble": dict(Dark=0.58, Floor=0.08, Keep=0.25),
+	"Ruin_Slate": dict(Dark=0.6, Floor=0.08, Keep=0.25),
+	"Ruin_Brick": dict(Dark=0.66, Floor=0.18, Keep=0.32),
+	"Ruin_Ground": dict(Dark=0.6, Floor=0.14, Keep=0.28),
+	"Ruin_Mud": dict(Dark=0.62, Floor=0.06, Keep=0.2),
+	"Ruin_Rock": dict(Dark=0.62, Floor=0.12, Keep=0.3),
+}
+
+def wet_name(name):
+	return "Wet_" + name.split("_", 1)[1]
+
+def wet():
+	for name, w in WET.items():
+		col = load(os.path.join(OUT, f"{name}_col.png"), "RGB")
+		rgh = load(os.path.join(OUT, f"{name}_rgh.png"), "L")
+		lum = (col * np.array([0.2126, 0.7152, 0.0722])).sum(-1, keepdims=True)
+		col = np.clip(lum + (col - lum) * 1.25, 0, 1)  # water deepens colour
+		col = np.clip(col ** 1.15 * w["Dark"], 0, 1)
+		rgh = np.clip(w["Floor"] + w["Keep"] * rgh, 0, 1)
+		wn = wet_name(name)
+		Image.fromarray((col * 255 + 0.5).astype(np.uint8), "RGB").save(os.path.join(OUT, f"{wn}_col.png"))
+		Image.fromarray((rgh * 255 + 0.5).astype(np.uint8), "L").save(os.path.join(OUT, f"{wn}_rgh.png"))
+		print("WET", wn, "mean", round(col.mean(), 3), "rough", round(rgh.mean(), 3))
 
 # Library surfaces (Assets.Surfaces, worn by the skinned bodies) rebuilt from scans. Each keeps its old mean colour
 # (linear RGB, so Assets.Tint's Base sums still hold) and roughness; the scan gives only the detail: its luminance
@@ -92,7 +128,7 @@ def build_surfaces(only=None):
 		detail = np.clip(1 + (np.clip(detail, 0, 3) - detail.mean()) * s["Detail"], 0.3, 2.2)
 		col = np.clip(np.array(s["Mean"])[None, None, :] * detail[..., None], 0, 1)
 		srgb = np.where(col <= 0.0031308, col * 12.92, 1.055 * np.power(col, 1 / 2.4) - 0.055)
-		rgh = load(frgh, "L")
+		rgh = load(os.path.join(d, "rough.png"), "L")
 		rlow = np.real(np.fft.ifft2(np.fft.fft2(rgh) * g))
 		rgh = np.clip(s["Rough"] + (rgh - rlow) * 0.8, 0, 1)
 		nrm = load(fnrm, "RGB")
@@ -146,7 +182,7 @@ def build(only=None):
 		# a calm, even brightness: the mean goes to Bright, the contrast is kept (no large blotches added)
 		col = np.clip(col * (s["Bright"] / max(col.mean(), 1e-3)), 0, 1)
 		nrm = load(os.path.join(d, "nor.png"), "RGB")
-		rgh = load(frgh, "L")
+		rgh = load(os.path.join(d, "rough.png"), "L")
 		m = s.get("Metal")
 		if m == "map" and os.path.exists(os.path.join(d, "metal.png")):
 			mtl = load(os.path.join(d, "metal.png"), "L") * 0.85  # painted and grimy: never a clean mirror
@@ -182,8 +218,10 @@ def upload():
 				return resp.status, json.loads(resp.read().decode() or "{}")
 		except urllib.error.HTTPError as e:
 			return e.code, e.read().decode()
-	for name in SCANS:
-		for suffix in ("col", "nrm", "rgh", "mtl"):
+	todo = [(name, sfx) for name in SCANS for sfx in ("col", "nrm", "rgh", "mtl")]
+	todo += [(wet_name(name), sfx) for name in WET for sfx in ("col", "rgh") if os.path.exists(os.path.join(OUT, f"{wet_name(name)}_{sfx}.png"))]
+	for name, suffix in todo:
+		if True:
 			k = f"{name}_{suffix}"
 			if ids.get(k):
 				continue
@@ -220,6 +258,14 @@ def project():
 			"BaseMaterial": s["Base"], "StudsPerTile": s["Studs"], "MaterialPattern": s["Pattern"],
 			"ColorMap": f"rbxassetid://{ids[name + '_col']}", "NormalMap": f"rbxassetid://{ids[name + '_nrm']}",
 			"RoughnessMap": f"rbxassetid://{ids[name + '_rgh']}", "MetalnessMap": f"rbxassetid://{ids[name + '_mtl']}"}}
+	for name in WET:
+		wn, s = wet_name(name), SCANS[name]
+		if not (ids.get(f"{wn}_col") and ids.get(f"{wn}_rgh") and name in ms):
+			continue
+		ms[wn] = {"$className": "MaterialVariant", "$properties": {
+			"BaseMaterial": s["Base"], "StudsPerTile": s["Studs"], "MaterialPattern": s["Pattern"],
+			"ColorMap": f"rbxassetid://{ids[wn + '_col']}", "NormalMap": f"rbxassetid://{ids[name + '_nrm']}",
+			"RoughnessMap": f"rbxassetid://{ids[wn + '_rgh']}", "MetalnessMap": f"rbxassetid://{ids[name + '_mtl']}"}}
 	p["tree"]["MaterialService"] = ms
 	json.dump(p, open(path, "w"), indent=2)
 	open(path, "a").write("\n")
@@ -242,6 +288,7 @@ if __name__ == "__main__":
 	cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
 	if cmd == "fetch": fetch()
 	elif cmd == "build": build(set(sys.argv[2:]) or None)
+	elif cmd == "wet": wet()
 	elif cmd == "surfaces": build_surfaces(set(sys.argv[2:]) or None)
 	elif cmd == "upload": upload()
 	elif cmd == "project": project()

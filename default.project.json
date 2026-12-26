@@ -225,6 +225,114 @@
           "RoughnessMap": "rbxassetid://91421142823123",
           "MetalnessMap": "rbxassetid://99754751698121"
         }
+      },
+      "Wet_Asphalt": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Asphalt",
+          "StudsPerTile": 16,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://117342316596093",
+          "NormalMap": "rbxassetid://102054763393268",
+          "RoughnessMap": "rbxassetid://115922146986255",
+          "MetalnessMap": "rbxassetid://75508546798616"
+        }
+      },
+      "Wet_Concrete": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Concrete",
+          "StudsPerTile": 12,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://78760475180821",
+          "NormalMap": "rbxassetid://97623254247126",
+          "RoughnessMap": "rbxassetid://94622144151200",
+          "MetalnessMap": "rbxassetid://89283350305741"
+        }
+      },
+      "Wet_Pavement": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Pavement",
+          "StudsPerTile": 12,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://130621447957245",
+          "NormalMap": "rbxassetid://115975413381985",
+          "RoughnessMap": "rbxassetid://94290170106922",
+          "MetalnessMap": "rbxassetid://72268513341313"
+        }
+      },
+      "Wet_Cobble": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Cobblestone",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://129304355433821",
+          "NormalMap": "rbxassetid://96781046653982",
+          "RoughnessMap": "rbxassetid://108390102659892",
+          "MetalnessMap": "rbxassetid://73080493783261"
+        }
+      },
+      "Wet_Slate": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Slate",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://84853971574818",
+          "NormalMap": "rbxassetid://93924519005479",
+          "RoughnessMap": "rbxassetid://109494392402506",
+          "MetalnessMap": "rbxassetid://111920196087123"
+        }
+      },
+      "Wet_Brick": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Brick",
+          "StudsPerTile": 10,
+          "MaterialPattern": "Regular",
+          "ColorMap": "rbxassetid://137724354082363",
+          "NormalMap": "rbxassetid://139910919768392",
+          "RoughnessMap": "rbxassetid://91166044880431",
+          "MetalnessMap": "rbxassetid://97752773872965"
+        }
+      },
+      "Wet_Ground": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Ground",
+          "StudsPerTile": 16,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://108074985758974",
+          "NormalMap": "rbxassetid://127156992173062",
+          "RoughnessMap": "rbxassetid://103218966167018",
+          "MetalnessMap": "rbxassetid://129257775106980"
+        }
+      },
+      "Wet_Mud": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Mud",
+          "StudsPerTile": 14,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://89661943054499",
+          "NormalMap": "rbxassetid://98731146429785",
+          "RoughnessMap": "rbxassetid://97875340177479",
+          "MetalnessMap": "rbxassetid://99754751698121"
+        }
+      },
+      "Wet_Rock": {
+        "$className": "MaterialVariant",
+        "$properties": {
+          "BaseMaterial": "Rock",
+          "StudsPerTile": 20,
+          "MaterialPattern": "Organic",
+          "ColorMap": "rbxassetid://140241507026910",
+          "NormalMap": "rbxassetid://79291429942705",
+          "RoughnessMap": "rbxassetid://129906463469696",
+          "MetalnessMap": "rbxassetid://104221936179838"
+        }
       }
     }
   }

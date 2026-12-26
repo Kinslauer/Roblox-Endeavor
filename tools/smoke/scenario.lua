@@ -3430,6 +3430,50 @@ do
 	run(0.2)
 end
 
+-- grime and moss (server/Grime), the hour's wind (server/Sky), smog over the stacks (server/Megacity)
+do
+	local GR = M.mockEnv.__require(SSS.Server.Grime)
+	local MC = M.mockEnv.__require(RS.Shared.Megacity)
+	local pk = MC.Pockets[1]
+	local edge = M.V3.new(pk.Center.X + pk.Radius * 0.9, 2, pk.Center.Z)
+	check("grime: moss grows at a green pocket's edge, never far out in the city", GR.Moss(edge) > 0.9 and GR.Moss(M.V3.new(0, 2, 0)) == 0)
+	local wall = M.newInstance("Part")
+	wall.Anchored, wall.CanCollide = true, true
+	wall.Parent = workspace_
+	local rng = M.mockEnv.Random.new(5)
+	local placed = {}
+	for k = 1, 30 do
+		local hit = { Position = M.V3.new(k * 3, 2, 40), Normal = M.V3.new(0, 1, 0), Material = "Material.Asphalt", Instance = wall }
+		GR.Ground(rng, hit, 0)
+		local side = { Position = M.V3.new(k * 3, 5, 44), Normal = M.V3.new(0, 0, -1), Material = "Material.Concrete", Instance = wall }
+		GR.Wall(rng, side, 0)
+	end
+	local folder = workspace_:FindFirstChild("Grime")
+	for _, p in (folder and folder:GetChildren() or {}) do placed[p.Name] = (placed[p.Name] or 0) + 1 end
+	check("grime: the city's ground takes grime and oil, its walls damp and rust", (placed.Grime_Grime or 0) + (placed.Grime_Oil or 0) > 10 and (placed.Grime_Damp or 0) + (placed.Grime_Rust or 0) > 10 and placed.Grime_MossGround == nil and placed.Grime_MossWall == nil)
+	local anyStain = folder and folder:FindFirstChild("Grime_Damp")
+	check("grime: a stain is a picture on a part nothing touches or hits", anyStain ~= nil and anyStain:FindFirstChildOfClass("Decal") ~= nil and anyStain.CanCollide == false and anyStain.CanQuery == false)
+	for _, c in folder:GetChildren() do c:Destroy() end
+	for k = 1, 20 do
+		GR.Ground(rng, { Position = M.V3.new(k * 3, 2, 60), Normal = M.V3.new(0, 1, 0), Material = "Material.Ground", Instance = wall }, 1)
+		GR.Wall(rng, { Position = M.V3.new(k * 3, 5, 64), Normal = M.V3.new(0, 0, -1), Material = "Material.Brick", Instance = wall }, 1)
+	end
+	local moss = 0
+	for _, p in folder:GetChildren() do if p.Name:find("Moss") then moss += 1 end end
+	check("grime: by a pocket most of it is moss", moss > 25)
+	for _, c in folder:GetChildren() do c:Destroy() end
+	wall:Destroy()
+	local SkyS = M.mockEnv.__require(SSS.Server.Sky)
+	SkyS.Apply("Night", "Rain")
+	local rainWind = workspace_.GlobalWind
+	SkyS.Apply("Night", "Fog")
+	check("wind: the hour blows harder in the rain than in the fog", rainWind ~= nil and workspace_.GlobalWind ~= nil and rainWind.Magnitude > workspace_.GlobalWind.Magnitude * 3)
+	SkyS.Apply("Night", "Clear")
+	local smog = 0
+	for _, d in workspace_:GetDescendants() do if d.Name == "SmogBank" then smog += 1 end end
+	check("smog: brown banks hang over the smog districts", smog >= 10)
+end
+
 for _, e in M.errors do print("SCRIPTERR", e) end
 check("no script errors", #M.errors == 0)
 print("errors:", #M.errors)

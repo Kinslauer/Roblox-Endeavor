@@ -3,6 +3,31 @@
 Grows as features land. Tick what works, note what doesn't (an F9 → Client/Server tab screenshot is the most useful
 report).
 
+## Endeavor: the ruined city made real (2026-12-26, Endeavor v200)
+
+Rain comes on about one hour in four. To test it at once, open the F2 dev panel and press Weather: Rain (also Fog
+and Clear). The lift street is always wet.
+
+- [ ] In a rain hour, after about half a minute, the streets turn dark and glossy. Walls of brick and concrete darken too.
+- [ ] Puddles lie in open ground around you (never under a roof). Rain rings spread on them. Walk away and come
+      back: the same puddles are in the same places.
+- [ ] At night in the rain, each lit sign, window and lamp near you throws a soft coloured streak on the wet ground,
+      stronger on a puddle. The streak moves as you move, like a real reflection. Say if it looks wrong or too bright.
+- [ ] When the rain stops, the streets dry over about a minute and the puddles go.
+- [ ] Low mist drifts on the ground: thin by day, more at night and in rain, thick in a fog hour, green over the sludge.
+- [ ] Fog and rain hours grey out the distance more than before.
+- [ ] Brown smog hangs high over the Stacks, Scrap Sea and the Foundry.
+- [ ] Paper scraps and soot blow along the ground on the wind. In rain there is less paper and no soot. The wind
+      changes direction each hour.
+- [ ] Walls carry soot streaks, rust runs, tide marks and damp at the foot. The ground has grime and oil stains.
+- [ ] Moss grows only near the edges of the green pockets (Last Garden, Rootwork, Fernwell) and the sludge banks
+      in the Sumps. Nowhere else.
+- [ ] Turn the camera fast in third person: it lags a touch behind and catches up. It does not lag while aiming
+      or in first person. Say if it makes aiming or melee feel worse.
+- [ ] Stand still on a kerb, a step or a slope: both feet touch the ground, one knee bent, nothing floating or sunk.
+      Other players and enemies do the same. Running looks as before.
+- [ ] Frame rate in a rain hour downtown at night: say if it drops.
+
 ## Endeavor: Line 9 signs and the first job (2026-12-23, Endeavor v194)
 
 - [ ] Old "LINE 9" posts stand at street corners all over the city. They are dark until you have a next step.

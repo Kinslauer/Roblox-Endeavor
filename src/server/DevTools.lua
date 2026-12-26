@@ -93,6 +93,14 @@ function actions.Cycle(player)
 	Remotes.Announce:FireClient(player, if result then ("Cycle %d ran."):format(result.Index) else "A cycle is already running.", "Info")
 end
 
+-- set the hour's weather now (the ruined city round: wet streets, mist, wind), keeping the time of day
+function actions.Weather(player, arg)
+	if arg ~= "Clear" and arg ~= "Rain" and arg ~= "Fog" then return end
+	local Sky = require(script.Parent.Sky)
+	Sky.Apply(workspace:GetAttribute("TimeOfDay") or "Night", arg)
+	Remotes.Announce:FireClient(player, "> WEATHER: " .. string.upper(arg), "Info")
+end
+
 -- ride the train again / leave the station now
 function actions.Intro(player, arg)
 	local Tutorial = require(script.Parent.Tutorial)

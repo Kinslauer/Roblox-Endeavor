@@ -12,6 +12,7 @@ local W = Config.World.Sky
 
 local Sky = {}
 local time, weather = W.Start, "Clear"
+local windAngle = 0.6 -- radians; rolled each hour
 
 function Sky.Pick(rng, current)
 	local order = W.Order
@@ -53,10 +54,17 @@ function Sky.Apply(t, w)
 	Lighting.FogEnd = if w == "Fog" then def.FogEnd * 0.45 else def.FogEnd
 	workspace:SetAttribute("TimeOfDay", t)
 	workspace:SetAttribute("Weather", w)
+	-- the hour's wind (Config.Weather.Wind): paper, soot and mist drift on it (client/Weather, WindAffectsDrag)
+	local wind = Config.Weather and Config.Weather.Wind
+	if wind then
+		local speed = wind[w] or wind.Clear
+		workspace.GlobalWind = Vector3.new(math.cos(windAngle), 0, math.sin(windAngle)) * speed
+	end
 end
 
 function Sky.Roll(rng)
 	rng = rng or Random.new()
+	windAngle = rng:NextNumber() * math.pi * 2
 	Sky.Apply(Sky.Pick(rng, time), Sky.PickWeather(rng))
 	return time, weather
 end

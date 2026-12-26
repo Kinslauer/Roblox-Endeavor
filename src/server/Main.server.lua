@@ -80,6 +80,12 @@ local ok, err = pcall(function()
 			warn("[Waysigns] failed:", errSigns)
 		end
 	end
+	task.spawn(function() -- soot, rust, damp and moss on the city (in the background: it must never hold the start)
+		local okGrime, errGrime = pcall(require(Server.Grime).Init)
+		if not okGrime then
+			warn("[Grime] failed:", errGrime)
+		end
+	end)
 	Population.Init()
 	-- the way down: the Sumps shaft and the barrens hall (isolated: the underground must not stop the city)
 	local barrensOk, barrensErr = pcall(require(Server.Barrens).Init)

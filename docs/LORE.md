@@ -227,6 +227,11 @@ How to read it:
   footsteps in the open. [Sky; Andy's Truth above]
 - The green pockets keep their own quiet afternoon whatever the hour picked (their "outside the hour" holds for the
   sky too). [Claude 2026-11-12; fits the pocket Truth]
+- In the rain the streets run wet: dark, glossy, puddled, the signs' light smeared across them. Low mist lies in the
+  streets at night and in fog; brown smog hangs over the stacks, the scrap sea and the foundry; the wind of the hour
+  carries paper and soot. Soot, rust and damp stain every wall. Moss grows only at the edges of the green pockets and
+  on the sludge banks; nowhere else in the city is anything green. [Claude 2026-12-25; Andy's cards: wet only while
+  it rains, smog over the stacks, moss near pockets and drains only]
 - The hour also relocks the strongrooms and the S4 store cage and fills their crates again: a locked room comes
   back like everything else. [Keys]
 

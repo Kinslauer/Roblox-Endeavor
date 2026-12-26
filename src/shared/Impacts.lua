@@ -274,6 +274,7 @@ end
 
 -- ===== rain on the street =====
 local puddles = nil
+Impacts.Puddles = {} -- the city's puddles while the hour rains (client/Weather keeps this list)
 local function findPuddles()
 	puddles = {}
 	for _, d in workspace:GetDescendants() do
@@ -322,8 +323,10 @@ function Impacts.Wet(dt)
 	if not puddles then findPuddles() end
 	local made = 0
 	local near = {}
-	for _, p in puddles do
-		if p.Parent and (p.Position - here).Magnitude <= W.Radius then table.insert(near, p) end
+	for _, list in { puddles, Impacts.Puddles } do
+		for _, p in list do
+			if p.Parent and (p.Position - here).Magnitude <= W.Radius then table.insert(near, p) end
+		end
 	end
 	if #near > 0 then
 		local n = W.Ripples * dt
@@ -357,7 +360,7 @@ function Impacts.Start(air)
 			local old = table.remove(holes, 1)
 			old.Part:Destroy()
 		end
-		if ok and Air.Current and Air.Current() == "Street" then Impacts.Wet(math.min(dt, 0.1)) end
+		if ok and Air.Current and (Air.Current() == "Street" or (Air.RainOn and Air.RainOn())) then Impacts.Wet(math.min(dt, 0.1)) end
 	end)
 	-- the sentries' radios: a squelch at the one who called
 	Remotes.World.OnClientEvent:Connect(function(kind, model)

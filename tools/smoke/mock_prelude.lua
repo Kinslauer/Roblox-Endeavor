@@ -279,6 +279,15 @@ function methods.GetPartBoundsInBox(self, cf, size, params)
 	return out
 end
 function methods.GetPartBoundsInBox() return {} end
+-- MaterialService's base overrides (client/Weather swaps the ground to its wet twins)
+function methods.SetBaseMaterialOverride(self, mat, name)
+	rawset(self, "_overrides", rawget(self, "_overrides") or {})
+	rawget(self, "_overrides")[mat] = name
+end
+function methods.GetBaseMaterialOverride(self, mat)
+	local o = rawget(self, "_overrides")
+	return o and o[mat] or ""
+end
 -- Raycast: only characters block (good enough for hit-scan and line-of-sight tests)
 function methods.Raycast(self, origin, dir, params)
 	local list = (params and params.FilterDescendantsInstances) or {}

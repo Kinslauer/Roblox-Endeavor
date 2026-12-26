@@ -1362,6 +1362,45 @@ local function bodyLoop()
 	end)
 end
 
+-- ===== smog over the stacks (Config.Weather.Smog; Andy, 2026-12-25: "Both, plus smog over the stacks") =====
+-- Brown banks hang over every smog district, high over the stacks, drifting on the hour's wind. Own Random, so the
+-- city's fixed layout does not move.
+local function buildSmog()
+	local S = Config.Weather and Config.Weather.Smog
+	if not S then return 0 end
+	local r = Random.new(7071)
+	local n = 0
+	for _, d in M.Districts do
+		if d.Air ~= "Smog" then continue end
+		for _ = 1, S.Banks do
+			local x = d.Center.X + r:NextNumber(-0.4, 0.4) * d.Size
+			local z = d.Center.Z + r:NextNumber(-0.4, 0.4) * d.Size
+			local p = part({ Name = "SmogBank", Size = Vector3.new(d.Size * 0.3, 10, d.Size * 0.3), Position = Vector3.new(x, r:NextNumber(S.Height[1], S.Height[2]), z), Transparency = 1, CanCollide = false, CastShadow = false })
+			p.CanQuery = false
+			local e = Instance.new("ParticleEmitter")
+			e.Name = "Smog"
+			e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			e.Color = ColorSequence.new(S.Color)
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, S.Size[1]), NumberSequenceKeypoint.new(1, S.Size[2]) })
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, S.Transparency), NumberSequenceKeypoint.new(0.75, S.Transparency), NumberSequenceKeypoint.new(1, 1) })
+			e.Lifetime = NumberRange.new(30, 45)
+			e.Rate = S.Rate
+			e.Speed = NumberRange.new(0.5, 1.5)
+			e.SpreadAngle = Vector2.new(180, 20)
+			e.RotSpeed = NumberRange.new(-3, 3)
+			e.Rotation = NumberRange.new(0, 360)
+			e.Drag = 0.3
+			e.WindAffectsDrag = true
+			e.LightInfluence = 1
+			e.Shape = Enum.ParticleEmitterShape.Box
+			e.Parent = p
+			counts.emitters += 1
+			n += 1
+		end
+	end
+	return n
+end
+
 -- ===== entry =====
 local BUILDERS = { Stacks = buildStacks, Slag = buildSlag, Pylon = buildPylon, Hab = buildHab, Scrap = buildScrap, Foundry = buildFoundry, Sumps = buildSumps }
 local POCKETS = { Garden = buildGarden, Rootwork = buildRootwork, Fernwell = buildFernwell }
@@ -1411,6 +1450,7 @@ function Megacity.Build(parentFolder, helpers)
 		end
 	end
 	local gaps = buildGaps()
+	buildSmog()
 	bodyLoop()
 	print(("[Megacity] %d parts, %d kit models, %d props, %d lights, %d emitters, %d skyline (%d stacks), %d gap ruins in %.1fs")
 		:format(counts.parts, counts.kit, counts.props, counts.lights, counts.emitters, sky, skyStacks, gaps, os.clock() - t0))

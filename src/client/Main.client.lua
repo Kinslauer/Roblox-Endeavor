@@ -84,6 +84,9 @@ require(script.Parent:WaitForChild("Build")).Start() -- round 5: K fires the cor
 require(script.Parent:WaitForChild("LowLight")).Start(gui) -- the lift street: the low-light eye on U, the hit arrow, the kill mark
 require(script.Parent:WaitForChild("Impacts")).Start(require(script.Parent:WaitForChild("Air"))) -- where rounds land (per surface, holes, near misses), rain on the street
 require(script.Parent:WaitForChild("CameraClear")).Start() -- the shoulder camera never inside a body; the own weapon faint across the view
+require(script.Parent:WaitForChild("Weather")).Start(require(script.Parent:WaitForChild("Air")), require(script.Parent:WaitForChild("Impacts"))) -- wet streets, puddles, neon on the wet ground, mist, litter
+require(script.Parent:WaitForChild("CameraTrail")).Start() -- the shoulder camera trails a fast turn
+require(script.Parent:WaitForChild("FootPlant")).Start() -- feet stand on the ground they are over
 
 -- A safety net for everything built outside panel/addRow: buttons get the theme's shape, font and a hover;
 -- opaque boxes get rounded corners. Callers' colours are kept.
@@ -2069,6 +2072,7 @@ local function buildDevPanel()
 	addRow(devPanel, "Event", { { text = "Drop", fn = dev("Event", "SupplyDrop") }, { text = "Ambush", fn = dev("Event", "RaiderAmbush") }, { text = "Dark", fn = dev("Event", "Blackout") } })
 	addRow(devPanel, "Event", { { text = "Warden", fn = dev("Event", "WardenPatrol") }, { text = "Salvage", fn = dev("Event", "SalvageCache") }, { text = "Drop2", fn = dev("Event", "DeadDrop") } })
 	addRow(devPanel, "Cycle", { { text = "Run now", fn = dev("Cycle") } })
+	addRow(devPanel, "Weather", { { text = "Rain", fn = dev("Weather", "Rain") }, { text = "Fog", fn = dev("Weather", "Fog") }, { text = "Clear", fn = dev("Weather", "Clear") } })
 end
 if Config.Dev.Enabled then
 	buildDevPanel()

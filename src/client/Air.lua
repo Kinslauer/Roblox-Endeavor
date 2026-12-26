@@ -178,7 +178,11 @@ local function blend(name)
 	setRain(open and (weather == "Rain" or name == "Street"))
 	if atmo then
 		local F = Config.World.Sky.Fog
-		TweenService:Create(atmo, info, { Density = p.Density + (if fog then F.Density else 0), Offset = p.Offset, Haze = p.Haze + (if fog then F.Haze else 0), Glare = p.Glare, Color = p.Color, Decay = p.Decay }):Play()
+		local R = Config.World.Sky.Rain
+		local wet = open and (weather == "Rain" or name == "Street")
+		local density = p.Density + (if fog then F.Density else 0) + (if wet then R.Density or 0 else 0)
+		local haze = p.Haze + (if fog then F.Haze else 0) + (if wet then R.Haze or 0 else 0)
+		TweenService:Create(atmo, info, { Density = density, Offset = p.Offset, Haze = haze, Glare = p.Glare, Color = p.Color, Decay = p.Decay }):Play()
 	end
 	local grade = Lighting:FindFirstChild("CityGrade")
 	if grade then

@@ -1395,7 +1395,39 @@ Client tab screenshot, because Andy cannot read logs another way.
   out or pack open, else falls through to block; a rebound key always), `Rows` on the L panel (Change cycles the
   key, Unclip). Tests: "flashlight:" + 2 stealth lines in scenario.lua, "flashlight:" in client.lua. Not done: a
   Blender model for the chest torch, the Front, a visible cone in fog.
+- The ruined city made real (owner, 2026-12-25: pasted a samurai-game Blender render prompt, "Can you use this to
+  improve the game?"; card picks: "Upgrade the ruined city" (keep the story), "Wet only while it rains", "Yes, mirrored
+  glow under signs", "Both, plus smog over the stacks", "Near pockets and drains only", "Stay at 1K", "All three").
+  Tuning `Config.Weather` + `Config.Grime`. Wet ground: `tools/textures/scans.py wet` builds a "Wet_<x>" twin of 9
+  ground/wall scans (darker, roughness Floor + Keep x dry; dry normal and metal maps) written into default.project.json
+  as extra MaterialVariants; `src/client/Weather.lua` swaps them in with `MaterialService:SetBaseMaterialOverride`
+  (works from scripts: real-server test) while `wetness` >= 0.5 (rises over Wet.Rise s of rain, dries over Wet.Dry;
+  never in Under/Station/Clean air; always on the lift street). Puddles: a roll per Puddles.Cell ground cell round
+  the camera (seeded by the cell, so the same puddles come back), open sky only, attribute `Puddle`, listed in
+  `Impacts.Puddles` (shared/Impacts rings them whenever Air.RainOn). Neon on wet ground: lights (Neon parts, parts
+  with a Light) filed in a 64-stud grid; each Streaks.Every the nearest Max get a streak (an unlit SurfaceGui on a flat
+  part, picture Assets.Weather.Streak) where the eye's line to the light's mirror image under its ground meets the
+  ground, if that ground is wet or a puddle and nothing blocks the light. Mist: banks per Mist.Cell on open ground,
+  rate by weather (Fog thickest), x Dark off Day, green x Sludge over sludge. Litter: paper (flipbook Assets.Weather.
+  Litter) and soot round the camera, `WindAffectsDrag`; `server/Sky` sets `workspace.GlobalWind` each hour
+  (Weather.Wind by weather, rolled direction). Haze: World.Sky.Rain/Fog Density and Haze added in client/Air.
+  `server/Megacity` buildSmog: SmogBank emitters over every Air "Smog" district (own Random 7071). `src/server/
+  Grime.lua` (task.spawn from Main after the Waysigns): walks the city at street level every Grime.Step, open sky
+  only; ground stains (Grime, Oil on asphalt) and a wall within Grime.Wall (Soot and Water on tall faces, Rust, Damp)
+  as Decals on thin CanQuery-false parts in workspace.Grime; `Grime.Moss(pos)` (pocket edge, sludge banks within
+  MossBand) turns them to MossGround / MossWall. Pictures `tools/textures/weather.py` -> tools/textures/weather.json
+  -> `Assets.Weather`. `src/client/CameraTrail.lua`: on at 201, off at 198 (nests inside BodyCam's 202/199), swings the
+  third-person camera round the focus against the turn rate (Trail.Lag, MaxYaw/MaxPitch), off while Aiming, in first
+  person and held cameras. `src/client/FootPlant.lua` (Stepped): nearest Feet.Max bodies; FK from the joints'
+  Transforms (never last frame's parts), hips lowered to the lower foot's ground (Root joint), the other knee bent to
+  its ground (two-bone), feet kept level; fades out with speed (Still/Moving), in the air, prone, knocked, cutscenes.
+  Roblox 4K: live since 2026-01-30 (devforum 4316229), not used (Andy: stay at 1K). Tests: "weather:", "camera
+  trail:", "feet:" in client.lua; "grime:", "wind:", "smog:" in scenario.lua. Unseen in game: all of it.
 ## State (2026-11-13)
+- Endeavor v200 (2026-12-26; v198-v199 the same without the F2 weather buttons, v198 with grime short of the east side): the ruined city made real
+  (block "The ruined city made real"; F2 dev panel Weather: Rain / Fog / Clear). Real server: start 8.4s, 0 warnings; 9 wet variants swap in live, all 28 new
+  pictures load; grime 1,342 ground, 577 walls, 260 moss. Awaits Andy: docs/TESTING.md "Endeavor: the ruined city
+  made real".
 - Endeavor v197 (2026-12-23): a pre-rendered opening for the train ride, played as a 48-picture flipbook (block "The
   bodycam look", Flipbook). Real server: start 10.2s, 0 warnings, all 48 frames load. Awaits Andy: docs/TESTING.md
   "Endeavor: a pre-rendered opening for the train ride".

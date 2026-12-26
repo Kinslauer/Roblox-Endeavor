@@ -1344,8 +1344,8 @@ Config.World = {
 		},
 		Order = { "Dawn", "Day", "Dusk", "Night" },
 		Weather = { Clear = 0.55, Rain = 0.25, Fog = 0.2 },
-		Rain = { Sight = 0.85, Noise = 0.7 }, -- rain covers noise outdoors
-		Fog = { Sight = 0.6, Density = 0.22, Haze = 2.5 },
+		Rain = { Sight = 0.85, Noise = 0.7, Density = 0.06, Haze = 0.8 }, -- rain covers noise outdoors and greys the distance
+		Fog = { Sight = 0.6, Density = 0.3, Haze = 3.2 }, -- thicker since 2026-12-25 (Andy: "Both, plus smog")
 	},
 	Party = { Max = 4, InviteSeconds = 60, ShareRadius = 250, InviteReach = 30 },
 	-- party runs in the shelters (server/Runs.lua): one at a time in Barrens Hall 2
@@ -1445,6 +1445,84 @@ Config.Clutter = {
 	LightRange = 14,
 	LightBrightness = 1.1,
 	Cables = { Reach = 150, Square = 12, Share = 0.95, PerPair = 4, Height = { 10, 26 }, Droop = { 0.04, 0.1 }, Width = 0.14, Color = Color3.fromRGB(16, 16, 18) },
+}
+
+-- The ruined city made real (2026-12-25, Andy's cards: "Wet only while it rains", "Yes, mirrored glow under signs",
+-- "Both, plus smog over the stacks", "Near pockets and drains only", "Stay at 1K", "All three"). client/Weather:
+-- while the hour rains the built-in ground and wall materials swap to their wet twins (tools/textures/scans.py WET;
+-- MaterialService:SetBaseMaterialOverride), puddles lie in open ground round the camera, and every lit sign and lamp
+-- near you throws a soft streak on the wet ground where its reflection would be (Roblox has no real reflections).
+-- Low mist drifts on the ground (thick in fog hours, green over the sludge), paper and soot blow on the wind
+-- (workspace.GlobalWind, set each hour by server/Sky). server/Grime: soot, rust, tide marks and damp on the walls,
+-- grime and oil on the ground, moss only near the green pockets and the sludge banks. server/Megacity: smog hangs
+-- over the stacks. client/CameraTrail: the shoulder camera trails a fast turn a little. client/FootPlant: feet stand
+-- on the ground they are over (steps, kerbs, slopes).
+Config.Weather = {
+	Enabled = true,
+	Wet = {
+		Materials = { Asphalt = "Wet_Asphalt", Concrete = "Wet_Concrete", Pavement = "Wet_Pavement", Cobblestone = "Wet_Cobble",
+			Slate = "Wet_Slate", Brick = "Wet_Brick", Ground = "Wet_Ground", Mud = "Wet_Mud", Rock = "Wet_Rock" },
+		Rise = 25, -- seconds of rain to soak the streets
+		Dry = 60, -- seconds to dry after it stops (the materials swap back halfway)
+		DryAirs = { Under = true, Station = true, Clean = true }, -- never wet here (the green pockets stand outside the hour)
+	},
+	Puddles = {
+		Cell = 14, -- one roll per cell of ground round the camera
+		Share = 0.32,
+		Radius = 85,
+		Max = 70,
+		Size = { 2.5, 8 }, -- lobe diameter, studs
+		Color = Color3.fromRGB(16, 18, 22),
+		Transparency = 0.3,
+		Reflectance = 0.32,
+		Every = 0.5, -- seconds between placing passes
+	},
+	Streaks = {
+		Every = 0.06,
+		Range = 120, -- lights considered within this of the camera
+		Max = 24,
+		Reach = 170, -- no streak farther than this from the camera
+		MinHeight = 2.5, -- a light this far over its ground at least
+		Length = { 5, 26 },
+		Width = { 0.9, 3.2 },
+		Brightness = 1.8, -- SurfaceGui brightness (unlit)
+		Road = 0.8, -- image transparency on wet road
+		Puddle = 0.42, -- and on a puddle
+		Jitter = 0.07, -- the rain breaks it up
+		Scan = 3000, -- parts looked at per frame while indexing the lights
+	},
+	Mist = {
+		Cell = 46,
+		Share = 0.4,
+		Radius = 160,
+		Max = 12,
+		Rate = { Clear = 0.35, Rain = 0.9, Fog = 2.4 }, -- particles a second per bank
+		Dark = 1.6, -- dawn, dusk and night thicken it
+		Sludge = 2.2,
+		Size = { 16, 30 },
+		Lifetime = { 12, 20 },
+		Transparency = 0.84,
+		Color = Color3.fromRGB(150, 152, 160),
+		SludgeColor = Color3.fromRGB(118, 150, 86),
+	},
+	Litter = { Rate = 4, RainRate = 1.2, Soot = 18, Size = { 0.35, 0.75 } },
+	Wind = { Clear = 9, Rain = 18, Fog = 3 }, -- studs a second of workspace.GlobalWind each hour
+	Smog = { Banks = 5, Height = { 80, 140 }, Rate = 1.2, Size = { 60, 110 }, Color = Color3.fromRGB(96, 78, 58), Transparency = 0.8 },
+	Trail = { Lag = 0.07, MaxYaw = 3.5, MaxPitch = 2, Rate = 10 }, -- degrees; spring rate
+	Feet = { Range = 70, Max = 8, Reach = 1.4, Still = 3, Moving = 9, Rate = 14, Drop = 1.2 },
+}
+
+-- Grime and moss (server/Grime.lua, the same Config.Weather round): a scan of the city's ground every Step studs;
+-- a share of the points gets a stain on the ground, and a wall within Wall studs gets one on its face.
+Config.Grime = {
+	Enabled = true,
+	Step = 26,
+	Ground = 0.12, -- share of ground points with a stain
+	WallShare = 0.45, -- share of points that look for a wall
+	Wall = 14, -- studs to look for one
+	Max = 4500, -- never reached in the real city (2026-12-26: about 2,100); a cap would leave the east side bare
+	MossBand = 70, -- studs past a pocket's edge or a sludge bank that moss reaches
+	Seed = 2512,
 }
 
 return Config
